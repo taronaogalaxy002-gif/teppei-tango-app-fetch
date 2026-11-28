@@ -779,13 +779,14 @@
         <button type="button" class="dir-btn bk-en" data-book="polysemy">多義語</button>
         <button type="button" class="dir-btn bk-soc" data-book="sekaishi">世界史B用語</button>
         <button type="button" class="dir-btn bk-soc" data-book="nihonshi">日本史B用語</button>
+        <button type="button" class="dir-btn bk-soc" data-book="capital">国と首都</button>
         <button type="button" class="dir-btn bk-en" data-book="dragon">ドラゴンイングリッシュ</button>
         <button type="button" class="dir-btn bk-en" data-book="kotowaza">英語のことわざ</button>
         <button type="button" class="dir-btn bk-en" data-book="kaiwa">会話表現</button>
         <button type="button" class="dir-btn" data-book="kagaku">化学</button>
         <button type="button" class="dir-btn bk-weak" data-book="weak">苦手</button>
       </div>
-      <p class="lv-note">※ パス単1級は単語編2,100語を全収録（Section 2・7・10は別の公開データで補完したため、意味の表記が少し簡潔です）、熟語編は300語のうち69語のみです。単熟語EXは全2,412語を収録しています（ブログ掲載の第2版リストより）。シス単は全2,027語を収録しています（ブログ掲載の5訂版リストより）。リンガメタリカは、公開されているデータが本の一部のみのため、収録が足りていません（497フレーズ）。データは有志の転記をもとに、明らかな誤字を一部修正しています。速読英熟語は熟語875＋構文209の全1,084項目を収録しています（受かる英語の改訂版一覧より）。世界史B用語は、有志の自作クイズの用語問題728語を収録しています。日本史B用語は、有志の自作クイズの用語問題842語を収録しています。ドラゴンイングリッシュは基本英文100文を収録しています。英語のことわざは111選、会話表現は134フレーズを収録しています。化学は、無機化学の暗記項目148と高分子101の計249項目を収録しています。</p>
+      <p class="lv-note">※ パス単1級は単語編2,100語を全収録（Section 2・7・10は別の公開データで補完したため、意味の表記が少し簡潔です）、熟語編は300語のうち69語のみです。単熟語EXは全2,412語を収録しています（ブログ掲載の第2版リストより）。シス単は全2,027語を収録しています（ブログ掲載の5訂版リストより）。リンガメタリカは、公開されているデータが本の一部のみのため、収録が足りていません（497フレーズ）。データは有志の転記をもとに、明らかな誤字を一部修正しています。速読英熟語は熟語875＋構文209の全1,084項目を収録しています（受かる英語の改訂版一覧より）。世界史B用語は、有志の自作クイズの用語問題728語を収録しています。日本史B用語は、有志の自作クイズの用語問題842語を収録しています。ドラゴンイングリッシュは基本英文100文を収録しています。英語のことわざは111選、会話表現は134フレーズを収録しています。化学は、無機化学の暗記項目148と高分子101の計249項目を収録しています。国と首都は、Wikipedia「首都の一覧」をもとに195ヶ国を州別に収録し、裏面に有名都市・名物・位置を表示します（★有名国のみ表示で共テ範囲に絞れます）。</p>
       <div class="lv-wrap">
         <h3 class="lv-title">📊 レベルマップ（詳しい版）</h3>
         <div class="lv-map" id="lvMap">
@@ -858,6 +859,11 @@
           <button type="button" id="selectAllBtn">全選択</button>
           <button type="button" id="deselectAllBtn">全解除</button>
         </div>
+      </div>
+      <div id="starFilterRow" style="display:none; margin:2px 0 8px;">
+        <label style="display:flex; align-items:center; gap:8px; font-size:.85rem; font-weight:600; cursor:pointer;">
+          <input type="checkbox" id="starOnlyChk" style="width:18px; height:18px;"> ★有名国のみ表示（共テ範囲）
+        </label>
       </div>
       <div class="section-grid" id="sectionGrid"></div>
     </div>
@@ -1114,8 +1120,12 @@ const KAIWA_DATA_URLS = [
 const KAGAKU_DATA_URLS = [
   "https://raw.githubusercontent.com/taronaogalaxy002-gif/tango-data/main/kagaku_part1.json"
 ];
-const BOOK_URLS = {teppeki: DATA_URLS, target: TARGET_DATA_URLS, target1200: TARGET1200_DATA_URLS, target1000: JUKUGO1000_DATA_URLS, sokudoku: SOKUDOKU_DATA_URLS, kobun: KOBUN601_DATA_URLS, kobun315: KOBUN315_DATA_URLS, leap: LEAP_DATA_URLS, pass1: PASS1_DATA_URLS, lingua: LINGUA_DATA_URLS, ex: EX_DATA_URLS, systan: SYSTAN_DATA_URLS, polysemy: POLYSEMY_DATA_URLS, sekaishi: SEKAISHI_DATA_URLS, nihonshi: NIHONSHI_DATA_URLS, dragon: DRAGON_DATA_URLS, kotowaza: KOTOWAZA_DATA_URLS, kaiwa: KAIWA_DATA_URLS, kagaku: KAGAKU_DATA_URLS, weak: []};
-const BOOK_EXPECTED = {teppeki: 2176, target: 1900, target1200: 1700, target1000: 1000, sokudoku: 1084, kobun: 601, kobun315: 452, leap: 2300, pass1: 2169, lingua: 497, ex: 2412, systan: 2027, polysemy: 589, sekaishi: 728, nihonshi: 842, dragon: 100, kotowaza: 111, kaiwa: 134, kagaku: 249, weak: 0};
+/* 国と首都(Wikipedia「首都の一覧」から変換した195ヶ国)のデータ。en=国名、ja=首都+有名都市・名物・位置(改行区切り)。star=1が共テ範囲の有名国 */
+const CAPITAL_DATA_URLS = [
+  "https://raw.githubusercontent.com/taronaogalaxy002-gif/tango-data/main/capital_part1.json"
+];
+const BOOK_URLS = {teppeki: DATA_URLS, target: TARGET_DATA_URLS, target1200: TARGET1200_DATA_URLS, target1000: JUKUGO1000_DATA_URLS, sokudoku: SOKUDOKU_DATA_URLS, kobun: KOBUN601_DATA_URLS, kobun315: KOBUN315_DATA_URLS, leap: LEAP_DATA_URLS, pass1: PASS1_DATA_URLS, lingua: LINGUA_DATA_URLS, ex: EX_DATA_URLS, systan: SYSTAN_DATA_URLS, polysemy: POLYSEMY_DATA_URLS, sekaishi: SEKAISHI_DATA_URLS, nihonshi: NIHONSHI_DATA_URLS, dragon: DRAGON_DATA_URLS, kotowaza: KOTOWAZA_DATA_URLS, kaiwa: KAIWA_DATA_URLS, kagaku: KAGAKU_DATA_URLS, capital: CAPITAL_DATA_URLS, weak: []};
+const BOOK_EXPECTED = {teppeki: 2176, target: 1900, target1200: 1700, target1000: 1000, sokudoku: 1084, kobun: 601, kobun315: 452, leap: 2300, pass1: 2169, lingua: 497, ex: 2412, systan: 2027, polysemy: 589, sekaishi: 728, nihonshi: 842, dragon: 100, kotowaza: 111, kaiwa: 134, kagaku: 249, capital: 195, weak: 0};
 let curBook = 'teppeki';
 const bookCache = {};
 
@@ -1310,6 +1320,11 @@ const KAGAKU_SECTION_STARTS = [1,101,201];
 const KAGAKU_SECTION_TITLES = [
   "無機：気体・沈殿・製法","無機・高分子：糖類","高分子：タンパク質・合成高分子"
 ];
+/* 国と首都: 6州(アジア/ヨーロッパ/アフリカ/北アメリカ/南アメリカ/オセアニア)ごとに分割 */
+const CAPITAL_SECTION_STARTS = [1,48,93,147,169,182];
+const CAPITAL_SECTION_TITLES = [
+  "アジア州","ヨーロッパ州","アフリカ州","北アメリカ州","南アメリカ州","オセアニア州"
+];
 const SYSTAN_SECTION_TITLES = ["基本語 1","基本語 2","基本語 3","基本語 4","標準語 1","標準語 2","標準語 3","標準語 4","標準語 5","発展語 1","発展語 2","発展語 3","発展語 4","発展語 5","難関語 1","難関語 2","難関語 3","難関語 4","難関語 5","最難関 1","最難関 2"];
 const BOOK_SECTIONS = {
   teppeki: {starts: SECTION_STARTS, titles: SECTION_TITLES},
@@ -1331,6 +1346,7 @@ const BOOK_SECTIONS = {
   kotowaza: {starts: KOTOWAZA_SECTION_STARTS, titles: KOTOWAZA_SECTION_TITLES},
   kaiwa: {starts: KAIWA_SECTION_STARTS, titles: KAIWA_SECTION_TITLES},
   kagaku: {starts: KAGAKU_SECTION_STARTS, titles: KAGAKU_SECTION_TITLES},
+  capital: {starts: CAPITAL_SECTION_STARTS, titles: CAPITAL_SECTION_TITLES},
   weak: {starts: [1], titles: ['苦手']}
 };
 const curStarts = () => BOOK_SECTIONS[curBook].starts;
@@ -1461,11 +1477,14 @@ function applySections(){
 }
 function applyBookChrome(list){
   document.getElementById('appSubtitle').textContent = `全${list.length}語 収録`;
+  const sfr = document.getElementById('starFilterRow');
+  if(sfr){ sfr.style.display = curBook === 'capital' ? 'block' : 'none'; document.getElementById('starOnlyChk').checked = !!saved.starOnly; }
   document.title = `単語帳 — 全${list.length}語`;
   document.querySelectorAll('#bookToggle .dir-btn').forEach(b=>b.classList.toggle('active', b.dataset.book === curBook));
   document.querySelectorAll('#directionToggle .dir-btn').forEach(b=>{
     if(curBook === 'kobun' || curBook === 'kobun315') b.textContent = b.dataset.dir === 'ja-en' ? '現代語 → 古文' : '古文 → 現代語';
     else if(curBook === 'sekaishi' || curBook === 'nihonshi' || curBook === 'kagaku') b.textContent = b.dataset.dir === 'ja-en' ? '説明 → 用語' : '用語 → 説明';
+    else if(curBook === 'capital') b.textContent = b.dataset.dir === 'ja-en' ? '首都 → 国名' : '国名 → 首都';
     else b.textContent = b.dataset.dir === 'ja-en' ? '日本語 → 英語' : '英語 → 日本語';
   });
 }
@@ -1552,9 +1571,11 @@ function onSectionChange(e){
 }
 function updateSelectedCount(){
   let total = 0;
+  const starOnly = curBook === 'capital' && saved.starOnly;
   state.selectedSections.forEach(i=>{
     const s = SECTIONS[i];
-    total += (s.endIdx - s.startIdx + 1);
+    if(starOnly){ for(let k=s.startIdx;k<=s.endIdx;k++){ if(wordData[k] && wordData[k].star) total++; } }
+    else total += (s.endIdx - s.startIdx + 1);
   });
   document.getElementById('selectedCount').textContent = `${total}語選択中`;
   document.getElementById('startBtn').disabled = total === 0;
@@ -1566,6 +1587,7 @@ function buildPool(){
     const s = SECTIONS[i];
     pool = pool.concat(wordData.slice(s.startIdx, s.endIdx+1));
   });
+  if(curBook === 'capital' && saved.starOnly) pool = pool.filter(w => w.star);
   /* 「覚えた」チェック済みの単語は出題確率を半分にする(半分の確率で間引く) */
   const thinned = pool.filter(w => !learnedSet.has(w.id) || Math.random() < 0.5);
   return thinned.length ? thinned : pool;
@@ -1597,6 +1619,11 @@ document.getElementById('deselectAllBtn').addEventListener('click', ()=>{
   });
   state.selectedSections.clear();
   saveSections();
+  updateSelectedCount();
+});
+
+document.getElementById('starOnlyChk').addEventListener('change', (e)=>{
+  saved.starOnly = e.target.checked; persist();
   updateSelectedCount();
 });
 
@@ -1651,7 +1678,7 @@ function speakEn(text){
     if(!('speechSynthesis' in window) || !text) return;
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(String(text));
-    u.lang = (curBook === 'kobun' || curBook === 'kobun315' || curBook === 'sekaishi' || curBook === 'nihonshi' || curBook === 'kagaku') ? 'ja-JP' : 'en-US'; u.rate = 0.92;
+    u.lang = (curBook === 'kobun' || curBook === 'kobun315' || curBook === 'sekaishi' || curBook === 'nihonshi' || curBook === 'kagaku' || curBook === 'capital') ? 'ja-JP' : 'en-US'; u.rate = 0.92;
     speechSynthesis.speak(u);
   }catch(e){}
 }
@@ -1675,6 +1702,7 @@ document.getElementById('tipsCloseBtn').addEventListener('click', ()=>{ document
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
+  {date:'2026-11-29', items:['「国と首都」（地理・195ヶ国）を追加。州別セクションで、裏面に首都・有名都市・名物・位置を表示', '「国と首都」で★有名国のみ表示（共テ範囲121ヶ国）に絞れるようにした']},
   {date:'2026-11-28', items:['カード画面のレイアウトを調整（どの機種でも画面内に収まり、ボタンやカードが重ならずスクロール不要に）', 'セクション名を整備（内容から推測した名前を追加、ドラゴンイングリッシュは文法テーマ別に分割）', 'ことわざ・会話表現など残りの本もセクション名を整備（テーマ・場面ごとに分割）']},
   {date:'2026-11-27', items:['「ドラゴンイングリッシュ」（基本英文100文）を追加', '「英語のことわざ」（111選）を追加', '「会話表現」（134フレーズ）を追加', '「化学」（無機・高分子249項目）を追加', 'ホーム画面に連続日数の表示を追加（24時間使わないと途切れます）', 'みんなの勉強記録のプレイヤー詳細に連続記録を表示']},
   {date:'2026-11-26', items:['「世界史B用語」（728語）を追加', '「日本史B用語」（842語）を追加', '自動めくり中は画面が消えないようにした', 'みんなの勉強記録で名前（動物＋イニシャル）とテーマカラーを選べるようにした', '勉強記録の表示を表形式にした', '語彙力診断の推定を見直し（低い語彙でも低く出るように較正）', '勉強記録の診断結果に推定語彙数を表示', '診断のレベル表示を修正し、CEFR表示を追加', '本の選択ボタンを教科別に色分け', '勉強記録でプレイヤー名をタップすると詳細（推定語彙数・CEFR・1日の平均学習量）が見られるようにした', '診断の推定とレベルの基準を実態に合わせて厳しめに見直し']},
@@ -1714,6 +1742,9 @@ function renderCard(){
   const back  = state.direction === 'ja-en' ? word.en : word.ja;
   document.getElementById('frontText').textContent = front;
   document.getElementById('backText').textContent = back;
+  const capPre = curBook === 'capital' ? 'pre-line' : '';
+  document.getElementById('frontText').style.whiteSpace = capPre;
+  document.getElementById('backText').style.whiteSpace = capPre;
 
   const impText = word.imp === '**' ? '★★' : word.imp === '*' ? '★' : '';
   document.getElementById('impBadgeFront').textContent = impText;
@@ -1893,6 +1924,7 @@ function renderQuizQuestion(){
   const questionText = word[subField];
 
   document.getElementById('quizQuestion').textContent = questionText;
+  document.getElementById('quizQuestion').style.whiteSpace = curBook === 'capital' ? 'pre-line' : '';
   document.getElementById('quizProgressText').textContent = `${quizState.index+1} / ${quizState.deck.length}`;
 
   const noneCorrect = Math.random() < 0.15;
@@ -1906,7 +1938,7 @@ function renderQuizQuestion(){
   choicesEl.innerHTML = choiceWords.map((w,i)=>`
     <button type="button" class="quiz-choice" data-idx="${i}" data-correct="${w.id===word.id}">
       <span class="qc-num">${i+1}.</span>
-      <span class="qc-text"><span class="qc-main">${w[answerField]}</span><span class="qc-sub" style="display:none;"></span></span>
+      <span class="qc-text"><span class="qc-main">${curBook === 'capital' && answerField === 'ja' ? String(w.ja).split('\n')[0] : w[answerField]}</span><span class="qc-sub" style="display:none;"></span></span>
     </button>`).join('') +
     `<button type="button" class="quiz-choice" data-idx="none" data-correct="${noneCorrect ? 'true' : 'false'}">
       <span class="qc-num">・</span><span class="qc-text"><span class="qc-main">1〜4に正解なし</span></span>
@@ -1964,7 +1996,7 @@ function finishQuizQuestion(pickedBtn){
     if(idx !== 'none'){
       const w = choiceWords[parseInt(idx,10)];
       const sub = btn.querySelector('.qc-sub');
-      sub.textContent = `(${w[subField]})`;
+      sub.textContent = `(${curBook === 'capital' && subField === 'ja' ? String(w.ja).split('\n')[0] : w[subField]})`;
       sub.style.display = 'block';
     }
   });
@@ -1975,6 +2007,7 @@ function finishQuizQuestion(pickedBtn){
   else { label.textContent = '不正解'; label.className = 'quiz-reveal-label ng'; }
 
   document.getElementById('quizRevealAnswer').textContent = word[answerField];
+  document.getElementById('quizRevealAnswer').style.whiteSpace = curBook === 'capital' ? 'pre-line' : '';
   document.getElementById('quizRevealTime').textContent = `回答時間: ${elapsed}秒`;
 
   const related = document.getElementById('quizRelatedArea');
@@ -2514,7 +2547,7 @@ window.addEventListener('popstate', ()=> Diag.stop());
 /* ================= みんなの勉強記録（Supabase・匿名） ================= */
 const SB_URL = 'https://wwjbmoizsggifehzrvjk.supabase.co';
 const SB_ANON_KEY = 'sb_publishable_QDRHRGX_0IoQcz17413jEg_qyqwZltY';
-const ACT_BOOK_LABELS = {teppeki:'鉄壁', target:'ターゲット1900', target1200:'ターゲット1200', target1000:'熟語ターゲット1000', sokudoku:'速読英熟語', kobun:'古文単語601', kobun315:'重要古文単語315', leap:'LEAP', pass1:'パス単1級', lingua:'リンガメタリカ', ex:'単熟語EX', systan:'シス単', polysemy:'多義語', sekaishi:'世界史B用語', nihonshi:'日本史B用語', dragon:'ドラゴンイングリッシュ', kotowaza:'英語のことわざ', kaiwa:'会話表現', kagaku:'化学', weak:'苦手単語'};
+const ACT_BOOK_LABELS = {teppeki:'鉄壁', target:'ターゲット1900', target1200:'ターゲット1200', target1000:'熟語ターゲット1000', sokudoku:'速読英熟語', kobun:'古文単語601', kobun315:'重要古文単語315', leap:'LEAP', pass1:'パス単1級', lingua:'リンガメタリカ', ex:'単熟語EX', systan:'シス単', polysemy:'多義語', sekaishi:'世界史B用語', nihonshi:'日本史B用語', dragon:'ドラゴンイングリッシュ', kotowaza:'英語のことわざ', kaiwa:'会話表現', kagaku:'化学', capital:'国と首都', weak:'苦手単語'};
 const escA = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const Act = {
   enabled: !!SB_ANON_KEY,
