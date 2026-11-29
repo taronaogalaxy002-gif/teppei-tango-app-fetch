@@ -780,13 +780,14 @@
         <button type="button" class="dir-btn bk-soc" data-book="sekaishi">世界史B用語</button>
         <button type="button" class="dir-btn bk-soc" data-book="nihonshi">日本史B用語</button>
         <button type="button" class="dir-btn bk-soc" data-book="capital">国と首都</button>
+        <button type="button" class="dir-btn bk-soc" data-book="chiri">地理用語</button>
         <button type="button" class="dir-btn bk-en" data-book="dragon">ドラゴンイングリッシュ</button>
         <button type="button" class="dir-btn bk-en" data-book="kotowaza">英語のことわざ</button>
         <button type="button" class="dir-btn bk-en" data-book="kaiwa">会話表現</button>
         <button type="button" class="dir-btn" data-book="kagaku">化学</button>
         <button type="button" class="dir-btn bk-weak" data-book="weak">苦手</button>
       </div>
-      <p class="lv-note">※ パス単1級は単語編2,100語を全収録（Section 2・7・10は別の公開データで補完したため、意味の表記が少し簡潔です）、熟語編は300語のうち69語のみです。単熟語EXは全2,412語を収録しています（ブログ掲載の第2版リストより）。シス単は全2,027語を収録しています（ブログ掲載の5訂版リストより）。リンガメタリカは、公開されているデータが本の一部のみのため、収録が足りていません（497フレーズ）。データは有志の転記をもとに、明らかな誤字を一部修正しています。速読英熟語は熟語875＋構文209の全1,084項目を収録しています（受かる英語の改訂版一覧より）。世界史B用語は、有志の自作クイズの用語問題728語を収録しています。日本史B用語は、有志の自作クイズの用語問題842語を収録しています。ドラゴンイングリッシュは基本英文100文を収録しています。英語のことわざは111選、会話表現は134フレーズを収録しています。化学は、無機化学の暗記項目148と高分子101の計249項目を収録しています。国と首都は、Wikipedia「首都の一覧」をもとに195ヶ国を州別に収録し、裏面に有名都市・名物・位置を表示します（★有名国のみ表示で共テ範囲に絞れます）。</p>
+      <p class="lv-note">※ パス単1級は単語編2,100語を全収録（Section 2・7・10は別の公開データで補完したため、意味の表記が少し簡潔です）、熟語編は300語のうち69語のみです。単熟語EXは全2,412語を収録しています（ブログ掲載の第2版リストより）。シス単は全2,027語を収録しています（ブログ掲載の5訂版リストより）。リンガメタリカは、公開されているデータが本の一部のみのため、収録が足りていません（497フレーズ）。データは有志の転記をもとに、明らかな誤字を一部修正しています。速読英熟語は熟語875＋構文209の全1,084項目を収録しています（受かる英語の改訂版一覧より）。世界史B用語は、有志の自作クイズの用語問題728語を収録しています。日本史B用語は、有志の自作クイズの用語問題842語を収録しています。ドラゴンイングリッシュは基本英文100文を収録しています。英語のことわざは111選、会話表現は134フレーズを収録しています。化学は、無機化学の暗記項目148と高分子101の計249項目を収録しています。国と首都は、Wikipedia「首都の一覧」をもとに195ヶ国を州別に収録し、裏面に有名都市・名物・位置を表示します（★有名国のみ表示で共テ範囲に絞れます）。地理用語は、高校地理の重要用語375語を地理総合・地理探究の単元別に収録しています。</p>
       <div class="lv-wrap">
         <h3 class="lv-title">📊 レベルマップ（詳しい版）</h3>
         <div class="lv-map" id="lvMap">
@@ -1124,8 +1125,12 @@ const KAGAKU_DATA_URLS = [
 const CAPITAL_DATA_URLS = [
   "https://raw.githubusercontent.com/taronaogalaxy002-gif/tango-data/main/capital_part1.json"
 ];
-const BOOK_URLS = {teppeki: DATA_URLS, target: TARGET_DATA_URLS, target1200: TARGET1200_DATA_URLS, target1000: JUKUGO1000_DATA_URLS, sokudoku: SOKUDOKU_DATA_URLS, kobun: KOBUN601_DATA_URLS, kobun315: KOBUN315_DATA_URLS, leap: LEAP_DATA_URLS, pass1: PASS1_DATA_URLS, lingua: LINGUA_DATA_URLS, ex: EX_DATA_URLS, systan: SYSTAN_DATA_URLS, polysemy: POLYSEMY_DATA_URLS, sekaishi: SEKAISHI_DATA_URLS, nihonshi: NIHONSHI_DATA_URLS, dragon: DRAGON_DATA_URLS, kotowaza: KOTOWAZA_DATA_URLS, kaiwa: KAIWA_DATA_URLS, kagaku: KAGAKU_DATA_URLS, capital: CAPITAL_DATA_URLS, weak: []};
-const BOOK_EXPECTED = {teppeki: 2176, target: 1900, target1200: 1700, target1000: 1000, sokudoku: 1084, kobun: 601, kobun315: 452, leap: 2300, pass1: 2169, lingua: 497, ex: 2412, systan: 2027, polysemy: 589, sekaishi: 728, nihonshi: 842, dragon: 100, kotowaza: 111, kaiwa: 134, kagaku: 249, capital: 195, weak: 0};
+/* 地理用語(高校地理の重要用語集から変換した375語)のデータ。en=用語、ja=説明 */
+const CHIRI_DATA_URLS = [
+  "https://raw.githubusercontent.com/taronaogalaxy002-gif/tango-data/main/chiri_part1.json"
+];
+const BOOK_URLS = {teppeki: DATA_URLS, target: TARGET_DATA_URLS, target1200: TARGET1200_DATA_URLS, target1000: JUKUGO1000_DATA_URLS, sokudoku: SOKUDOKU_DATA_URLS, kobun: KOBUN601_DATA_URLS, kobun315: KOBUN315_DATA_URLS, leap: LEAP_DATA_URLS, pass1: PASS1_DATA_URLS, lingua: LINGUA_DATA_URLS, ex: EX_DATA_URLS, systan: SYSTAN_DATA_URLS, polysemy: POLYSEMY_DATA_URLS, sekaishi: SEKAISHI_DATA_URLS, nihonshi: NIHONSHI_DATA_URLS, dragon: DRAGON_DATA_URLS, kotowaza: KOTOWAZA_DATA_URLS, kaiwa: KAIWA_DATA_URLS, kagaku: KAGAKU_DATA_URLS, capital: CAPITAL_DATA_URLS, chiri: CHIRI_DATA_URLS, weak: []};
+const BOOK_EXPECTED = {teppeki: 2176, target: 1900, target1200: 1700, target1000: 1000, sokudoku: 1084, kobun: 601, kobun315: 452, leap: 2300, pass1: 2169, lingua: 497, ex: 2412, systan: 2027, polysemy: 589, sekaishi: 728, nihonshi: 842, dragon: 100, kotowaza: 111, kaiwa: 134, kagaku: 249, capital: 195, chiri: 375, weak: 0};
 let curBook = 'teppeki';
 const bookCache = {};
 
@@ -1325,6 +1330,11 @@ const CAPITAL_SECTION_STARTS = [1,48,93,147,169,182];
 const CAPITAL_SECTION_TITLES = [
   "アジア州","ヨーロッパ州","アフリカ州","北アメリカ州","南アメリカ州","オセアニア州"
 ];
+/* 地理用語: 地理総合12単元+地理探究18単元=30セクション(単元名そのまま) */
+const CHIRI_SECTION_STARTS = [1,15,26,36,48,60,73,85,96,107,118,130,140,157,172,190,203,216,230,242,255,267,281,294,307,317,330,341,355,365];
+const CHIRI_SECTION_TITLES = [
+  "地図と地理情報システム（GIS）","地球上の位置と時差","結びつきを深める現代世界","世界の地形と生活","世界の気候と生活","宗教と生活文化","地球環境問題","資源・エネルギー問題","人口・食料問題","居住・都市問題","日本の自然環境と防災","生活圏の調査と地域の展望","地形","気候","農林水産業","資源・エネルギー","工業","第3次産業・交通・通信","人口","村落と都市","生活文化・民族・宗教","国家と国家群","東アジア","東南アジア・南アジア","西アジア・アフリカ","ヨーロッパ","ロシアと周辺諸国","南北アメリカ","オセアニア","現代日本の国土像"
+];
 const SYSTAN_SECTION_TITLES = ["基本語 1","基本語 2","基本語 3","基本語 4","標準語 1","標準語 2","標準語 3","標準語 4","標準語 5","発展語 1","発展語 2","発展語 3","発展語 4","発展語 5","難関語 1","難関語 2","難関語 3","難関語 4","難関語 5","最難関 1","最難関 2"];
 const BOOK_SECTIONS = {
   teppeki: {starts: SECTION_STARTS, titles: SECTION_TITLES},
@@ -1347,6 +1357,7 @@ const BOOK_SECTIONS = {
   kaiwa: {starts: KAIWA_SECTION_STARTS, titles: KAIWA_SECTION_TITLES},
   kagaku: {starts: KAGAKU_SECTION_STARTS, titles: KAGAKU_SECTION_TITLES},
   capital: {starts: CAPITAL_SECTION_STARTS, titles: CAPITAL_SECTION_TITLES},
+  chiri: {starts: CHIRI_SECTION_STARTS, titles: CHIRI_SECTION_TITLES},
   weak: {starts: [1], titles: ['苦手']}
 };
 const curStarts = () => BOOK_SECTIONS[curBook].starts;
@@ -1483,7 +1494,7 @@ function applyBookChrome(list){
   document.querySelectorAll('#bookToggle .dir-btn').forEach(b=>b.classList.toggle('active', b.dataset.book === curBook));
   document.querySelectorAll('#directionToggle .dir-btn').forEach(b=>{
     if(curBook === 'kobun' || curBook === 'kobun315') b.textContent = b.dataset.dir === 'ja-en' ? '現代語 → 古文' : '古文 → 現代語';
-    else if(curBook === 'sekaishi' || curBook === 'nihonshi' || curBook === 'kagaku') b.textContent = b.dataset.dir === 'ja-en' ? '説明 → 用語' : '用語 → 説明';
+    else if(curBook === 'sekaishi' || curBook === 'nihonshi' || curBook === 'kagaku' || curBook === 'chiri') b.textContent = b.dataset.dir === 'ja-en' ? '説明 → 用語' : '用語 → 説明';
     else if(curBook === 'capital') b.textContent = b.dataset.dir === 'ja-en' ? '首都 → 国名' : '国名 → 首都';
     else b.textContent = b.dataset.dir === 'ja-en' ? '日本語 → 英語' : '英語 → 日本語';
   });
@@ -1678,7 +1689,7 @@ function speakEn(text){
     if(!('speechSynthesis' in window) || !text) return;
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(String(text));
-    u.lang = (curBook === 'kobun' || curBook === 'kobun315' || curBook === 'sekaishi' || curBook === 'nihonshi' || curBook === 'kagaku' || curBook === 'capital') ? 'ja-JP' : 'en-US'; u.rate = 0.92;
+    u.lang = (curBook === 'kobun' || curBook === 'kobun315' || curBook === 'sekaishi' || curBook === 'nihonshi' || curBook === 'kagaku' || curBook === 'capital' || curBook === 'chiri') ? 'ja-JP' : 'en-US'; u.rate = 0.92;
     speechSynthesis.speak(u);
   }catch(e){}
 }
@@ -1702,6 +1713,7 @@ document.getElementById('tipsCloseBtn').addEventListener('click', ()=>{ document
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
+  {date:'2026-11-29', items:['「地理用語」（共テレベル375語・地理総合／地理探究の単元別）を追加']},
   {date:'2026-11-29', items:['「国と首都」（地理・195ヶ国）を追加。州別セクションで、裏面に首都・有名都市・名物・位置を表示', '「国と首都」で★有名国のみ表示（共テ範囲121ヶ国）に絞れるようにした']},
   {date:'2026-11-28', items:['カード画面のレイアウトを調整（どの機種でも画面内に収まり、ボタンやカードが重ならずスクロール不要に）', 'セクション名を整備（内容から推測した名前を追加、ドラゴンイングリッシュは文法テーマ別に分割）', 'ことわざ・会話表現など残りの本もセクション名を整備（テーマ・場面ごとに分割）']},
   {date:'2026-11-27', items:['「ドラゴンイングリッシュ」（基本英文100文）を追加', '「英語のことわざ」（111選）を追加', '「会話表現」（134フレーズ）を追加', '「化学」（無機・高分子249項目）を追加', 'ホーム画面に連続日数の表示を追加（24時間使わないと途切れます）', 'みんなの勉強記録のプレイヤー詳細に連続記録を表示']},
@@ -2547,7 +2559,7 @@ window.addEventListener('popstate', ()=> Diag.stop());
 /* ================= みんなの勉強記録（Supabase・匿名） ================= */
 const SB_URL = 'https://wwjbmoizsggifehzrvjk.supabase.co';
 const SB_ANON_KEY = 'sb_publishable_QDRHRGX_0IoQcz17413jEg_qyqwZltY';
-const ACT_BOOK_LABELS = {teppeki:'鉄壁', target:'ターゲット1900', target1200:'ターゲット1200', target1000:'熟語ターゲット1000', sokudoku:'速読英熟語', kobun:'古文単語601', kobun315:'重要古文単語315', leap:'LEAP', pass1:'パス単1級', lingua:'リンガメタリカ', ex:'単熟語EX', systan:'シス単', polysemy:'多義語', sekaishi:'世界史B用語', nihonshi:'日本史B用語', dragon:'ドラゴンイングリッシュ', kotowaza:'英語のことわざ', kaiwa:'会話表現', kagaku:'化学', capital:'国と首都', weak:'苦手単語'};
+const ACT_BOOK_LABELS = {teppeki:'鉄壁', target:'ターゲット1900', target1200:'ターゲット1200', target1000:'熟語ターゲット1000', sokudoku:'速読英熟語', kobun:'古文単語601', kobun315:'重要古文単語315', leap:'LEAP', pass1:'パス単1級', lingua:'リンガメタリカ', ex:'単熟語EX', systan:'シス単', polysemy:'多義語', sekaishi:'世界史B用語', nihonshi:'日本史B用語', dragon:'ドラゴンイングリッシュ', kotowaza:'英語のことわざ', kaiwa:'会話表現', kagaku:'化学', capital:'国と首都', chiri:'地理用語', weak:'苦手単語'};
 const escA = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const Act = {
   enabled: !!SB_ANON_KEY,
