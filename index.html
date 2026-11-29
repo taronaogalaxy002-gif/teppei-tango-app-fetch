@@ -1447,11 +1447,11 @@ document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState 
    ランク: 週(月曜はじまり)の学習量で判定し、翌週に適用。降格は1段階まで、昇格は制限なし。
    自分のランクは端末内で集計する（他人の表示用ランクはフィード記録から推定）。 */
 const RANKS = [
-  {name:'ブロンズ', color:'#c47f42', min:0, diag:5},
-  {name:'シルバー', color:'#9aa7b4', min:350, diag:10},
-  {name:'ゴールド', color:'#dfa400', min:700, diag:20},
-  {name:'プラチナ', color:'#35b5ac', min:1400, diag:40},
-  {name:'マスター', color:'#a64df0', min:2100, diag:80},
+  {name:'ブロンズ', color:'#c47f42', min:0, diag:5, grow:1},
+  {name:'シルバー', color:'#9aa7b4', min:350, diag:10, grow:1.2},
+  {name:'ゴールド', color:'#dfa400', min:700, diag:20, grow:1.5},
+  {name:'プラチナ', color:'#35b5ac', min:1400, diag:40, grow:2},
+  {name:'マスター', color:'#a64df0', min:2100, diag:80, grow:3},
 ];
 function mondayStr(d){
   const m = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
@@ -1517,14 +1517,28 @@ const TREE_STAGES = [
   {name:'見事な大樹', emoji:'🌳', size:68, at:7500},
   {name:'満開の桜（完成）', emoji:'🌸', size:72, at:9000},
 ];
+const TREE_WITHER_MS = 5 * 24 * 3600 * 1000;
 const Tree = {
   points(){ return (saved.tree && Number.isFinite(saved.tree.points)) ? saved.tree.points : 0; },
+  checkWither(){
+    const t = saved.tree;
+    if(!t || typeof t !== 'object' || t.withered) return;
+    if(t.last && Tree.points() > 0 && Date.now() - t.last >= TREE_WITHER_MS){
+      t.points = 0;
+      t.withered = true;
+      persist();
+    }
+  },
   add(n){
     if(!(n > 0)) return;
     if(!saved.tree || typeof saved.tree !== 'object') saved.tree = {points: 0};
-    saved.tree.points = Tree.points() + n;
+    const wasWithered = !!saved.tree.withered;
+    saved.tree.withered = false;
+    saved.tree.points = Tree.points() + n * RANKS[Rank.idx()].grow;
+    saved.tree.last = Date.now();
     persist();
     Tree.render();
+    if(wasWithered){ try{ Act.toast('新しい種を植えたよ。また育てよう🌰'); }catch(e){} }
   },
   stage(){
     const p = Tree.points();
@@ -1535,20 +1549,32 @@ const Tree = {
   render(){
     const em = document.getElementById('treeEmoji');
     if(!em) return;
+    Tree.checkWither();
+    const prog = document.getElementById('treeProg');
+    const bar = document.getElementById('treeBarFill');
+    if(saved.tree && saved.tree.withered){
+      em.textContent = '🍂';
+      em.style.fontSize = '52px';
+      em.style.filter = 'grayscale(1)';
+      document.getElementById('treeStage').textContent = '枯れてしまった…';
+      prog.textContent = '5日間学習がなかったので枯れちゃった。勉強すると新しい種から始まるよ';
+      bar.style.width = '0%';
+      return;
+    }
+    em.style.filter = '';
     const p = Tree.points();
     const i = Tree.stage();
     const st = TREE_STAGES[i];
     em.textContent = st.emoji;
     em.style.fontSize = st.size + 'px';
     document.getElementById('treeStage').textContent = st.name;
-    const prog = document.getElementById('treeProg');
-    const bar = document.getElementById('treeBarFill');
+    const grow = RANKS[Rank.idx()].grow;
     if(i >= TREE_STAGES.length - 1){
-      prog.textContent = '完成！ 累計 ' + p.toLocaleString() + '問・枚';
+      prog.textContent = '完成！ 累計 ' + Math.floor(p).toLocaleString() + '問・枚';
       bar.style.width = '100%';
     } else {
       const nx = TREE_STAGES[i + 1];
-      prog.textContent = '累計 ' + p.toLocaleString() + '問・枚 ／ 次は「' + nx.name + '」まで あと' + (nx.at - p).toLocaleString();
+      prog.textContent = '累計 ' + Math.floor(p).toLocaleString() + '問・枚 ／ 次は「' + nx.name + '」まで あと' + Math.ceil(nx.at - p).toLocaleString() + (grow > 1 ? ' ／ 成長×' + grow : '');
       bar.style.width = Math.min(100, Math.round((p - st.at) / (nx.at - st.at) * 100)) + '%';
     }
   },
@@ -1881,6 +1907,7 @@ document.getElementById('tipsCloseBtn').addEventListener('click', ()=>{ document
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
+  {date:'2026-11-29', items:['育成の木：5日間学習しないと枯れて、最初からやり直しになった', '育成の木：ランクが高いほど成長が早くなった（ブロンズ×1〜マスター×3）']},
   {date:'2026-11-29', items:['週間ランクを追加（学習量でブロンズ→シルバー→ゴールド→プラチナ→マスター。日曜に判定して翌週適用、降格は1段階まで）', '記録フィードの名前の色がランク色になった（テーマカラーの設定は終了）', '語彙力診断の週の回数がランクで決まるようにした（ブロンズ週5回〜マスター週80回）', '育成の木を追加（学習すると種から育ち、満開の桜で完成）', 'テストの連続正解と、カードの連続「覚えた」でコンボ演出を追加']},
   {date:'2026-11-29', items:['「地理用語」（共テレベル375語・地理総合／地理探究の単元別）を追加']},
   {date:'2026-11-29', items:['「国と首都」（地理・195ヶ国）を追加。州別セクションで、裏面に首都・有名都市・名物・位置を表示', '「国と首都」で★有名国のみ表示（共テ範囲121ヶ国）に絞れるようにした']},
