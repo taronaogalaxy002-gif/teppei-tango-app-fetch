@@ -1164,7 +1164,7 @@ const CHIRI_DATA_URLS = [
   "https://raw.githubusercontent.com/taronaogalaxy002-gif/tango-data/main/chiri_part1.json"
 ];
 const BOOK_URLS = {teppeki: DATA_URLS, target: TARGET_DATA_URLS, target1200: TARGET1200_DATA_URLS, target1000: JUKUGO1000_DATA_URLS, sokudoku: SOKUDOKU_DATA_URLS, kobun: KOBUN601_DATA_URLS, kobun315: KOBUN315_DATA_URLS, leap: LEAP_DATA_URLS, pass1: PASS1_DATA_URLS, lingua: LINGUA_DATA_URLS, ex: EX_DATA_URLS, systan: SYSTAN_DATA_URLS, polysemy: POLYSEMY_DATA_URLS, sekaishi: SEKAISHI_DATA_URLS, nihonshi: NIHONSHI_DATA_URLS, dragon: DRAGON_DATA_URLS, kotowaza: KOTOWAZA_DATA_URLS, kaiwa: KAIWA_DATA_URLS, kagaku: KAGAKU_DATA_URLS, capital: CAPITAL_DATA_URLS, chiri: CHIRI_DATA_URLS, coffee: COFFEE_DATA_URLS, weak: []};
-const BOOK_EXPECTED = {teppeki: 2176, target: 1900, target1200: 1700, target1000: 1000, sokudoku: 1084, kobun: 601, kobun315: 452, leap: 2300, pass1: 2169, lingua: 497, ex: 2412, systan: 2027, polysemy: 589, sekaishi: 728, nihonshi: 842, dragon: 100, kotowaza: 111, kaiwa: 134, kagaku: 249, capital: 195, chiri: 375, coffee: 62, weak: 0};
+const BOOK_EXPECTED = {teppeki: 2176, target: 1900, target1200: 1700, target1000: 1000, sokudoku: 1084, kobun: 601, kobun315: 451, leap: 2300, pass1: 2169, lingua: 497, ex: 2411, systan: 2027, polysemy: 589, sekaishi: 728, nihonshi: 842, dragon: 100, kotowaza: 111, kaiwa: 134, kagaku: 249, capital: 195, chiri: 375, coffee: 62, weak: 0};
 let curBook = 'teppeki';
 const bookCache = {};
 
@@ -1927,6 +1927,7 @@ document.getElementById('tipsCloseBtn').addEventListener('click', ()=>{ document
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
+  {date:'2026-11-29', items:['全ブックのデータ総チェックを実施し、誤植・括弧ミス・重複など7件を修正しました']},
   {date:'2026-11-29', items:['コーヒー図鑑を拡充：銘柄カードに高級度（★）と「なぜこの味になるか」の解説を追加。抽出方法10種と基礎知識15項目のセクションも追加（全62項目）']},
   {date:'2026-11-29', items:['新しい本「コーヒー図鑑」を追加（全37種：銘柄・ブレンドから原産地・味の特徴・位置を学べる）']},
   {date:'2026-11-29', items:['育成の木：5日間学習しないと枯れて、最初からやり直しになった', '育成の木：ランクが高いほど成長が早くなった（ブロンズ×1〜マスター×3）']},
