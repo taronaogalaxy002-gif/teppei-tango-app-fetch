@@ -690,6 +690,17 @@
 
   ::-webkit-scrollbar{width:8px; height:8px;}
   ::-webkit-scrollbar-thumb{background:var(--border); border-radius:8px;}
+  /* ===== ランク・育成の木・コンボ演出 ===== */
+  .tree-row{display:flex; align-items:center; gap:14px;}
+  .tree-emoji{width:76px; height:76px; flex:none; display:flex; align-items:center; justify-content:center; background:var(--bg-elevated); border:1px solid var(--border); border-radius:16px; line-height:1;}
+  .tree-info{flex:1; min-width:0;}
+  .tree-stage{font-weight:800; font-size:1rem;}
+  .tree-prog{font-size:.8rem; color:var(--text-sub); margin:2px 0 6px;}
+  .tree-bar{height:10px; border-radius:5px; background:var(--bg-elevated); border:1px solid var(--border); overflow:hidden;}
+  .tree-bar-fill{height:100%; width:0%; border-radius:5px; background:linear-gradient(90deg,#66bb6a,#2e7d32); transition:width .5s ease;}
+  .combo-badge{min-height:1.6em; text-align:center; font-weight:800; font-size:1.05rem; color:#ef6c00; padding:2px 0;}
+  .combo-badge.pop{animation:comboPop .35s ease;}
+  @keyframes comboPop{0%{transform:scale(1.45);}100%{transform:scale(1);}}
 </style>
 </head>
 <body>
@@ -714,8 +725,7 @@
         <span class="np-dot">.</span>
         <select id="npL2" class="np-letter" aria-label="イニシャル2文字目"></select>
       </div>
-      <p class="np-label">テーマカラー</p>
-      <div class="np-colors" id="npColors"></div>
+      <p class="np-label">名前の色は週間ランクで決まるよ</p>
       <p class="np-preview" id="npPreviewRow">新しい名前：<b id="npPreview"></b></p>
       <div class="np-actions">
         <button type="button" id="npSave">保存</button>
@@ -751,6 +761,18 @@
 
     <button type="button" class="start-btn" id="diagBtn">📊 語彙力診断（25問）</button>
     <p class="hint" id="diagSummary" style="text-align:center; margin:6px 0 2px;"></p>
+
+    <div class="panel">
+      <h2 class="panel-title">🌳 育成の木</h2>
+      <div class="tree-row">
+        <div id="treeEmoji" class="tree-emoji">🌰</div>
+        <div class="tree-info">
+          <div id="treeStage" class="tree-stage">種</div>
+          <div id="treeProg" class="tree-prog"></div>
+          <div class="tree-bar"><div id="treeBarFill" class="tree-bar-fill"></div></div>
+        </div>
+      </div>
+    </div>
 
     <div class="panel">
       <h2 class="panel-title">テーマ</h2>
@@ -893,6 +915,8 @@
       <button type="button" class="speak-btn" id="speakBtnCard">🔊 発音</button><button type="button" class="learned-btn" id="learnedBtnCard">✓ 覚えた</button><button type="button" class="learned-btn weak-btn" id="weakBtnCard">⚠ 苦手</button>
     </div>
 
+    <div id="comboCard" class="combo-badge" hidden></div>
+
     <div class="card-stage">
       <div class="card-wrap" id="cardWrap">
         <div class="card" id="card">
@@ -928,6 +952,7 @@
     <button type="button" class="speak-btn" id="speakBtnQuiz">🔊 発音</button><button type="button" class="learned-btn" id="learnedBtnQuiz">✓ 覚えた</button><button type="button" class="learned-btn weak-btn" id="weakBtnQuiz">⚠ 苦手</button>
 
     <div class="quiz-body">
+      <div id="comboQuiz" class="combo-badge" hidden></div>
       <div class="quiz-timer" id="quizTimer">0.0秒</div>
       <div class="quiz-question" id="quizQuestion"></div>
 
@@ -1418,6 +1443,138 @@ function touchStreak(){
 }
 touchStreak();
 document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible') touchStreak(); });
+/* ================= 週間ランク & 育成の木 =================
+   ランク: 週(月曜はじまり)の学習量で判定し、翌週に適用。降格は1段階まで、昇格は制限なし。
+   自分のランクは端末内で集計する（他人の表示用ランクはフィード記録から推定）。 */
+const RANKS = [
+  {name:'ブロンズ', color:'#c47f42', min:0, diag:5},
+  {name:'シルバー', color:'#9aa7b4', min:350, diag:10},
+  {name:'ゴールド', color:'#dfa400', min:700, diag:20},
+  {name:'プラチナ', color:'#35b5ac', min:1400, diag:40},
+  {name:'マスター', color:'#a64df0', min:2100, diag:80},
+];
+function mondayStr(d){
+  const m = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
+  return streakDateStr(m);
+}
+function rankIdxForTotal(n){
+  let idx = 0;
+  RANKS.forEach((r, i)=>{ if(n >= r.min) idx = i; });
+  return idx;
+}
+const Rank = {
+  data(){
+    if(!saved.rank || typeof saved.rank !== 'object') saved.rank = {week: null, idx: 0, totals: {}, diagWeek: null, diagCount: 0};
+    return saved.rank;
+  },
+  ensure(){
+    const R = Rank.data();
+    const cur = mondayStr(new Date());
+    if(R.week !== cur){
+      const prev = new Date(); prev.setDate(prev.getDate() - 7);
+      const cand = rankIdxForTotal(R.totals[mondayStr(prev)] || 0);
+      R.idx = cand < R.idx ? Math.max(cand, R.idx - 1) : cand;
+      R.week = cur;
+      const keys = Object.keys(R.totals).sort();
+      while(keys.length > 4){ delete R.totals[keys.shift()]; }
+      persist();
+    }
+    if(R.diagWeek !== cur){ R.diagWeek = cur; R.diagCount = 0; persist(); }
+    return R;
+  },
+  addStudy(n){
+    if(!(n > 0)) return;
+    const R = Rank.data();
+    const cur = mondayStr(new Date());
+    R.totals[cur] = (R.totals[cur] || 0) + n;
+    persist();
+  },
+  idx(){ return Rank.ensure().idx; },
+  diagRemaining(){
+    const R = Rank.ensure();
+    return Math.max(0, RANKS[R.idx].diag - (R.diagCount || 0));
+  },
+  useDiag(){
+    const R = Rank.ensure();
+    R.diagCount = (R.diagCount || 0) + 1;
+    persist();
+  },
+};
+function rankLine(){
+  const R = Rank.ensure();
+  return 'ランク：' + RANKS[R.idx].name + '（今週の診断 あと' + Rank.diagRemaining() + '回）';
+}
+/* 育成の木: 学習量でポイントが貯まる。9000pt=毎日100問×約3ヶ月で満開の桜（完成） */
+const TREE_STAGES = [
+  {name:'種', emoji:'\U0001F330', size:30, at:0},
+  {name:'発芽', emoji:'\U0001F331', size:34, at:50},
+  {name:'苗', emoji:'\U0001F33F', size:38, at:200},
+  {name:'若木', emoji:'\U0001FAB4', size:42, at:500},
+  {name:'小さな木', emoji:'\U0001F332', size:46, at:1000},
+  {name:'木', emoji:'\U0001F332', size:52, at:2000},
+  {name:'立派な木', emoji:'\U0001F333', size:56, at:3500},
+  {name:'大樹', emoji:'\U0001F333', size:62, at:5500},
+  {name:'見事な大樹', emoji:'\U0001F333', size:68, at:7500},
+  {name:'満開の桜（完成）', emoji:'\U0001F338', size:72, at:9000},
+];
+const Tree = {
+  points(){ return (saved.tree && Number.isFinite(saved.tree.points)) ? saved.tree.points : 0; },
+  add(n){
+    if(!(n > 0)) return;
+    if(!saved.tree || typeof saved.tree !== 'object') saved.tree = {points: 0};
+    saved.tree.points = Tree.points() + n;
+    persist();
+    Tree.render();
+  },
+  stage(){
+    const p = Tree.points();
+    let i = 0;
+    TREE_STAGES.forEach((st, j)=>{ if(p >= st.at) i = j; });
+    return i;
+  },
+  render(){
+    const em = document.getElementById('treeEmoji');
+    if(!em) return;
+    const p = Tree.points();
+    const i = Tree.stage();
+    const st = TREE_STAGES[i];
+    em.textContent = st.emoji;
+    em.style.fontSize = st.size + 'px';
+    document.getElementById('treeStage').textContent = st.name;
+    const prog = document.getElementById('treeProg');
+    const bar = document.getElementById('treeBarFill');
+    if(i >= TREE_STAGES.length - 1){
+      prog.textContent = '完成！ 累計 ' + p.toLocaleString() + '問・枚';
+      bar.style.width = '100%';
+    } else {
+      const nx = TREE_STAGES[i + 1];
+      prog.textContent = '累計 ' + p.toLocaleString() + '問・枚 ／ 次は「' + nx.name + '」まで あと' + (nx.at - p).toLocaleString();
+      bar.style.width = Math.min(100, Math.round((p - st.at) / (nx.at - st.at) * 100)) + '%';
+    }
+  },
+};
+function studyGrow(n){ Rank.addStudy(n); Tree.add(n); }
+/* コンボ演出（テストの連続正解／カードの連続「覚えた」のみ。診断には付けない） */
+function comboShow(id, n, label){
+  const el = document.getElementById(id);
+  if(!el) return;
+  if(n >= 2){
+    el.hidden = false;
+    el.textContent = label + ' ' + n + 'コンボ！';
+    el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+  } else {
+    el.hidden = true;
+  }
+}
+const QuizCombo = { n: 0,
+  reset(){ QuizCombo.n = 0; comboShow('comboQuiz', 0, ''); },
+  answer(ok){ QuizCombo.n = ok ? QuizCombo.n + 1 : 0; comboShow('comboQuiz', QuizCombo.n, '\U0001F525'); },
+};
+const CardCombo = { n: 0,
+  reset(){ CardCombo.n = 0; comboShow('comboCard', 0, ''); },
+  learned(){ CardCombo.n++; comboShow('comboCard', CardCombo.n, '\U0001F31F 覚えた'); },
+};
+
 let learnedSet = new Set();
 function loadLearned(){ learnedSet = new Set(Array.isArray(saved.learned[curBook]) ? saved.learned[curBook] : []); }
 function isLearned(w){ return !!w && learnedSet.has(w.id); }
@@ -1638,6 +1795,11 @@ document.getElementById('starOnlyChk').addEventListener('change', (e)=>{
   updateSelectedCount();
 });
 
+/* 重み付きシャッフル: 苦手（未習得）の単語だけ重み1.1で少し前に出やすくする */
+function weightedShuffle(arr){
+  return arr.map(w => ({w: w, k: Math.pow(Math.random(), 1 / ((isWeak(w) && !isLearned(w)) ? 1.1 : 1))}))
+    .sort((a, b) => b.k - a.k).map(o => o.w);
+}
 /* ================= Fisher-Yates shuffle ================= */
 function shuffle(arr){
   const a = arr.slice();
@@ -1674,7 +1836,8 @@ window.addEventListener('popstate', ()=>{
 /* ================= Start ================= */
 document.getElementById('startBtn').addEventListener('click', ()=>{
   stopAuto();
-  state.deck = shuffle(buildPool());
+  state.deck = weightedShuffle(buildPool());
+  CardCombo.reset();
   state.index = 0;
   state.flipped = false;
   document.getElementById('card').classList.remove('flipped');
@@ -1704,15 +1867,21 @@ function speakCurrentWord(){
 }
 document.getElementById('speakBtnCard').addEventListener('click', speakCurrentWord);
 document.getElementById('speakBtnQuiz').addEventListener('click', speakCurrentWord);
-document.getElementById('learnedBtnCard').addEventListener('click', ()=> toggleLearned(state.deck && state.deck[state.index]));
+document.getElementById('learnedBtnCard').addEventListener('click', ()=>{
+  const w = state.deck && state.deck[state.index];
+  const was = isLearned(w);
+  toggleLearned(w);
+  if(w && !was && isLearned(w)) CardCombo.learned(); else CardCombo.reset();
+});
 document.getElementById('learnedBtnQuiz').addEventListener('click', ()=> toggleLearned(quizState.deck && quizState.deck[quizState.index]));
-document.getElementById('weakBtnCard').addEventListener('click', ()=> toggleWeak(state.deck && state.deck[state.index]));
+document.getElementById('weakBtnCard').addEventListener('click', ()=>{ toggleWeak(state.deck && state.deck[state.index]); CardCombo.reset(); });
 document.getElementById('weakBtnQuiz').addEventListener('click', ()=> toggleWeak(quizState.deck && quizState.deck[quizState.index]));
 document.getElementById('tipsOpenBtn').addEventListener('click', ()=>{ document.getElementById('tipsOverlay').classList.remove('hide'); });
 document.getElementById('tipsCloseBtn').addEventListener('click', ()=>{ document.getElementById('tipsOverlay').classList.add('hide'); });
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
+  {date:'2026-11-29', items:['週間ランクを追加（学習量でブロンズ→シルバー→ゴールド→プラチナ→マスター。日曜に判定して翌週適用、降格は1段階まで）', '記録フィードの名前の色がランク色になった（テーマカラーの設定は終了）', '語彙力診断の週の回数がランクで決まるようにした（ブロンズ週5回〜マスター週80回）', '育成の木を追加（学習すると種から育ち、満開の桜で完成）', 'テストの連続正解と、カードの連続「覚えた」でコンボ演出を追加']},
   {date:'2026-11-29', items:['「地理用語」（共テレベル375語・地理総合／地理探究の単元別）を追加']},
   {date:'2026-11-29', items:['「国と首都」（地理・195ヶ国）を追加。州別セクションで、裏面に首都・有名都市・名物・位置を表示', '「国と首都」で★有名国のみ表示（共テ範囲121ヶ国）に絞れるようにした']},
   {date:'2026-11-28', items:['カード画面のレイアウトを調整（どの機種でも画面内に収まり、ボタンやカードが重ならずスクロール不要に）', 'セクション名を整備（内容から推測した名前を追加、ドラゴンイングリッシュは文法テーマ別に分割）', 'ことわざ・会話表現など残りの本もセクション名を整備（テーマ・場面ごとに分割）']},
@@ -1901,7 +2070,8 @@ const quizState = {
 };
 
 document.getElementById('testBtn').addEventListener('click', ()=>{
-  quizState.deck = shuffle(buildPool());
+  quizState.deck = weightedShuffle(buildPool());
+  QuizCombo.reset();
   quizState.index = 0;
   quizState.correctCount = 0;
   quizState.answeredCount = 0;
@@ -1997,6 +2167,7 @@ function finishQuizQuestion(pickedBtn){
   const isCorrect = !!(pickedBtn && pickedBtn.dataset.correct === 'true');
   if(isCorrect) quizState.correctCount++;
   else addWeak(word);
+  QuizCombo.answer(isCorrect);
   quizState.answeredCount++;
 
   choicesEl.querySelectorAll('.quiz-choice').forEach(btn=>{
@@ -2200,10 +2371,10 @@ function updateDiagSummary(){
   const el = document.getElementById('diagSummary');
   if(!el) return;
   const h = Array.isArray(saved.diagHistory) ? saved.diagHistory : [];
-  if(!h.length){ el.textContent = ''; updateLvAvg(0, 0); return; }
+  if(!h.length){ el.textContent = rankLine(); updateLvAvg(0, 0); return; }
   const a = Math.round(diagAvg(h) / 10) * 10;
   const lv = DG_LEVELS.find(l => a <= l.to) || DG_LEVELS[DG_LEVELS.length - 1];
-  el.textContent = 'あなたの平均：約 ' + a.toLocaleString() + ' 語（診断' + h.length + '回）・CEFR ' + lv.cefr + ' 相当（目安）';
+  el.textContent = 'あなたの平均：約 ' + a.toLocaleString() + ' 語（診断' + h.length + '回）・CEFR ' + lv.cefr + ' 相当（目安）｜' + rankLine();
   updateLvAvg(a, h.length);
 }
 /* レベルマップ: 帯ごとの累計語彙数 → マップ上の%位置(帯ごとに線形) */
@@ -2349,6 +2520,11 @@ const Diag = {
     document.getElementById('dgStart').addEventListener('click', Diag.start);
   },
   async start(){
+    if(Rank.diagRemaining() <= 0){
+      const r = RANKS[Rank.idx()];
+      document.getElementById('dgBody').innerHTML = '<div class="panel"><h2 class="panel-title">📊 語彙力診断</h2><p class="hint" style="padding:12px 0;">今週の診断回数を使い切ったよ（' + r.name + 'ランクは週' + r.diag + '回まで）。来週また受けられるよ。ランクが上がると回数も増えるよ。</p></div>';
+      return;
+    }
     Diag.stop();
     document.getElementById('dgBody').innerHTML = '<p class="hint" style="padding:30px 0;">単語データを読み込んでいます…</p>';
     let P;
@@ -2359,6 +2535,8 @@ const Diag = {
       return;
     }
     if(!Diag.active()) return;
+    Rank.useDiag();
+    updateDiagSummary();
     Diag.P = P;
     Diag.qs = [];
     Diag.idx = 0;
@@ -2582,16 +2760,12 @@ const Act = {
   },
   paintNameEditor(){
     document.querySelectorAll('#npAnimals .np-animal').forEach(b => b.classList.toggle('sel', b.textContent === Act._np.animal));
-    document.querySelectorAll('#npColors .np-swatch').forEach(b => b.classList.toggle('sel', (b.dataset.color || null) === Act._np.color));
     const p = document.getElementById('npPreview');
     if(p) p.textContent = Act._np.animal + ' ' + Act._np.l1 + '.' + Act._np.l2;
-    const row = document.getElementById('npPreviewRow');
-    if(row) row.style.borderLeftColor = Act._np.color || 'transparent';
   },
   openNameEditor(){
     const m = /^(.+) ([A-Z])\.([A-Z])$/.exec(saved.customName || '');
     if(m && Act.ANIMALS.includes(m[1])) Act._np = {animal: m[1], l1: m[2], l2: m[3], color: null};
-    Act._np.color = Act.safeColor(saved.customColor);
     const grid = document.getElementById('npAnimals');
     grid.innerHTML = '';
     Act.ANIMALS.forEach(a => {
@@ -2600,19 +2774,6 @@ const Act = {
       b.addEventListener('click', ()=>{ Act._np.animal = a; Act.paintNameEditor(); });
       grid.appendChild(b);
     });
-    const cgrid = document.getElementById('npColors');
-    cgrid.innerHTML = '';
-    Act.COLORS.forEach(c => {
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = 'np-swatch'; b.dataset.color = c; b.style.background = c;
-      b.setAttribute('aria-label', 'テーマカラー ' + c);
-      b.addEventListener('click', ()=>{ Act._np.color = c; Act.paintNameEditor(); });
-      cgrid.appendChild(b);
-    });
-    const none = document.createElement('button');
-    none.type = 'button'; none.className = 'np-swatch np-none'; none.dataset.color = ''; none.textContent = '色なし';
-    none.addEventListener('click', ()=>{ Act._np.color = null; Act.paintNameEditor(); });
-    cgrid.appendChild(none);
     document.getElementById('npL1').value = Act._np.l1;
     document.getElementById('npL2').value = Act._np.l2;
     document.getElementById('actNameOverlay').hidden = false;
@@ -2620,7 +2781,7 @@ const Act = {
   },
   saveName(){
     saved.customName = Act._np.animal + ' ' + Act._np.l1 + '.' + Act._np.l2;
-    if(Act._np.color) saved.customColor = Act._np.color; else delete saved.customColor;
+    delete saved.customColor;
     persist();
     document.getElementById('actNameOverlay').hidden = true;
     const n = document.getElementById('actMyName');
@@ -2631,7 +2792,6 @@ const Act = {
   async post(kind, questions, correct, bookKey, estVal){
     if(!Act.enabled) return;
     const body = {anon_name: Act.name(), book: ACT_BOOK_LABELS[bookKey] || bookKey, questions: questions, correct: correct, kind: kind};
-    if(Act.safeColor(saved.customColor)) body.color = saved.customColor;
     if(kind === 'diag' && Number.isFinite(estVal)) body.est = Math.round(estVal);
     body.streak = (saved.streak && Number.isFinite(saved.streak.n)) ? saved.streak.n : 0;
     try{
@@ -2696,7 +2856,7 @@ const Act = {
       if(i === 0 || disp[i].anon_name !== disp[i-1].anon_name){
         let s = 1; while(i + s < n && disp[i+s].anon_name === disp[i].anon_name) s++;
         nameSpan[i] = s;
-        for(let j = i; j < i + s; j++){ const c = Act.safeColor(disp[j].color); if(c){ nameColor[i] = c; break; } }
+        nameColor[i] = (Act._rankColors && Act._rankColors[disp[i].anon_name]) || RANKS[0].color;
       }
     }
     let html = '<table class="act-table"><thead><tr><th>日付</th><th>時間</th><th>名前</th><th>記録</th></tr></thead><tbody>';
@@ -2723,8 +2883,8 @@ const Act = {
     const study = mine.filter(r => r.kind === 'quiz' || r.kind === 'card');
     const studyTotal = study.reduce((a, r) => a + (r.questions || 0), 0);
     const daySet = new Set(study.map(r => { const d = new Date(r.created_at); return d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate(); }));
-    let color = null;
-    for(const r of mine){ const c = Act.safeColor(r.color); if(c){ color = c; break; } }
+    const rankIdx = (name === Act.name()) ? Rank.idx() : rankIdxForTotal((Act._panelLastTotals || {})[name] || 0);
+    const color = RANKS[rankIdx].color;
     let streak = null, streakAt = -1;
     for(const r of mine){
       if(typeof r.streak === 'number' && Number.isFinite(r.streak)){
@@ -2734,7 +2894,7 @@ const Act = {
     }
     const totals = Act._panelTotals || {};
     return {
-      name: name, color: color, streak: streak,
+      name: name, color: color, rankIdx: rankIdx, streak: streak,
       diagCount: diag.length, estCount: ests.length, estAvg: estAvg, level: level,
       studyTotal: studyTotal, studyDays: daySet.size,
       studyAvg: daySet.size ? Math.round(studyTotal / daySet.size) : null,
@@ -2756,6 +2916,7 @@ const Act = {
       h += '<div class="act-row"><span>診断回数</span><b>' + s.diagCount + '回</b></div>';
     }
     h += '<div class="act-row"><span>連続記録</span><b>' + (s.streak != null ? s.streak + '日' : '記録なし') + '</b></div>';
+    h += '<div class="act-row"><span>ランク</span><b>' + RANKS[s.rankIdx].name + '</b></div>';
     if(s.studyDays === 0){
       h += '<div class="act-row"><span>学習量</span><b>記録なし</b></div>';
     } else {
@@ -2807,11 +2968,18 @@ const Act = {
       const now = new Date();
       const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
       const totals = {};
-      const colorByName = {};
+      const lastTotals = {};
+      const lastMonday = new Date(monday); lastMonday.setDate(lastMonday.getDate() - 7);
       rows.forEach(r => {
-        if(new Date(r.created_at) >= monday) totals[r.anon_name] = (totals[r.anon_name] || 0) + r.questions;
-        if(!colorByName[r.anon_name]){ const c = Act.safeColor(r.color); if(c) colorByName[r.anon_name] = c; }
+        const t = new Date(r.created_at);
+        if(t >= monday) totals[r.anon_name] = (totals[r.anon_name] || 0) + r.questions;
+        else if(t >= lastMonday) lastTotals[r.anon_name] = (lastTotals[r.anon_name] || 0) + r.questions;
       });
+      Act._panelLastTotals = lastTotals;
+      const colorByName = {};
+      rows.forEach(r => { if(!(r.anon_name in colorByName)) colorByName[r.anon_name] = RANKS[rankIdxForTotal(lastTotals[r.anon_name] || 0)].color; });
+      colorByName[Act.name()] = RANKS[Rank.idx()].color;
+      Act._rankColors = colorByName;
       const rank = Object.entries(totals).sort((a,b) => b[1] - a[1]);
       Act._panelRows = rows;
       Act._panelTotals = totals;
@@ -2865,11 +3033,13 @@ window.__actFlush = () => {
   const n = Act.cardSeen.size;
   const bk = Act.cardBook;
   Act.cardSeen = new Set(); Act.cardBook = null;
+  if(n > 0) studyGrow(n);
   if(n >= 5 && bk) Act.post('card', n, 0, bk);
 };
-window.__actQuiz = (answered, correct) => { if(answered > 0) Act.post('quiz', answered, correct, curBook); };
-window.__actDiag = (answered, correct, est) => { if(answered > 0) Act.post('diag', answered, correct, '語彙力診断', est); };
+window.__actQuiz = (answered, correct) => { if(answered > 0){ Act.post('quiz', answered, correct, curBook); studyGrow(answered); } };
+window.__actDiag = (answered, correct, est) => { if(answered > 0){ Act.post('diag', answered, correct, '語彙力診断', est); studyGrow(answered); } };
 Act.init();
+Tree.render();
 
 loadWordData();
 </script>
