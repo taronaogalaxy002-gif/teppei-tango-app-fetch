@@ -718,7 +718,7 @@
   <div id="actNameOverlay" hidden>
     <div class="np-card">
       <h3 class="np-title">名前を変える</h3>
-      <p class="act-note">動物とイニシャル（英字2文字）とテーマカラーを選んでね。みんなの記録にはこの名前で表示されるよ。</p>
+      <p class="act-note">動物とイニシャル（英字2文字）を選んでね。みんなの記録にはこの名前で表示されるよ。</p>
       <div class="np-grid" id="npAnimals"></div>
       <div class="np-row">
         <select id="npL1" class="np-letter" aria-label="イニシャル1文字目"></select>
@@ -1506,16 +1506,16 @@ function rankLine(){
 }
 /* 育成の木: 学習量でポイントが貯まる。9000pt=毎日100問×約3ヶ月で満開の桜（完成） */
 const TREE_STAGES = [
-  {name:'種', emoji:'\U0001F330', size:30, at:0},
-  {name:'発芽', emoji:'\U0001F331', size:34, at:50},
-  {name:'苗', emoji:'\U0001F33F', size:38, at:200},
-  {name:'若木', emoji:'\U0001FAB4', size:42, at:500},
-  {name:'小さな木', emoji:'\U0001F332', size:46, at:1000},
-  {name:'木', emoji:'\U0001F332', size:52, at:2000},
-  {name:'立派な木', emoji:'\U0001F333', size:56, at:3500},
-  {name:'大樹', emoji:'\U0001F333', size:62, at:5500},
-  {name:'見事な大樹', emoji:'\U0001F333', size:68, at:7500},
-  {name:'満開の桜（完成）', emoji:'\U0001F338', size:72, at:9000},
+  {name:'種', emoji:'🌰', size:30, at:0},
+  {name:'発芽', emoji:'🌱', size:34, at:50},
+  {name:'苗', emoji:'🌿', size:38, at:200},
+  {name:'若木', emoji:'🪴', size:42, at:500},
+  {name:'小さな木', emoji:'🌲', size:46, at:1000},
+  {name:'木', emoji:'🌲', size:52, at:2000},
+  {name:'立派な木', emoji:'🌳', size:56, at:3500},
+  {name:'大樹', emoji:'🌳', size:62, at:5500},
+  {name:'見事な大樹', emoji:'🌳', size:68, at:7500},
+  {name:'満開の桜（完成）', emoji:'🌸', size:72, at:9000},
 ];
 const Tree = {
   points(){ return (saved.tree && Number.isFinite(saved.tree.points)) ? saved.tree.points : 0; },
@@ -1568,11 +1568,11 @@ function comboShow(id, n, label){
 }
 const QuizCombo = { n: 0,
   reset(){ QuizCombo.n = 0; comboShow('comboQuiz', 0, ''); },
-  answer(ok){ QuizCombo.n = ok ? QuizCombo.n + 1 : 0; comboShow('comboQuiz', QuizCombo.n, '\U0001F525'); },
+  answer(ok){ QuizCombo.n = ok ? QuizCombo.n + 1 : 0; comboShow('comboQuiz', QuizCombo.n, '🔥'); },
 };
 const CardCombo = { n: 0,
   reset(){ CardCombo.n = 0; comboShow('comboCard', 0, ''); },
-  learned(){ CardCombo.n++; comboShow('comboCard', CardCombo.n, '\U0001F31F 覚えた'); },
+  learned(){ CardCombo.n++; comboShow('comboCard', CardCombo.n, '🌟 覚えた'); },
 };
 
 let learnedSet = new Set();
