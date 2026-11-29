@@ -698,6 +698,8 @@
   .tree-prog{font-size:.8rem; color:var(--text-sub); margin:2px 0 6px;}
   .tree-bar{height:10px; border-radius:5px; background:var(--bg-elevated); border:1px solid var(--border); overflow:hidden;}
   .tree-bar-fill{height:100%; width:0%; border-radius:5px; background:linear-gradient(90deg,#66bb6a,#2e7d32); transition:width .5s ease;}
+  .tree-notify{margin-top:10px; font-size:.82rem; color:var(--text-sub); word-break:break-all;}
+  .tree-notify-btn{padding:8px 14px; border-radius:999px; border:1.5px solid var(--accent); background:transparent; color:var(--accent); font-weight:700; font-size:.82rem; cursor:pointer; font-family:var(--font-sans);}
   .combo-badge{min-height:1.6em; text-align:center; font-weight:800; font-size:1.05rem; color:#ef6c00; padding:2px 0;}
   .combo-badge.pop{animation:comboPop .35s ease;}
   @keyframes comboPop{0%{transform:scale(1.45);}100%{transform:scale(1);}}
@@ -772,6 +774,7 @@
           <div class="tree-bar"><div id="treeBarFill" class="tree-bar-fill"></div></div>
         </div>
       </div>
+      <div id="treeNotify" class="tree-notify"></div>
     </div>
 
     <div class="panel">
@@ -1538,6 +1541,7 @@ const Tree = {
     saved.tree.last = Date.now();
     persist();
     Tree.render();
+    Tree.sync();
     if(wasWithered){ try{ Act.toast('新しい種を植えたよ。また育てよう🌰'); }catch(e){} }
   },
   stage(){
@@ -1576,6 +1580,45 @@ const Tree = {
       const nx = TREE_STAGES[i + 1];
       prog.textContent = '累計 ' + Math.floor(p).toLocaleString() + '問・枚 ／ 次は「' + nx.name + '」まで あと' + Math.ceil(nx.at - p).toLocaleString() + (grow > 1 ? ' ／ 成長×' + grow : '');
       bar.style.width = Math.min(100, Math.round((p - st.at) / (nx.at - st.at) * 100)) + '%';
+    }
+  },
+};
+/* 木の状態を Supabase(tree_status) に同期する。枯れ警告は GitHub Actions + ntfy が担当 */
+Tree.sync = async function(){
+  try{
+    if(!Act.enabled) return;
+    const body = {
+      anon_name: Act.name(),
+      points: Tree.points(),
+      last_study: (saved.tree && saved.tree.last) ? new Date(saved.tree.last).toISOString() : null,
+      topic: (saved.treeNotify && saved.treeNotify.topic) || null,
+      updated_at: new Date().toISOString(),
+    };
+    await fetch(SB_URL + '/rest/v1/tree_status', {method: 'POST', headers: Object.assign({}, Act.headers(), {Prefer: 'resolution=merge-duplicates'}), body: JSON.stringify(body)});
+  }catch(e){}
+};
+const TreeNotify = {
+  topic(){ return (saved.treeNotify && saved.treeNotify.topic) || null; },
+  gen(){
+    const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+    const buf = new Uint8Array(8);
+    crypto.getRandomValues(buf);
+    const t = 'tango-tree-' + Array.from(buf).map(b => chars[b % chars.length]).join('');
+    saved.treeNotify = {topic: t};
+    persist();
+    Tree.sync();
+    TreeNotify.render();
+  },
+  render(){
+    const el = document.getElementById('treeNotify');
+    if(!el) return;
+    const t = TreeNotify.topic();
+    if(t){
+      el.innerHTML = '🔔 枯れ警告ON：ntfyアプリでトピック「<b>' + t + '</b>」を購読してね（4日放置で警告が届くよ）';
+    } else {
+      el.innerHTML = '<button type="button" class="tree-notify-btn" id="treeNotifyBtn">🔔 枯れそうになったら通知を受け取る</button>';
+      const b = document.getElementById('treeNotifyBtn');
+      if(b) b.addEventListener('click', TreeNotify.gen);
     }
   },
 };
@@ -1907,6 +1950,7 @@ document.getElementById('tipsCloseBtn').addEventListener('click', ()=>{ document
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
+  {date:'2026-11-29', items:['育成の木の「枯れそう」警告通知を追加（木のパネルから設定。ntfyアプリで自分のトピックを購読すると、4日放置でプッシュ通知が届く）']},
   {date:'2026-11-29', items:['育成の木：5日間学習しないと枯れて、最初からやり直しになった', '育成の木：ランクが高いほど成長が早くなった（ブロンズ×1〜マスター×3）']},
   {date:'2026-11-29', items:['週間ランクを追加（学習量でブロンズ→シルバー→ゴールド→プラチナ→マスター。日曜に判定して翌週適用、降格は1段階まで）', '記録フィードの名前の色がランク色になった（テーマカラーの設定は終了）', '語彙力診断の週の回数がランクで決まるようにした（ブロンズ週5回〜マスター週80回）', '育成の木を追加（学習すると種から育ち、満開の桜で完成）', 'テストの連続正解と、カードの連続「覚えた」でコンボ演出を追加']},
   {date:'2026-11-29', items:['「地理用語」（共テレベル375語・地理総合／地理探究の単元別）を追加']},
@@ -3067,6 +3111,8 @@ window.__actQuiz = (answered, correct) => { if(answered > 0){ Act.post('quiz', a
 window.__actDiag = (answered, correct, est) => { if(answered > 0){ Act.post('diag', answered, correct, '語彙力診断', est); studyGrow(answered); } };
 Act.init();
 Tree.render();
+TreeNotify.render();
+Tree.sync();
 
 loadWordData();
 </script>
