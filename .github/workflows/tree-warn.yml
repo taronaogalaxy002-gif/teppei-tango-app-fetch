@@ -1,0 +1,12 @@
+name: tree-wither-warning
+on:
+  schedule:
+    - cron: '0 0,12 * * *'
+  workflow_dispatch:
+jobs:
+  warn:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check trees and send warnings
+        run: bash scripts/tree_warn.sh
