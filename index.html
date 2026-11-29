@@ -421,6 +421,10 @@
     position:absolute; top:14px; left:16px; font-size:.95rem; font-weight:800;
     color:var(--accent-2); letter-spacing:.06em; line-height:1;
   }
+  .card-why{
+    margin-top:14px; font-size:.74rem; line-height:1.65; color:var(--text-sub);
+    text-align:left; width:100%; font-weight:500;
+  }
 
   .related-area{display:flex; flex-direction:column; gap:9px; margin-top:18px; width:100%;}
   .related-row{display:flex; align-items:flex-start; gap:8px; flex-wrap:wrap; justify-content:center;}
@@ -810,7 +814,7 @@
         <button type="button" class="dir-btn" data-book="kagaku">化学</button>
         <button type="button" class="dir-btn bk-weak" data-book="weak">苦手</button>
       </div>
-      <p class="lv-note">※ パス単1級は単語編2,100語を全収録（Section 2・7・10は別の公開データで補完したため、意味の表記が少し簡潔です）、熟語編は300語のうち69語のみです。単熟語EXは全2,412語を収録しています（ブログ掲載の第2版リストより）。シス単は全2,027語を収録しています（ブログ掲載の5訂版リストより）。リンガメタリカは、公開されているデータが本の一部のみのため、収録が足りていません（497フレーズ）。データは有志の転記をもとに、明らかな誤字を一部修正しています。速読英熟語は熟語875＋構文209の全1,084項目を収録しています（受かる英語の改訂版一覧より）。世界史B用語は、有志の自作クイズの用語問題728語を収録しています。日本史B用語は、有志の自作クイズの用語問題842語を収録しています。ドラゴンイングリッシュは基本英文100文を収録しています。英語のことわざは111選、会話表現は134フレーズを収録しています。化学は、無機化学の暗記項目148と高分子101の計249項目を収録しています。国と首都は、Wikipedia「首都の一覧」をもとに195ヶ国を州別に収録し、裏面に有名都市・名物・位置を表示します（★有名国のみ表示で共テ範囲に絞れます）。地理用語は、高校地理の重要用語375語を地理総合・地理探究の単元別に収録しています。コーヒー図鑑は、銘柄・ブレンド37種を地域別に収録し、裏面に原産地・味の特徴・位置を表示します。</p>
+      <p class="lv-note">※ パス単1級は単語編2,100語を全収録（Section 2・7・10は別の公開データで補完したため、意味の表記が少し簡潔です）、熟語編は300語のうち69語のみです。単熟語EXは全2,412語を収録しています（ブログ掲載の第2版リストより）。シス単は全2,027語を収録しています（ブログ掲載の5訂版リストより）。リンガメタリカは、公開されているデータが本の一部のみのため、収録が足りていません（497フレーズ）。データは有志の転記をもとに、明らかな誤字を一部修正しています。速読英熟語は熟語875＋構文209の全1,084項目を収録しています（受かる英語の改訂版一覧より）。世界史B用語は、有志の自作クイズの用語問題728語を収録しています。日本史B用語は、有志の自作クイズの用語問題842語を収録しています。ドラゴンイングリッシュは基本英文100文を収録しています。英語のことわざは111選、会話表現は134フレーズを収録しています。化学は、無機化学の暗記項目148と高分子101の計249項目を収録しています。国と首都は、Wikipedia「首都の一覧」をもとに195ヶ国を州別に収録し、裏面に有名都市・名物・位置を表示します（★有名国のみ表示で共テ範囲に絞れます）。地理用語は、高校地理の重要用語375語を地理総合・地理探究の単元別に収録しています。コーヒー図鑑は、銘柄・ブレンド・抽出方法・基礎知識の全62項目を収録し、銘柄カードの裏面に原産地・味の特徴・位置、左上に高級度（★）、下部に味の理由を表示します。</p>
       <div class="lv-wrap">
         <h3 class="lv-title">📊 レベルマップ（詳しい版）</h3>
         <div class="lv-map" id="lvMap">
@@ -929,6 +933,7 @@
             <div class="imp-badge" id="impBadgeBack"></div>
             <div class="card-meta" id="cardMeta"></div>
             <div class="card-text" id="backText"></div>
+            <div class="card-why" id="whyText"></div>
             <div class="related-area" id="relatedArea"></div>
           </div>
         </div>
@@ -1159,7 +1164,7 @@ const CHIRI_DATA_URLS = [
   "https://raw.githubusercontent.com/taronaogalaxy002-gif/tango-data/main/chiri_part1.json"
 ];
 const BOOK_URLS = {teppeki: DATA_URLS, target: TARGET_DATA_URLS, target1200: TARGET1200_DATA_URLS, target1000: JUKUGO1000_DATA_URLS, sokudoku: SOKUDOKU_DATA_URLS, kobun: KOBUN601_DATA_URLS, kobun315: KOBUN315_DATA_URLS, leap: LEAP_DATA_URLS, pass1: PASS1_DATA_URLS, lingua: LINGUA_DATA_URLS, ex: EX_DATA_URLS, systan: SYSTAN_DATA_URLS, polysemy: POLYSEMY_DATA_URLS, sekaishi: SEKAISHI_DATA_URLS, nihonshi: NIHONSHI_DATA_URLS, dragon: DRAGON_DATA_URLS, kotowaza: KOTOWAZA_DATA_URLS, kaiwa: KAIWA_DATA_URLS, kagaku: KAGAKU_DATA_URLS, capital: CAPITAL_DATA_URLS, chiri: CHIRI_DATA_URLS, coffee: COFFEE_DATA_URLS, weak: []};
-const BOOK_EXPECTED = {teppeki: 2176, target: 1900, target1200: 1700, target1000: 1000, sokudoku: 1084, kobun: 601, kobun315: 452, leap: 2300, pass1: 2169, lingua: 497, ex: 2412, systan: 2027, polysemy: 589, sekaishi: 728, nihonshi: 842, dragon: 100, kotowaza: 111, kaiwa: 134, kagaku: 249, capital: 195, chiri: 375, coffee: 37, weak: 0};
+const BOOK_EXPECTED = {teppeki: 2176, target: 1900, target1200: 1700, target1000: 1000, sokudoku: 1084, kobun: 601, kobun315: 452, leap: 2300, pass1: 2169, lingua: 497, ex: 2412, systan: 2027, polysemy: 589, sekaishi: 728, nihonshi: 842, dragon: 100, kotowaza: 111, kaiwa: 134, kagaku: 249, capital: 195, chiri: 375, coffee: 62, weak: 0};
 let curBook = 'teppeki';
 const bookCache = {};
 
@@ -1360,12 +1365,14 @@ const CAPITAL_SECTION_TITLES = [
   "アジア州","ヨーロッパ州","アフリカ州","北アメリカ州","南アメリカ州","オセアニア州"
 ];
 /* 地理用語: 地理総合12単元+地理探究18単元=30セクション(単元名そのまま) */
-const COFFEE_SECTION_STARTS = [1,9,25,33];
+const COFFEE_SECTION_STARTS = [1,9,25,33,38,48];
 const COFFEE_SECTION_TITLES = [
   'アフリカ・中東',
   '中南米',
   'アジア・オセアニア',
-  'ブレンド'
+  'ブレンド',
+  '抽出方法',
+  'コーヒーの基礎知識'
 ];
 const CHIRI_SECTION_STARTS = [1,15,26,36,48,60,73,85,96,107,118,130,140,157,172,190,203,216,230,242,255,267,281,294,307,317,330,341,355,365];
 const CHIRI_SECTION_TITLES = [
@@ -1920,6 +1927,7 @@ document.getElementById('tipsCloseBtn').addEventListener('click', ()=>{ document
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
+  {date:'2026-11-29', items:['コーヒー図鑑を拡充：銘柄カードに高級度（★）と「なぜこの味になるか」の解説を追加。抽出方法10種と基礎知識15項目のセクションも追加（全62項目）']},
   {date:'2026-11-29', items:['新しい本「コーヒー図鑑」を追加（全37種：銘柄・ブレンドから原産地・味の特徴・位置を学べる）']},
   {date:'2026-11-29', items:['育成の木：5日間学習しないと枯れて、最初からやり直しになった', '育成の木：ランクが高いほど成長が早くなった（ブロンズ×1〜マスター×3）']},
   {date:'2026-11-29', items:['週間ランクを追加（学習量でブロンズ→シルバー→ゴールド→プラチナ→マスター。日曜に判定して翌週適用、降格は1段階まで）', '記録フィードの名前の色がランク色になった（テーマカラーの設定は終了）', '語彙力診断の週の回数がランクで決まるようにした（ブロンズ週5回〜マスター週80回）', '育成の木を追加（学習すると種から育ち、満開の桜で完成）', 'テストの連続正解と、カードの連続「覚えた」でコンボ演出を追加']},
@@ -1971,6 +1979,16 @@ function renderCard(){
   const impText = word.imp === '**' ? '★★' : word.imp === '*' ? '★' : '';
   document.getElementById('impBadgeFront').textContent = impText;
   document.getElementById('impBadgeBack').textContent = impText;
+  if(curBook === 'coffee' && word.grade){
+    document.getElementById('impBadgeFront').textContent = word.grade;
+    document.getElementById('impBadgeBack').textContent = word.grade;
+  }
+  const whyEl = document.getElementById('whyText');
+  if(whyEl){
+    const showWhy = (curBook === 'coffee' && word.why) ? '💡 なぜこの味？ ' + word.why : '';
+    whyEl.textContent = showWhy;
+    whyEl.style.display = showWhy ? '' : 'none';
+  }
 
   const officialSec = findOfficialSection(word.id);
   document.getElementById('cardMeta').textContent = `#${word.id}${officialSec?` ・S${officialSec}`:''}`;
