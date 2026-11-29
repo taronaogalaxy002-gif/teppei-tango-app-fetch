@@ -325,6 +325,13 @@
   .book-tab{flex:1 1 30%; padding:12px 4px; font-size:1.02rem; font-weight:700; border-radius:12px; border:1px solid var(--border); background:var(--bg); color:inherit; cursor:pointer;}
   .book-tab.tab-math{background:#bde3ff; color:#2f2b26;}
   .book-tab.tab-science{background:#3b82f6; color:#fff;}
+  .book-tab.tab-en-words{background:#ffe1e1; color:#2f2b26;}
+  .book-tab.tab-en-other{background:#ffdfba; color:#2f2b26;}
+  .book-tab.tab-kokugo{background:#fff3b0; color:#2f2b26;}
+  .book-tab.tab-soc{background:#efdfcd; color:#2f2b26;}
+  .book-tab.tab-weak{background:#e7d7fb; color:#2f2b26;}
+  #bookToggle .dir-btn.bk-math{background:#bde3ff; color:#2f2b26;}
+  #bookToggle .dir-btn.bk-sci{background:#d7e9ff; color:#2f2b26;}
   .book-tab.active{border:2px solid var(--accent); font-weight:800; box-shadow:0 2px 8px rgba(0,0,0,.18);}
   .katex-display{overflow-x:auto; overflow-y:hidden; padding:.15em 0; margin:.25em 0;}
   #screen-card .katex{font-size:.88em;}
@@ -801,13 +808,13 @@
     <div class="panel">
       <h2 class="panel-title">単語帳</h2>
       <div class="book-tabs" id="bookTabs">
-        <button type="button" class="book-tab" data-tab="en-words">英語・単語帳</button>
-        <button type="button" class="book-tab" data-tab="en-other">英語・その他</button>
-        <button type="button" class="book-tab" data-tab="kokugo">国語</button>
+        <button type="button" class="book-tab tab-en-words" data-tab="en-words">英語・単語帳</button>
+        <button type="button" class="book-tab tab-en-other" data-tab="en-other">英語・その他</button>
+        <button type="button" class="book-tab tab-kokugo" data-tab="kokugo">国語</button>
         <button type="button" class="book-tab tab-math" data-tab="math">数学</button>
         <button type="button" class="book-tab tab-science" data-tab="science">理科</button>
-        <button type="button" class="book-tab" data-tab="soc">社会</button>
-        <button type="button" class="book-tab" data-tab="weak">苦手</button>
+        <button type="button" class="book-tab tab-soc" data-tab="soc">社会</button>
+        <button type="button" class="book-tab tab-weak" data-tab="weak">苦手</button>
       </div>
       <div class="direction-toggle" id="bookToggle">
         <button type="button" class="dir-btn bk-en active" data-book="teppeki">鉄壁</button>
@@ -831,11 +838,11 @@
         <button type="button" class="dir-btn bk-en" data-book="dragon">ドラゴンイングリッシュ</button>
         <button type="button" class="dir-btn bk-en" data-book="kotowaza">英語のことわざ</button>
         <button type="button" class="dir-btn bk-en" data-book="kaiwa">会話表現</button>
-        <button type="button" class="dir-btn" data-book="kagaku">化学</button>
+        <button type="button" class="dir-btn bk-sci" data-book="kagaku">化学</button>
         <button type="button" class="dir-btn bk-kobun" data-book="kobun2">古文</button>
         <button type="button" class="dir-btn bk-kobun" data-book="kanbun">漢文</button>
         <button type="button" class="dir-btn bk-kobun" data-book="gendai">現代文</button>
-        <button type="button" class="dir-btn" data-book="math">数学</button>
+        <button type="button" class="dir-btn bk-math" data-book="math">数学</button>
         <button type="button" class="dir-btn bk-weak" data-book="weak">苦手</button>
       </div>
       <p class="lv-note">※ パス単1級は単語編2,100語を全収録（Section 2・7・10は別の公開データで補完したため、意味の表記が少し簡潔です）、熟語編は300語のうち69語のみです。単熟語EXは全2,412語を収録しています（ブログ掲載の第2版リストより）。シス単は全2,027語を収録しています（ブログ掲載の5訂版リストより）。リンガメタリカは、公開されているデータが本の一部のみのため、収録が足りていません（497フレーズ）。データは有志の転記をもとに、明らかな誤字を一部修正しています。速読英熟語は熟語875＋構文209の全1,084項目を収録しています（受かる英語の改訂版一覧より）。世界史B用語は、有志の自作クイズの用語問題728語を収録しています。日本史B用語は、有志の自作クイズの用語問題842語を収録しています。ドラゴンイングリッシュは基本英文100文を収録しています。英語のことわざは111選、会話表現は134フレーズを収録しています。化学は、無機化学の暗記項目148と高分子101の計249項目を収録しています。国と首都は、Wikipedia「首都の一覧」をもとに195ヶ国を州別に収録し、裏面に有名都市・名物・位置を表示します（★有名国のみ表示で共テ範囲に絞れます）。地理用語は、高校地理の重要用語375語を地理総合・地理探究の単元別に収録しています。コーヒー図鑑は、銘柄・ブレンド・抽出方法・基礎知識の全62項目を収録し、銘柄カードの裏面に原産地・味の特徴・位置、左上に高級度（★）、下部に味の理由を表示します。古文・漢文・現代文・数学は、総合学習カード（Claude製）の内容を分野別に収録しています（古文267・漢文189・現代文297・数学273、重要度★付き）。</p>
@@ -2003,6 +2010,7 @@ document.getElementById('tipsCloseBtn').addEventListener('click', ()=>{ document
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
+  {date:'2026-11-30', items:['教科タブと単語帳ボタンにジャンルカラーを付けた（英語・単語帳＝薄赤、英語・その他＝薄オレンジ、国語＝薄黄、数学＝水色、理科＝青、社会＝薄茶、苦手＝薄紫）']},
   {date:'2026-11-30', items:['数学ブックの公式を数式としてきれいに表示するようにした']},
   {date:'2026-11-30', items:['単語帳の選択を教科タブで分けた（英語・単語帳／英語・その他／国語／数学／理科／社会／苦手）。タブをタップするとその教科の本だけ表示される']},
   {date:'2026-11-30', items:['新しい本「古文」（267枚・12分野）「漢文」（189枚・9分野）「現代文」（297枚・9分野）「数学」（273枚・21分野）を追加。総合学習カードの内容をそのまま収録し、重要度は★〜★★★で表示']},
