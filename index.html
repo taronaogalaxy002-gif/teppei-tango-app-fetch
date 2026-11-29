@@ -2010,6 +2010,7 @@ document.getElementById('tipsCloseBtn').addEventListener('click', ()=>{ document
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
+  {date:'2026-11-30', items:['はじめて開いた人と、名前が自動ネーム（動物＋番号）のままの人は、最初に名前設定が必須になった']},
   {date:'2026-11-30', items:['教科タブと単語帳ボタンにジャンルカラーを付けた（英語・単語帳＝薄赤、英語・その他＝薄オレンジ、国語＝薄黄、数学＝水色、理科＝青、社会＝薄茶、苦手＝薄紫）']},
   {date:'2026-11-30', items:['数学ブックの公式を数式としてきれいに表示するようにした']},
   {date:'2026-11-30', items:['単語帳の選択を教科タブで分けた（英語・単語帳／英語・その他／国語／数学／理科／社会／苦手）。タブをタップするとその教科の本だけ表示される']},
@@ -2925,12 +2926,23 @@ const Act = {
     document.getElementById('npL2').value = Act._np.l2;
     document.getElementById('actNameOverlay').hidden = false;
     Act.paintNameEditor();
+    if(Act._npForced){
+      document.getElementById('npCancel').style.display = 'none';
+      const t = document.querySelector('#actNameOverlay .np-title'); if(t) t.textContent = '名前を設定してね';
+      const n = document.querySelector('#actNameOverlay .act-note'); if(n) n.textContent = '最初に名前を決めてね（動物とイニシャル）。みんなの記録にはこの名前で表示されるよ。決めるまで始められないよ。';
+    }
   },
   saveName(){
     saved.customName = Act._np.animal + ' ' + Act._np.l1 + '.' + Act._np.l2;
     delete saved.customColor;
     persist();
     document.getElementById('actNameOverlay').hidden = true;
+    if(Act._npForced){
+      Act._npForced = false;
+      document.getElementById('npCancel').style.display = '';
+      const t = document.querySelector('#actNameOverlay .np-title'); if(t) t.textContent = '名前を変える';
+      const n = document.querySelector('#actNameOverlay .act-note'); if(n) n.textContent = '動物とイニシャル（英字2文字）を選んでね。みんなの記録にはこの名前で表示されるよ。';
+    }
     const n = document.getElementById('actMyName');
     if(n) n.textContent = 'あなたの名前：' + Act.name() + Act.nameNote();
     Act.toast('名前を「' + saved.customName + '」にしたよ');
@@ -3166,13 +3178,14 @@ const Act = {
       sel.addEventListener('change', ()=>{ Act._np[i === 0 ? 'l1' : 'l2'] = sel.value; Act.paintNameEditor(); });
     });
     document.getElementById('npSave').addEventListener('click', Act.saveName);
-    document.getElementById('npCancel').addEventListener('click', ()=>{ document.getElementById('actNameOverlay').hidden = true; });
-    document.getElementById('actNameOverlay').addEventListener('click', (e)=>{ if(e.target.id === 'actNameOverlay') e.target.hidden = true; });
+    document.getElementById('npCancel').addEventListener('click', ()=>{ if(Act._npForced) return; document.getElementById('actNameOverlay').hidden = true; });
+    document.getElementById('actNameOverlay').addEventListener('click', (e)=>{ if(e.target.id === 'actNameOverlay' && !Act._npForced) e.target.hidden = true; });
     document.getElementById('apClose').addEventListener('click', ()=>{ document.getElementById('actPlayerOverlay').hidden = true; });
     document.getElementById('actPlayerOverlay').addEventListener('click', (e)=>{ if(e.target.id === 'actPlayerOverlay') e.target.hidden = true; });
     document.getElementById('actPanel').addEventListener('click', (e)=>{ if(e.target.id === 'actPanel') e.target.hidden = true; });
     setTimeout(Act.poll, 3000);
     setInterval(Act.poll, 45000);
+    if(!saved.customName){ Act._npForced = true; Act.openNameEditor(); }
   },
 };
 window.__actSeen = (w) => { if(w){ if(!Act.cardSeen.size) Act.cardBook = curBook; Act.cardSeen.add(w.id); } };
