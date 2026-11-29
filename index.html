@@ -321,6 +321,11 @@
   #bookToggle .dir-btn.bk-soc{background:#efdfcd; color:#2f2b26;}
   #bookToggle .dir-btn.bk-kobun{background:#fff3b0; color:#2f2b26;}
   #bookToggle .dir-btn.bk-weak{background:#e7d7fb; color:#2f2b26;}
+  .book-tabs{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;}
+  .book-tab{flex:1 1 30%; padding:12px 4px; font-size:1.02rem; font-weight:700; border-radius:12px; border:1px solid var(--border); background:var(--bg); color:inherit; cursor:pointer;}
+  .book-tab.tab-math{background:#bde3ff; color:#2f2b26;}
+  .book-tab.tab-science{background:#3b82f6; color:#fff;}
+  .book-tab.active{border:2px solid var(--accent); font-weight:800; box-shadow:0 2px 8px rgba(0,0,0,.18);}
   #bookToggle .dir-btn.active{background:var(--accent); color:var(--btn-text); font-weight:800;}
 
   .bulk-buttons{display:flex; gap:6px; flex:0 0 auto;}
@@ -706,6 +711,9 @@
   .combo-badge.pop{animation:comboPop .35s ease;}
   @keyframes comboPop{0%{transform:scale(1.45);}100%{transform:scale(1);}}
 </style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 </head>
 <body>
 <div id="app">
@@ -789,6 +797,15 @@
 
     <div class="panel">
       <h2 class="panel-title">単語帳</h2>
+      <div class="book-tabs" id="bookTabs">
+        <button type="button" class="book-tab" data-tab="en-words">英語・単語帳</button>
+        <button type="button" class="book-tab" data-tab="en-other">英語・その他</button>
+        <button type="button" class="book-tab" data-tab="kokugo">国語</button>
+        <button type="button" class="book-tab tab-math" data-tab="math">数学</button>
+        <button type="button" class="book-tab tab-science" data-tab="science">理科</button>
+        <button type="button" class="book-tab" data-tab="soc">社会</button>
+        <button type="button" class="book-tab" data-tab="weak">苦手</button>
+      </div>
       <div class="direction-toggle" id="bookToggle">
         <button type="button" class="dir-btn bk-en active" data-book="teppeki">鉄壁</button>
         <button type="button" class="dir-btn bk-en" data-book="target">ターゲット1900</button>
@@ -1722,6 +1739,7 @@ function applyBookChrome(list){
   if(sfr){ sfr.style.display = curBook === 'capital' ? 'block' : 'none'; document.getElementById('starOnlyChk').checked = !!saved.starOnly; }
   document.title = `単語帳 — 全${list.length}語`;
   document.querySelectorAll('#bookToggle .dir-btn').forEach(b=>b.classList.toggle('active', b.dataset.book === curBook));
+  if(window.BOOK_TABS && window.BOOK_TABS[curBook] && window.BOOK_TABS[curBook] !== curBookTab) applyBookTab(window.BOOK_TABS[curBook]);
   document.querySelectorAll('#directionToggle .dir-btn').forEach(b=>{
     if(curBook === 'kobun' || curBook === 'kobun315') b.textContent = b.dataset.dir === 'ja-en' ? '現代語 → 古文' : '古文 → 現代語';
     else if(curBook === 'sekaishi' || curBook === 'nihonshi' || curBook === 'kagaku' || curBook === 'chiri') b.textContent = b.dataset.dir === 'ja-en' ? '説明 → 用語' : '用語 → 説明';
@@ -1777,6 +1795,32 @@ function setTheme(themeId){
 document.querySelectorAll('#bookToggle .dir-btn').forEach(btn=>{
   btn.addEventListener('click', ()=> setBook(btn.dataset.book));
 });
+
+/* ================= Book tabs （教科タブ） ================= */
+window.BOOK_TABS = {teppeki:'en-words', target:'en-words', systan:'en-words', target1200:'en-words', leap:'en-words', pass1:'en-words', ex:'en-words', lingua:'en-words', target1000:'en-other', sokudoku:'en-other', polysemy:'en-other', dragon:'en-other', kotowaza:'en-other', kaiwa:'en-other', kobun:'kokugo', kobun315:'kokugo', kobun2:'kokugo', kanbun:'kokugo', gendai:'kokugo', math:'math', kagaku:'science', sekaishi:'soc', nihonshi:'soc', capital:'soc', chiri:'soc', coffee:'soc', weak:'weak'};
+let curBookTab = saved.bookTab || window.BOOK_TABS[curBook] || 'en-words';
+function applyBookTab(tab){
+  curBookTab = tab;
+  if(saved.bookTab !== tab){ saved.bookTab = tab; persist(); }
+  document.querySelectorAll('#bookTabs .book-tab').forEach(b=>b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('#bookToggle .dir-btn').forEach(b=>{ b.style.display = (window.BOOK_TABS[b.dataset.book] || 'en-words') === tab ? '' : 'none'; });
+}
+document.querySelectorAll('#bookTabs .book-tab').forEach(btn=> btn.addEventListener('click', ()=> applyBookTab(btn.dataset.tab)));
+applyBookTab(curBookTab);
+
+/* ================= Math typesetting (KaTeX, 数学ブックの公式) ================= */
+function typesetMath(){
+  if(!window.renderMathInElement) return;
+  ['screen-card','screen-quiz'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el && el.textContent.includes('$$')){
+      try{ renderMathInElement(el, {delimiters:[{left:'$$', right:'$$', display:true}], throwOnError:false}); }catch(e){}
+    }
+  });
+}
+const __mathObs = new MutationObserver(()=>{ if(curBook === 'math') typesetMath(); });
+['screen-card','screen-quiz'].forEach(id=>{ const el = document.getElementById(id); if(el) __mathObs.observe(el, {childList:true, subtree:true, characterData:true}); });
+window.addEventListener('load', ()=>{ if(curBook === 'math') typesetMath(); });
 
 /* ================= Direction toggle ================= */
 document.querySelectorAll('#directionToggle .dir-btn').forEach(btn=>{
@@ -1956,6 +2000,8 @@ document.getElementById('tipsCloseBtn').addEventListener('click', ()=>{ document
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
+  {date:'2026-11-30', items:['数学ブックの公式を数式としてきれいに表示するようにした']},
+  {date:'2026-11-30', items:['単語帳の選択を教科タブで分けた（英語・単語帳／英語・その他／国語／数学／理科／社会／苦手）。タブをタップするとその教科の本だけ表示される']},
   {date:'2026-11-30', items:['新しい本「古文」（267枚・12分野）「漢文」（189枚・9分野）「現代文」（297枚・9分野）「数学」（273枚・21分野）を追加。総合学習カードの内容をそのまま収録し、重要度は★〜★★★で表示']},
   {date:'2026-11-29', items:['全ブックのデータ総チェックを実施し、誤植・括弧ミス・重複など7件を修正しました']},
   {date:'2026-11-29', items:['コーヒー図鑑を拡充：銘柄カードに高級度（★）と「なぜこの味になるか」の解説を追加。抽出方法10種と基礎知識15項目のセクションも追加（全62項目）']},
