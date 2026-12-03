@@ -503,6 +503,9 @@
     #screen-card .nav-btn{padding:9px;}
     #screen-card .encore-btn{padding:7px;}
   }
+  #screen-card .card-text.structured{font-family:var(--font-sans); font-weight:500; font-size:clamp(.95rem,4.3vw,1.12rem); line-height:1.7; text-align:left; width:100%;}
+  #screen-card .card-text.structured .cb-h{display:block; font-weight:800; font-size:1.15em; color:var(--accent); line-height:1.4; margin-top:.6em;}
+  #screen-card .card-text.structured .cb-sec:first-child .cb-h{margin-top:0;}
 
   /* ---- テストモード ---- */
   .quiz-header{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;}
@@ -2010,6 +2013,7 @@ document.getElementById('tipsCloseBtn').addEventListener('click', ()=>{ document
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
+  {date:'2026-12-03', items:['「古文」「漢文」「現代文」のカードの説明を、見出し＋本文の形に整えて読みやすくした']},
   {date:'2026-11-30', items:['はじめて開いた人と、名前が自動ネーム（動物＋番号）のままの人は、最初に名前設定が必須になった']},
   {date:'2026-11-30', items:['教科タブと単語帳ボタンにジャンルカラーを付けた（英語・単語帳＝薄赤、英語・その他＝薄オレンジ、国語＝薄黄、数学＝水色、理科＝青、社会＝薄茶、苦手＝薄紫）']},
   {date:'2026-11-30', items:['数学ブックの公式を数式としてきれいに表示するようにした']},
@@ -2045,6 +2049,19 @@ document.getElementById('encoreBtn').addEventListener('click', ()=>{
 });
 
 /* ================= Card rendering ================= */
+/* Claude由来ブック(古文・漢文・現代文)の説明は「見出し：本文」の行構造なので、見出し付きで表示する */
+function structuredHtml(text){
+  return String(text).split('\n').map(line => {
+    const m = line.match(/^([^：:]{1,20})[：:]([\s\S]*)$/);
+    if(m) return '<div class="cb-sec"><span class="cb-h">' + escA(m[1]) + '</span>' + escA(m[2]) + '</div>';
+    return '<div class="cb-sec">' + escA(line) + '</div>';
+  }).join('');
+}
+function setCardText(el, text, structured, capPre){
+  el.classList.toggle('structured', !!structured);
+  if(structured){ el.innerHTML = structuredHtml(text); el.style.whiteSpace = ''; }
+  else{ el.textContent = text; el.style.whiteSpace = capPre; }
+}
 function renderCard(){
   const card = document.getElementById('card');
   if(state.flipped){
@@ -2059,11 +2076,10 @@ function renderCard(){
   if(window.__actSeen) window.__actSeen(word);
   const front = state.direction === 'ja-en' ? word.ja : word.en;
   const back  = state.direction === 'ja-en' ? word.en : word.ja;
-  document.getElementById('frontText').textContent = front;
-  document.getElementById('backText').textContent = back;
   const capPre = (curBook === 'capital' || curBook === 'coffee' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math') ? 'pre-line' : '';
-  document.getElementById('frontText').style.whiteSpace = capPre;
-  document.getElementById('backText').style.whiteSpace = capPre;
+  const structuredBook = (curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai');
+  setCardText(document.getElementById('frontText'), front, structuredBook && state.direction === 'ja-en', capPre);
+  setCardText(document.getElementById('backText'), back, structuredBook && state.direction !== 'ja-en', capPre);
 
   const impText = word.imp === '***' ? '★★★' : word.imp === '**' ? '★★' : word.imp === '*' ? '★' : '';
   document.getElementById('impBadgeFront').textContent = impText;
