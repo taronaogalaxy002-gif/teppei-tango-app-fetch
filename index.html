@@ -2013,6 +2013,7 @@ document.getElementById('tipsCloseBtn').addEventListener('click', ()=>{ document
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
+  {date:'2026-12-04', items:['途中でアプリを閉じても勉強記録が消えないようにした（未送信分は端末に保存され、次に開いたときや通信が戻ったときに送られます）']},
   {date:'2026-12-03', items:['「古文」「漢文」「現代文」のカードの説明を、見出し＋本文の形に整えて読みやすくした']},
   {date:'2026-11-30', items:['はじめて開いた人と、名前が自動ネーム（動物＋番号）のままの人は、最初に名前設定が必須になった']},
   {date:'2026-11-30', items:['教科タブと単語帳ボタンにジャンルカラーを付けた（英語・単語帳＝薄赤、英語・その他＝薄オレンジ、国語＝薄黄、数学＝水色、理科＝青、社会＝薄茶、苦手＝薄紫）']},
@@ -2240,6 +2241,7 @@ document.getElementById('testBtn').addEventListener('click', ()=>{
   quizState.correctCount = 0;
   quizState.answeredCount = 0;
   quizState._actDone = false;
+  if(window.__actRecoverQuiz) window.__actRecoverQuiz();
   showScreen('quiz');
   renderQuizQuestion();
 });
@@ -2333,6 +2335,7 @@ function finishQuizQuestion(pickedBtn){
   else addWeak(word);
   QuizCombo.answer(isCorrect);
   quizState.answeredCount++;
+  if(window.__actQuizProgress) window.__actQuizProgress(quizState.answeredCount, quizState.correctCount);
 
   choicesEl.querySelectorAll('.quiz-choice').forEach(btn=>{
     btn.disabled = true;
@@ -2397,6 +2400,7 @@ document.getElementById('quizCloseBtn').addEventListener('click', ()=>{
 function flushQuizAct(){
   if(quizState._actDone) return;
   quizState._actDone = true;
+  if(saved.pendingQuiz){ delete saved.pendingQuiz; persist(); }
   if(window.__actQuiz) window.__actQuiz(quizState.answeredCount, quizState.correctCount);
 }
 function finishQuiz(){
@@ -2808,6 +2812,7 @@ const Diag = {
     const delta = correct ? Diag.step * (ms <= 3000 ? 0.8 : 0.6) : -Diag.step;
     Diag.theta = Math.max(0, Math.min(12000, Diag.theta + delta));
     Diag.step *= 0.9;
+    if(window.__actDiagProgress) window.__actDiagProgress();
     document.querySelectorAll('#dgChoices .dg-choice').forEach(b => {
       const i = parseInt(b.dataset.i, 10);
       const isCorrect = i === -1 ? q.noneCorrect : !!(q.choices[i] && q.choices[i].correct);
@@ -2964,27 +2969,72 @@ const Act = {
     Act.toast('名前を「' + saved.customName + '」にしたよ');
   },
   headers(){ return {apikey: SB_ANON_KEY, Authorization: 'Bearer ' + SB_ANON_KEY, 'Content-Type': 'application/json'}; },
-  async post(kind, questions, correct, bookKey, estVal){
-    if(!Act.enabled) return;
+  buildBody(kind, questions, correct, bookKey, estVal){
     const body = {anon_name: Act.name(), book: ACT_BOOK_LABELS[bookKey] || bookKey, questions: questions, correct: correct, kind: kind};
     if(kind === 'diag' && Number.isFinite(estVal)) body.est = Math.round(estVal);
     body.streak = (saved.streak && Number.isFinite(saved.streak.n)) ? saved.streak.n : 0;
+    return body;
+  },
+  async send(body){
     try{
       const res = await fetch(SB_URL + '/rest/v1/activity', {method:'POST', headers: Act.headers(), body: JSON.stringify(body)});
-      if(!res.ok){
-        const t = await res.text().catch(()=> '');
-        /* 任意カラム（color/est/streak）がテーブル側に無い場合だけ、そのカラムを落として1回だけ再送する。
-           エラーがカラム名を示していればそのカラムだけ、示していなければ任意カラム全部を落とす */
-        const optCols = ['color', 'est', 'streak'].filter(k => k in body);
-        const namedCols = optCols.filter(k => t.includes(k) && /column/i.test(t));
-        const badCols = namedCols.length ? namedCols : (t.includes('PGRST204') ? optCols : []);
-        if(badCols.length){
-          const retry = Object.assign({}, body);
-          badCols.forEach(k => delete retry[k]);
-          await fetch(SB_URL + '/rest/v1/activity', {method:'POST', headers: Act.headers(), body: JSON.stringify(retry)});
-        }
+      if(res.ok) return true;
+      const t = await res.text().catch(()=> '');
+      /* 任意カラム（color/est/streak）がテーブル側に無い場合だけ、そのカラムを落として1回だけ再送する。
+         エラーがカラム名を示していればそのカラムだけ、示していなければ任意カラム全部を落とす */
+      const optCols = ['color', 'est', 'streak'].filter(k => k in body);
+      const namedCols = optCols.filter(k => t.includes(k) && /column/i.test(t));
+      const badCols = namedCols.length ? namedCols : (t.includes('PGRST204') ? optCols : []);
+      if(badCols.length){
+        const retry = Object.assign({}, body);
+        badCols.forEach(k => delete retry[k]);
+        const r2 = await fetch(SB_URL + '/rest/v1/activity', {method:'POST', headers: Act.headers(), body: JSON.stringify(retry)});
+        return r2.ok;
       }
+      return false;
+    }catch(e){ return false; }
+  },
+  async post(kind, questions, correct, bookKey, estVal){
+    if(!Act.enabled) return;
+    const body = Act.buildBody(kind, questions, correct, bookKey, estVal);
+    if(!(await Act.send(body))) Act.enqueue(body);
+  },
+  /* 未送信の記録を端末に貯めておく箱。送信に失敗したらここに入り、次回起動時や復帰時に送り直す */
+  outbox: (()=>{ try{ const a = JSON.parse(localStorage.getItem('tango_act_outbox_v1') || '[]'); return Array.isArray(a) ? a.filter(x => x && x.body) : []; }catch(e){ return []; } })(),
+  _flushing: false,
+  saveOutbox(){ try{ localStorage.setItem('tango_act_outbox_v1', JSON.stringify(Act.outbox.slice(-50))); }catch(e){} },
+  enqueue(body){ Act.outbox.push({body: body, ts: Date.now()}); Act.saveOutbox(); },
+  async flushOutbox(){
+    if(!Act.enabled || !Act.outbox.length || Act._flushing) return;
+    Act._flushing = true;
+    try{
+      const remain = [];
+      for(const item of Act.outbox){ if(!(await Act.send(item.body))) remain.push(item); }
+      Act.outbox = remain; Act.saveOutbox();
     }catch(e){}
+    Act._flushing = false;
+  },
+  /* カードの未送信分（5枚未満の持ち越し） */
+  cardCarry: 0, carryBook: null,
+  savePendingCard(){
+    if(Act.cardBook){ saved.pendingCard = {book: Act.cardBook, n: Act.cardSeen.size + Act.cardCarry}; persist(); }
+  },
+  /* 前回、途中で閉じて送れなかった分を回収する */
+  recoverPending(){
+    const pc = saved.pendingCard;
+    if(pc && pc.book && pc.n > 0){
+      if(pc.n >= 5){ Act.post('card', pc.n, 0, pc.book); studyGrow(pc.n); delete saved.pendingCard; persist(); }
+      else{ Act.cardCarry = pc.n; Act.carryBook = pc.book; }
+    }
+    if(saved.pendingQuiz && saved.pendingQuiz.answered > 0){
+      const pq = saved.pendingQuiz; delete saved.pendingQuiz; persist();
+      Act.post('quiz', pq.answered, pq.correct, pq.book); studyGrow(pq.answered);
+    }
+    if(saved.pendingDiag && saved.pendingDiag.answered > 0){
+      const pd = saved.pendingDiag; delete saved.pendingDiag; persist();
+      const est = Math.round(dgCalibrate(pd.theta || 0) / 10) * 10;
+      Act.post('diag', pd.answered, pd.correct, '語彙力診断', est); studyGrow(pd.answered);
+    }
   },
   async fetchRecent(limit){
     const cols = 'id,anon_name,book,questions,correct,kind,created_at';
@@ -3118,6 +3168,7 @@ const Act = {
     Act.toastTimer = setTimeout(()=>{ t.hidden = true; }, 4200);
   },
   async poll(){
+    Act.flushOutbox();
     if(!Act.enabled) return;
     try{
       const rows = await Act.fetchRecent(1);
@@ -3183,6 +3234,9 @@ const Act = {
     if(!Act.enabled) return;
     Act.name();
     Act.lastSeen = saved.actLastSeen || 0;
+    Act.recoverPending();
+    Act.flushOutbox();
+    window.addEventListener('online', ()=> Act.flushOutbox());
     const btn = document.getElementById('actBtn');
     btn.hidden = false;
     btn.addEventListener('click', Act.open);
@@ -3204,16 +3258,39 @@ const Act = {
     if(!saved.customName){ Act._npForced = true; Act.openNameEditor(); }
   },
 };
-window.__actSeen = (w) => { if(w){ if(!Act.cardSeen.size) Act.cardBook = curBook; Act.cardSeen.add(w.id); } };
+window.__actSeen = (w) => {
+  if(!w) return;
+  if(!Act.cardSeen.size){
+    if(Act.cardCarry > 0 && Act.carryBook && Act.carryBook !== curBook){
+      /* 前の本の未送信分が残っていたら、その本の記録として確定させる */
+      Act.post('card', Act.cardCarry, 0, Act.carryBook); studyGrow(Act.cardCarry);
+      Act.cardCarry = 0; Act.carryBook = null;
+    }
+    Act.cardBook = curBook;
+  }
+  Act.cardSeen.add(w.id);
+  Act.savePendingCard();
+};
 window.__actFlush = () => {
-  const n = Act.cardSeen.size;
-  const bk = Act.cardBook;
-  Act.cardSeen = new Set(); Act.cardBook = null;
-  if(n > 0) studyGrow(n);
-  if(n >= 5 && bk) Act.post('card', n, 0, bk);
+  const n = Act.cardSeen.size + Act.cardCarry;
+  const bk = Act.cardBook || Act.carryBook;
+  Act.cardSeen = new Set(); Act.cardBook = null; Act.cardCarry = 0; Act.carryBook = null;
+  if(n >= 5 && bk){ delete saved.pendingCard; persist(); studyGrow(n); Act.post('card', n, 0, bk); }
+  else if(n > 0 && bk){ Act.cardCarry = n; Act.carryBook = bk; saved.pendingCard = {book: bk, n: n}; persist(); }
 };
 window.__actQuiz = (answered, correct) => { if(answered > 0){ Act.post('quiz', answered, correct, curBook); studyGrow(answered); } };
-window.__actDiag = (answered, correct, est) => { if(answered > 0){ Act.post('diag', answered, correct, '語彙力診断', est); studyGrow(answered); } };
+window.__actQuizProgress = (answered, correct) => { if(answered > 0){ saved.pendingQuiz = {book: curBook, answered: answered, correct: correct}; persist(); } };
+window.__actRecoverQuiz = () => {
+  if(saved.pendingQuiz && saved.pendingQuiz.answered > 0){
+    const pq = saved.pendingQuiz; delete saved.pendingQuiz; persist();
+    Act.post('quiz', pq.answered, pq.correct, pq.book); studyGrow(pq.answered);
+  }
+};
+window.__actDiag = (answered, correct, est) => { if(answered > 0){ if(saved.pendingDiag){ delete saved.pendingDiag; persist(); } Act.post('diag', answered, correct, '語彙力診断', est); studyGrow(answered); } };
+window.__actDiagProgress = () => {
+  const done = Diag.qs.filter(q => q.result);
+  if(done.length){ saved.pendingDiag = {answered: done.length, correct: done.filter(q => q.result.correct).length, theta: Math.round(Diag.theta)}; persist(); }
+};
 Act.init();
 Tree.render();
 
