@@ -440,6 +440,11 @@
     margin-top:14px; font-size:.74rem; line-height:1.65; color:var(--text-sub);
     text-align:left; width:100%; font-weight:500;
   }
+  .card-ex{margin-top:12px; width:100%; text-align:left; display:flex; flex-direction:column; gap:8px;}
+  .ex-phrase,.ex-etym{background:rgba(127,127,127,.07); border:1px solid rgba(127,127,127,.20); border-radius:12px; padding:9px 12px; font-size:.95rem; line-height:1.6;}
+  .ex-tag{display:inline-block; font-size:.68rem; font-weight:800; color:var(--accent); border:1.3px solid var(--accent); border-radius:20px; padding:1px 8px; margin-right:8px; vertical-align:2px;}
+  .ex-trans{display:block; margin-top:4px; font-size:.78rem; color:var(--text-sub); font-weight:500;}
+  .ex-etym{font-size:.82rem; color:var(--text-sub); font-weight:500;}
 
   .related-area{display:flex; flex-direction:column; gap:9px; margin-top:18px; width:100%;}
   .related-row{display:flex; align-items:flex-start; gap:8px; flex-wrap:wrap; justify-content:center;}
@@ -968,6 +973,7 @@
             <div class="card-meta" id="cardMeta"></div>
             <div class="card-text" id="backText"></div>
             <div class="card-why" id="whyText"></div>
+            <div class="card-ex" id="exText"></div>
             <div class="related-area" id="relatedArea"></div>
           </div>
         </div>
@@ -2013,6 +2019,7 @@ document.getElementById('tipsCloseBtn').addEventListener('click', ()=>{ document
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
+  {date:'2026-12-04', items:['「重要古文単語315」の全単語に例文を追加した（有名な成り立ちがある語には成り立ちも）。カードの裏面に表示されます']},
   {date:'2026-12-04', items:['途中でアプリを閉じても勉強記録が消えないようにした（未送信分は端末に保存され、次に開いたときや通信が戻ったときに送られます）']},
   {date:'2026-12-03', items:['「古文」「漢文」「現代文」のカードの説明を、見出し＋本文の形に整えて読みやすくした']},
   {date:'2026-11-30', items:['はじめて開いた人と、名前が自動ネーム（動物＋番号）のままの人は、最初に名前設定が必須になった']},
@@ -2094,6 +2101,14 @@ function renderCard(){
     const showWhy = (curBook === 'coffee' && word.why) ? '💡 なぜこの味？ ' + word.why : '';
     whyEl.textContent = showWhy;
     whyEl.style.display = showWhy ? '' : 'none';
+  }
+  const exEl = document.getElementById('exText');
+  if(exEl){
+    let exHtml = '';
+    if(word.ex) exHtml += `<div class="ex-phrase"><span class="ex-tag">例文</span>${escA(word.ex)}${word.exj ? `<span class="ex-trans">${escA(word.exj)}</span>` : ''}</div>`;
+    if(word.etym) exHtml += `<div class="ex-etym"><span class="ex-tag">成り立ち</span>${escA(word.etym)}</div>`;
+    exEl.innerHTML = exHtml;
+    exEl.style.display = exHtml ? '' : 'none';
   }
 
   const officialSec = findOfficialSection(word.id);
