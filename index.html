@@ -1224,6 +1224,7 @@ let wordData = [];
 
 async function fetchBookWords(key){
   if(key === 'weak') return buildWeakList();
+  if(key.indexOf('weak:') === 0) return buildWeakListFor(key.slice(5));
   if(bookCache[key]) return bookCache[key];
   const results = await Promise.all(BOOK_URLS[key].map(async (url)=>{
     const res = await fetch(url);
@@ -1251,7 +1252,7 @@ async function buildWeakList(){
       const enKey = String(w.en || '').toLowerCase();
       if(seen.has(enKey)) continue;
       seen.add(enKey);
-      out.push({id: out.length + 1, en: w.en, ja: w.ja, syn: w.syn, ant: w.ant, _src: k, _sid: w.id});
+      out.push({id: out.length + 1, en: w.en, ja: w.ja, syn: w.syn, ant: w.ant, ex: w.ex, exj: w.exj, etym: w.etym, _src: k, _sid: w.id});
     }
   }
   const starts = []; const titles = [];
@@ -1262,16 +1263,64 @@ async function buildWeakList(){
   return out;
 }
 
+/* 「○○の苦手」ブック: そのブックの苦手チェックだけを集める(キー: 'weak:<元ブック>') */
+async function buildWeakListFor(baseKey){
+  const key = 'weak:' + baseKey;
+  const label = ((typeof ACT_BOOK_LABELS !== 'undefined' && ACT_BOOK_LABELS[baseKey]) || baseKey) + 'の苦手';
+  const marks = (saved.weak && Array.isArray(saved.weak[baseKey])) ? saved.weak[baseKey] : [];
+  const out = [];
+  if(marks.length){
+    const list = await fetchBookWords(baseKey);
+    const byId = new Map(list.map(w => [w.id, w]));
+    for(const id of marks){
+      const w = byId.get(id);
+      if(!w) continue;
+      out.push({id: out.length + 1, en: w.en, ja: w.ja, syn: w.syn, ant: w.ant, ex: w.ex, exj: w.exj, etym: w.etym, _src: baseKey, _sid: w.id});
+    }
+  }
+  const starts = []; const titles = [];
+  for(let s = 1; s <= out.length; s += 100){ starts.push(s); titles.push(label); }
+  if(!starts.length){ starts.push(1); titles.push(label); }
+  BOOK_SECTIONS[key] = {starts: starts, titles: titles};
+  return out;
+}
+/* 苦手タブ内: 苦手が1つでもあるブックごとに「○○の苦手」ボタンを出し直す */
+function refreshWeakBookButtons(){
+  const wrap = document.getElementById('bookToggle');
+  if(!wrap || typeof ACT_BOOK_LABELS === 'undefined') return;
+  wrap.querySelectorAll('.dir-btn.weak-of').forEach(b=>b.remove());
+  for(const base of Object.keys(BOOK_URLS)){
+    if(base === 'weak') continue;
+    const marks = saved.weak && saved.weak[base];
+    if(!Array.isArray(marks) || !marks.length) continue;
+    const key = 'weak:' + base;
+    const name = (ACT_BOOK_LABELS[base] || base) + 'の苦手';
+    window.BOOK_TABS[key] = 'weak';
+    ACT_BOOK_LABELS[key] = name;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'dir-btn bk-weak weak-of';
+    btn.dataset.book = key;
+    btn.textContent = name + '（' + marks.length + '）';
+    btn.style.display = (typeof curBookTab !== 'undefined' && curBookTab === 'weak') ? '' : 'none';
+    btn.classList.toggle('active', curBook === key);
+    btn.addEventListener('click', ()=> setBook(key));
+    wrap.appendChild(btn);
+  }
+}
+
 async function loadWordData(){
   const overlay = document.getElementById('loadingOverlay');
   const textEl = document.getElementById('loadingText');
   try{
-    const startKey = BOOK_URLS[saved.book] ? saved.book : 'teppeki';
+    const sbWeakBase = (typeof saved.book === 'string' && saved.book.indexOf('weak:') === 0) ? saved.book.slice(5) : null;
+    const startKey = (BOOK_URLS[saved.book] || (sbWeakBase && BOOK_URLS[sbWeakBase] && ((saved.weak && saved.weak[sbWeakBase]) || []).length)) ? saved.book : 'teppeki';
     curBook = startKey;
     wordData = await fetchBookWords(startKey);
     applyBookChrome(wordData);
     if(overlay) overlay.classList.add('hide');
     initApp();
+    try{ refreshWeakBookButtons(); }catch(e){}
   }catch(err){
     console.error(err);
     if(textEl) textEl.textContent = '読み込みに失敗しました。DATA_URLSの設定を確認してください。(' + err.message + ')';
@@ -1280,7 +1329,8 @@ async function loadWordData(){
 
 let bookSeq = 0;
 async function setBook(key){
-  if(!BOOK_URLS[key] || key === curBook) return;
+  const isWeakKey = key === 'weak' || (typeof key === 'string' && key.indexOf('weak:') === 0 && !!BOOK_URLS[key.slice(5)]);
+  if((!BOOK_URLS[key] && !isWeakKey) || key === curBook) return;
   const seq = ++bookSeq;
   const overlay = document.getElementById('loadingOverlay');
   const textEl = document.getElementById('loadingText');
@@ -1297,6 +1347,7 @@ async function setBook(key){
     renderSectionGrid();
     applySections();
     applyBookChrome(list);
+    try{ refreshWeakBookButtons(); }catch(e){}
     if(overlay) overlay.classList.add('hide');
   }catch(err){
     console.error(err);
@@ -1729,6 +1780,7 @@ function setWeak(w, on){
     saved.weak[o[0]] = Array.from(arr);
   }
   persist();
+  try{ refreshWeakBookButtons(); }catch(e){}
 }
 function addWeak(w){ if(w && !isWeak(w)) setWeak(w, true); }
 function toggleWeak(w){ if(!w) return; setWeak(w, !isWeak(w)); updateWeakBtns(); }
@@ -1753,18 +1805,19 @@ function applySections(){
   updateSelectedCount();
 }
 function applyBookChrome(list){
+  const cb = (typeof curBook === 'string' && curBook.indexOf('weak:') === 0) ? curBook.slice(5) : curBook;
   document.getElementById('appSubtitle').textContent = `全${list.length}語 収録`;
   const sfr = document.getElementById('starFilterRow');
-  if(sfr){ sfr.style.display = curBook === 'capital' ? 'block' : 'none'; document.getElementById('starOnlyChk').checked = !!saved.starOnly; }
+  if(sfr){ sfr.style.display = cb === 'capital' ? 'block' : 'none'; document.getElementById('starOnlyChk').checked = !!saved.starOnly; }
   document.title = `単語帳 — 全${list.length}語`;
   document.querySelectorAll('#bookToggle .dir-btn').forEach(b=>b.classList.toggle('active', b.dataset.book === curBook));
   if(window.BOOK_TABS && window.BOOK_TABS[curBook] && window.BOOK_TABS[curBook] !== curBookTab) applyBookTab(window.BOOK_TABS[curBook]);
   document.querySelectorAll('#directionToggle .dir-btn').forEach(b=>{
-    if(curBook === 'kobun' || curBook === 'kobun315') b.textContent = b.dataset.dir === 'ja-en' ? '現代語 → 古文' : '古文 → 現代語';
-    else if(curBook === 'sekaishi' || curBook === 'nihonshi' || curBook === 'kagaku' || curBook === 'chiri') b.textContent = b.dataset.dir === 'ja-en' ? '説明 → 用語' : '用語 → 説明';
-    else if(curBook === 'capital') b.textContent = b.dataset.dir === 'ja-en' ? '首都 → 国名' : '国名 → 首都';
-    else if(curBook === 'coffee') b.textContent = b.dataset.dir === 'ja-en' ? '原産地 → コーヒー' : 'コーヒー → 原産地';
-    else if(curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math') b.textContent = b.dataset.dir === 'ja-en' ? '解説 → 用語' : '用語 → 解説';
+    if(cb === 'kobun' || cb === 'kobun315') b.textContent = b.dataset.dir === 'ja-en' ? '現代語 → 古文' : '古文 → 現代語';
+    else if(cb === 'sekaishi' || cb === 'nihonshi' || cb === 'kagaku' || cb === 'chiri') b.textContent = b.dataset.dir === 'ja-en' ? '説明 → 用語' : '用語 → 説明';
+    else if(cb === 'capital') b.textContent = b.dataset.dir === 'ja-en' ? '首都 → 国名' : '国名 → 首都';
+    else if(cb === 'coffee') b.textContent = b.dataset.dir === 'ja-en' ? '原産地 → コーヒー' : 'コーヒー → 原産地';
+    else if(cb === 'kobun2' || cb === 'kanbun' || cb === 'gendai' || cb === 'math') b.textContent = b.dataset.dir === 'ja-en' ? '解説 → 用語' : '用語 → 解説';
     else b.textContent = b.dataset.dir === 'ja-en' ? '日本語 → 英語' : '英語 → 日本語';
   });
 }
@@ -1837,9 +1890,9 @@ function typesetMath(){
     }
   });
 }
-const __mathObs = new MutationObserver(()=>{ if(curBook === 'math') typesetMath(); });
+const __mathObs = new MutationObserver(()=>{ if(curBook === 'math' || curBook === 'weak:math') typesetMath(); });
 ['screen-card','screen-quiz'].forEach(id=>{ const el = document.getElementById(id); if(el) __mathObs.observe(el, {childList:true, subtree:true, characterData:true}); });
-window.addEventListener('load', ()=>{ if(curBook === 'math') typesetMath(); });
+window.addEventListener('load', ()=>{ if(curBook === 'math' || curBook === 'weak:math') typesetMath(); });
 
 /* ================= Direction toggle ================= */
 document.querySelectorAll('#directionToggle .dir-btn').forEach(btn=>{
@@ -2019,6 +2072,7 @@ document.getElementById('tipsCloseBtn').addEventListener('click', ()=>{ document
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
+  {date:'2026-12-05', items:['「苦手」タブに、苦手が1つでもある単語帳ごとの「○○の苦手」を追加した（全体の「苦手」は今まで通り）']},
   {date:'2026-12-04', items:['「重要古文単語315」の全単語に例文を追加した（有名な成り立ちがある語には成り立ちも）。カードの裏面に表示されます']},
   {date:'2026-12-04', items:['途中でアプリを閉じても勉強記録が消えないようにした（未送信分は端末に保存され、次に開いたときや通信が戻ったときに送られます）']},
   {date:'2026-12-03', items:['「古文」「漢文」「現代文」のカードの説明を、見出し＋本文の形に整えて読みやすくした']},
