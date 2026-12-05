@@ -309,7 +309,7 @@
 
   .direction-toggle{display:flex; background:var(--bg); border:1px solid var(--border); border-radius:var(--radius-sm); padding:4px; gap:4px;}
   .dir-btn{
-    flex:1; border:none; background:transparent; padding:10px 6px; border-radius:6px;
+    flex:1; border:none; background:transparent; padding:10px 6px; border-radius:var(--radius-sm);
     font-family:var(--font-sans); font-size:.85rem; font-weight:600; color:var(--text-sub); cursor:pointer;
     transition: background .15s ease, color .15s ease;
   }
@@ -325,23 +325,41 @@
   .bk-sci,.tab-science{--genre:#3f6fd8;}
   .bk-soc,.tab-soc{--genre:#a97c50;}
   .bk-weak,.tab-weak{--genre:#8b5fc0;}
+  /* 本ボタンは「背表紙の帯」風: 地はテーマの面色、左の帯だけジャンル色。名前+語数の2段組 */
   #bookToggle .dir-btn.bk-en, #bookToggle .dir-btn.bk-soc, #bookToggle .dir-btn.bk-kobun, #bookToggle .dir-btn.bk-weak, #bookToggle .dir-btn.bk-math, #bookToggle .dir-btn.bk-sci{
-    background:var(--bg-elevated); background:color-mix(in srgb, var(--genre) 14%, var(--bg-elevated));
-    color:color-mix(in srgb, var(--genre) 42%, var(--text-main));
-    border:1px solid; border-color:color-mix(in srgb, var(--genre) 26%, var(--border));
+    background:var(--bg-elevated);
+    color:var(--text-main);
+    border:1px solid var(--border);
+    border-left:4px solid; border-left-color:color-mix(in srgb, var(--genre) 65%, var(--border));
+    display:flex; flex-direction:column; justify-content:center; gap:1px;
+    text-align:left; padding:9px 8px 8px 10px;
   }
+  #bookToggle .bk-name{font-family:var(--font-heading); font-weight:var(--heading-weight); font-size:.9rem; line-height:1.3;}
+  #bookToggle .bk-count{font-size:.64rem; font-weight:500; color:var(--text-sub); line-height:1.25;}
+  #bookToggle .dir-btn.active .bk-count{color:var(--btn-text); opacity:.78;}
   .book-tabs{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;}
-  .book-tab{flex:1 1 30%; padding:12px 4px; font-size:1.02rem; font-family:var(--font-heading); font-weight:var(--heading-weight); border-radius:12px; border:1px solid var(--border); background:var(--bg); color:inherit; cursor:pointer;}
+  .book-tab{flex:1 1 30%; padding:12px 4px; font-size:1.02rem; font-family:var(--font-heading); font-weight:var(--heading-weight); border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--bg); color:inherit; cursor:pointer;}
+  .book-tab::before{content:''; display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--genre, var(--accent)); margin-right:6px; vertical-align:2px;}
   .book-tab.tab-en-words, .book-tab.tab-en-other, .book-tab.tab-kokugo, .book-tab.tab-math, .book-tab.tab-science, .book-tab.tab-soc, .book-tab.tab-weak{
     background:var(--bg-elevated); background:color-mix(in srgb, var(--genre) 18%, var(--bg-elevated));
     color:color-mix(in srgb, var(--genre) 48%, var(--text-main));
-    border-color:color-mix(in srgb, var(--genre) 30%, var(--border));
   }
-  .book-tab.active{border:2px solid var(--accent); font-weight:800; box-shadow:0 2px 8px rgba(0,0,0,.18);}
+  .book-tab.active{background:var(--accent); color:var(--btn-text); border-color:var(--accent); font-weight:800; box-shadow:0 2px 8px rgba(0,0,0,.18);}
+  .book-tab.active::before{background:var(--btn-text);}
+  /* 本えらびを1つの部品に見せるトレイと、①②の小さな見出し */
+  .bk-picker{background:var(--bg); border:1px solid var(--border); border-radius:var(--radius); padding:10px 10px 12px;}
+  #bookToggle{background:transparent; border:none; padding:0;}
+  .bk-step-label{font-size:.72rem; font-weight:700; color:var(--text-sub); letter-spacing:.05em; margin:0 0 5px;}
+  .bk-step-label + .direction-toggle, .bk-step-label + .book-tabs{margin-top:0;}
+  .bk-current{margin:9px 0 0; font-size:.78rem; color:var(--text-sub);}
+  .bk-current strong{color:var(--text-main); font-family:var(--font-heading); font-weight:var(--heading-weight);}
+  .lv-toggle{display:flex; align-items:center; justify-content:space-between; width:100%; background:none; border:none; padding:0; cursor:pointer; font-family:inherit; text-align:left;}
+  .lv-chevron{font-size:.8em; color:var(--text-sub); transition:transform .2s ease;}
+  .lv-toggle[aria-expanded="true"] .lv-chevron{transform:rotate(90deg);}
   .katex-display{overflow-x:auto; overflow-y:hidden; padding:.15em 0; margin:.25em 0;}
   #screen-card .katex{font-size:.88em;}
   #screen-quiz .katex{font-size:.93em;}
-  #bookToggle .dir-btn.active{background:var(--accent); color:var(--btn-text); font-weight:800;}
+  #bookToggle .dir-btn.active{background:var(--accent); color:var(--btn-text); font-weight:800; border-left-color:var(--btn-text);}
 
   .bulk-buttons{display:flex; gap:6px; flex:0 0 auto;}
   .bulk-buttons button{
@@ -355,7 +373,7 @@
   }
   .sec-tile{
     position:relative; display:flex; align-items:center; gap:10px;
-    border:1.5px solid var(--border); border-radius:10px; padding:9px 12px; cursor:pointer;
+    border:1.5px solid var(--border); border-radius:var(--radius-sm); padding:9px 12px; cursor:pointer;
     background:var(--bg); user-select:none; transition:transform .1s ease;
   }
   .sec-tile:active{transform:scale(.98);}
@@ -594,7 +612,7 @@
   .dg-time{font-weight:800; min-width:2.4em; text-align:right; font-variant-numeric:tabular-nums;}
   .dg-word{font-size:clamp(1.7rem,7vw,2.3rem); font-weight:800; text-align:center; padding:30px 8px 22px; overflow-wrap:anywhere;}
   .dg-choices{display:flex; flex-direction:column; gap:8px;}
-  .dg-choice{display:flex; align-items:center; gap:9px; padding:12px; border:1.5px solid var(--border); border-radius:10px; background:var(--bg-elevated); color:var(--text-main); cursor:pointer; text-align:left; font-size:.95rem; font-weight:600; touch-action:manipulation; width:100%;}
+  .dg-choice{display:flex; align-items:center; gap:9px; padding:12px; border:1.5px solid var(--border); border-radius:var(--radius-sm); background:var(--bg-elevated); color:var(--text-main); cursor:pointer; text-align:left; font-size:.95rem; font-weight:600; touch-action:manipulation; width:100%;}
   .dg-choice:active:not(:disabled){transform:scale(.98);}
   .dg-choice .n{flex:0 0 auto; width:22px; height:22px; border-radius:50%; background:var(--bg); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:.7rem; font-weight:800; color:var(--text-sub);}
   .dg-choice.none{border-style:dashed; color:var(--text-sub);}
@@ -820,7 +838,9 @@
 
     <div class="panel">
       <h2 class="panel-title">単語帳</h2>
-      <div class="book-tabs" id="bookTabs">
+      <div class="bk-picker">
+        <p class="bk-step-label">① ジャンルをえらぶ</p>
+        <div class="book-tabs" id="bookTabs">
         <button type="button" class="book-tab tab-en-words" data-tab="en-words">英語・単語帳</button>
         <button type="button" class="book-tab tab-en-other" data-tab="en-other">英語・その他</button>
         <button type="button" class="book-tab tab-kokugo" data-tab="kokugo">国語</button>
@@ -829,6 +849,7 @@
         <button type="button" class="book-tab tab-soc" data-tab="soc">社会</button>
         <button type="button" class="book-tab tab-weak" data-tab="weak">苦手</button>
       </div>
+      <p class="bk-step-label">② 本をえらぶ</p>
       <div class="direction-toggle" id="bookToggle">
         <button type="button" class="dir-btn bk-en active" data-book="teppeki">鉄壁</button>
         <button type="button" class="dir-btn bk-en" data-book="target">ターゲット1900</button>
@@ -858,9 +879,12 @@
         <button type="button" class="dir-btn bk-math" data-book="math">数学</button>
         <button type="button" class="dir-btn bk-weak" data-book="weak">苦手</button>
       </div>
-      <p class="lv-note">※ パス単1級は単語編2,100語を全収録（Section 2・7・10は別の公開データで補完したため、意味の表記が少し簡潔です）、熟語編は300語のうち69語のみです。単熟語EXは全2,412語を収録しています（ブログ掲載の第2版リストより）。シス単は全2,027語を収録しています（ブログ掲載の5訂版リストより）。リンガメタリカは、公開されているデータが本の一部のみのため、収録が足りていません（497フレーズ）。データは有志の転記をもとに、明らかな誤字を一部修正しています。速読英熟語は熟語875＋構文209の全1,084項目を収録しています（受かる英語の改訂版一覧より）。世界史B用語は、有志の自作クイズの用語問題728語を収録しています。日本史B用語は、有志の自作クイズの用語問題842語を収録しています。ドラゴンイングリッシュは基本英文100文を収録しています。英語のことわざは111選、会話表現は134フレーズを収録しています。化学は、無機化学の暗記項目148と高分子101の計249項目を収録しています。国と首都は、Wikipedia「首都の一覧」をもとに195ヶ国を州別に収録し、裏面に有名都市・名物・位置を表示します（★有名国のみ表示で共テ範囲に絞れます）。地理用語は、高校地理の重要用語375語を地理総合・地理探究の単元別に収録しています。コーヒー図鑑は、銘柄・ブレンド・抽出方法・基礎知識の全62項目を収録し、銘柄カードの裏面に原産地・味の特徴・位置、左上に高級度（★）、下部に味の理由を表示します。古文・漢文・現代文・数学は、総合学習カード（Claude製）の内容を分野別に収録しています（古文267・漢文189・現代文297・数学273、重要度★付き）。</p>
+      <p class="bk-current" id="bkCurrent"></p>
+      </div>
+      
       <div class="lv-wrap">
-        <h3 class="lv-title">📊 レベルマップ（詳しい版）</h3>
+        <button type="button" class="lv-title lv-toggle" id="lvToggle" aria-expanded="false">📊 レベルマップ（詳しい版）<span class="lv-chevron">▸</span></button>
+        <div class="lv-body" id="lvBody" hidden>
         <div class="lv-map" id="lvMap">
         <div class="lv-avg-line" id="lvAvgLine" hidden><span class="lv-avg-tag" id="lvAvgTag"></span></div>
         <div class="lv-row">
@@ -913,6 +937,7 @@
         </div>
         <p class="lv-note" id="lvAvgNote"></p>
         <p class="lv-note">※ バーの位置は各出版社の公式の対象レベル表記（旺文社のシリーズ対応レベル、数研出版・KADOKAWAの商品説明）とCEFRをもとにした目安。同じ帯の中での細かいズレは、収録語の傾向からの推定です。下段の語数は「そのレベルに届くまでの累計語彙数」の目安。実際の収録語には前後のレベルの語も混ざります。古文単語601は除く。</p>
+        </div>
       </div>
     </div>
 
@@ -944,6 +969,7 @@
       <button type="button" class="start-btn" id="startBtn" disabled>スタート</button>
       <button type="button" class="test-btn" id="testBtn" disabled>テスト</button>
     </div>
+      <p class="lv-note">※ パス単1級は単語編2,100語を全収録（Section 2・7・10は別の公開データで補完したため、意味の表記が少し簡潔です）、熟語編は300語のうち69語のみです。単熟語EXは全2,412語を収録しています（ブログ掲載の第2版リストより）。シス単は全2,027語を収録しています（ブログ掲載の5訂版リストより）。リンガメタリカは、公開されているデータが本の一部のみのため、収録が足りていません（497フレーズ）。データは有志の転記をもとに、明らかな誤字を一部修正しています。速読英熟語は熟語875＋構文209の全1,084項目を収録しています（受かる英語の改訂版一覧より）。世界史B用語は、有志の自作クイズの用語問題728語を収録しています。日本史B用語は、有志の自作クイズの用語問題842語を収録しています。ドラゴンイングリッシュは基本英文100文を収録しています。英語のことわざは111選、会話表現は134フレーズを収録しています。化学は、無機化学の暗記項目148と高分子101の計249項目を収録しています。国と首都は、Wikipedia「首都の一覧」をもとに195ヶ国を州別に収録し、裏面に有名都市・名物・位置を表示します（★有名国のみ表示で共テ範囲に絞れます）。地理用語は、高校地理の重要用語375語を地理総合・地理探究の単元別に収録しています。コーヒー図鑑は、銘柄・ブレンド・抽出方法・基礎知識の全62項目を収録し、銘柄カードの裏面に原産地・味の特徴・位置、左上に高級度（★）、下部に味の理由を表示します。古文・漢文・現代文・数学は、総合学習カード（Claude製）の内容を分野別に収録しています（古文267・漢文189・現代文297・数学273、重要度★付き）。</p>
   </section>
 
   <section id="screen-card" class="screen">
@@ -1306,7 +1332,9 @@ function refreshWeakBookButtons(){
     btn.type = 'button';
     btn.className = 'dir-btn bk-weak weak-of';
     btn.dataset.book = key;
-    btn.textContent = name + '（' + marks.length + '）';
+    const nmSpan = document.createElement('span'); nmSpan.className = 'bk-name'; nmSpan.textContent = name;
+    const ctSpan = document.createElement('span'); ctSpan.className = 'bk-count'; ctSpan.textContent = marks.length + '語';
+    btn.appendChild(nmSpan); btn.appendChild(ctSpan);
     btn.style.display = (typeof curBookTab !== 'undefined' && curBookTab === 'weak') ? '' : 'none';
     btn.classList.toggle('active', curBook === key);
     btn.addEventListener('click', ()=> setBook(key));
@@ -1825,6 +1853,16 @@ function applyBookChrome(list){
     else if(cb === 'kobun2' || cb === 'kanbun' || cb === 'gendai' || cb === 'math') b.textContent = b.dataset.dir === 'ja-en' ? '解説 → 用語' : '用語 → 解説';
     else b.textContent = b.dataset.dir === 'ja-en' ? '日本語 → 英語' : '英語 → 日本語';
   });
+  const bkCur = document.getElementById('bkCurrent');
+  if(bkCur){
+    let nm = (typeof ACT_BOOK_LABELS !== 'undefined' && ACT_BOOK_LABELS[curBook]) || curBook;
+    if(typeof curBook === 'string' && curBook.indexOf('weak:') === 0 && !(typeof ACT_BOOK_LABELS !== 'undefined' && ACT_BOOK_LABELS[curBook])){
+      nm = (((typeof ACT_BOOK_LABELS !== 'undefined' && ACT_BOOK_LABELS[curBook.slice(5)]) || curBook.slice(5))) + 'の苦手';
+    }
+    if(curBook === 'weak') nm = '苦手（全部の本から）';
+    bkCur.innerHTML = '選択中：<strong></strong>（全' + list.length.toLocaleString() + '語）';
+    bkCur.querySelector('strong').textContent = nm;
+  }
 }
 
 /* ================= Sections ================= */
@@ -1884,6 +1922,36 @@ function applyBookTab(tab){
 }
 document.querySelectorAll('#bookTabs .book-tab').forEach(btn=> btn.addEventListener('click', ()=> applyBookTab(btn.dataset.tab)));
 applyBookTab(curBookTab);
+
+/* 本ボタンに「名前＋語数」の2段組を作る */
+function addBookCaptions(){
+  document.querySelectorAll('#bookToggle .dir-btn').forEach(b=>{
+    if(b.classList.contains('weak-of') || b.querySelector('.bk-name')) return;
+    const n = (typeof BOOK_EXPECTED !== 'undefined') ? BOOK_EXPECTED[b.dataset.book] : 0;
+    const name = b.textContent.trim();
+    b.textContent = '';
+    const s = document.createElement('span'); s.className = 'bk-name'; s.textContent = name; b.appendChild(s);
+    if(n > 0){ const c = document.createElement('span'); c.className = 'bk-count'; c.textContent = '全' + n.toLocaleString() + '語'; b.appendChild(c); }
+  });
+}
+addBookCaptions();
+
+/* レベルマップの開閉（状態は保存する） */
+const lvToggleEl = document.getElementById('lvToggle');
+const lvBodyEl = document.getElementById('lvBody');
+function applyLvMap(open){
+  if(!lvToggleEl || !lvBodyEl) return;
+  lvBodyEl.hidden = !open;
+  lvToggleEl.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+if(lvToggleEl){
+  applyLvMap(!!saved.lvMapOpen);
+  lvToggleEl.addEventListener('click', ()=>{
+    const open = !!lvBodyEl.hidden;
+    saved.lvMapOpen = open; persist();
+    applyLvMap(open);
+  });
+}
 
 /* ================= Math typesetting (KaTeX, 数学ブックの公式) ================= */
 function typesetMath(){
@@ -2078,6 +2146,7 @@ document.getElementById('tipsCloseBtn').addEventListener('click', ()=>{ document
 /* ================= 更新履歴 ================= */
 const UPDATES = [
   {date:'2026-12-05', items:['「苦手」タブに、苦手が1つでもある単語帳ごとの「○○の苦手」を追加した（全体の「苦手」は今まで通り）']},
+  {date:'2026-12-05', items:['単語帳の選択まわりを分かりやすく作り替えた（①ジャンル→②本の見出し、選択中のタブは色で明示、本ボタンは背表紙風に名前＋語数の2段組、「選択中」の表示）。レベルマップは畳めるようになり、データの注釈は設定画面の一番下へ移動した']},
   {date:'2026-12-05', items:['教科タブと単語帳ボタンの色を、固定のパステルから「ジャンルの色をテーマの色と混ぜて作る」方式に変えた。どのテーマでも周りと馴染むようになり、タブの文字もテーマの見出しフォントに合わせた']},
   {date:'2026-12-04', items:['「重要古文単語315」の全単語に例文を追加した（有名な成り立ちがある語には成り立ちも）。カードの裏面に表示されます']},
   {date:'2026-12-04', items:['途中でアプリを閉じても勉強記録が消えないようにした（未送信分は端末に保存され、次に開いたときや通信が戻ったときに送られます）']},
