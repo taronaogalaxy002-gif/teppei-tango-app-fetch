@@ -316,22 +316,27 @@
   .dir-btn.active{background:var(--accent); color:var(--btn-text);}
   #bookToggle{flex-wrap:wrap;}
   #bookToggle .dir-btn{flex:1 1 28%; max-width:calc((100% - 8px) / 3);}
-  /* 本選択ボタンの教科別カラー（薄いパステル＋濃い文字で、ダークテーマでも読めるように） */
-  #bookToggle .dir-btn.bk-en{background:#ffe1e1; color:#2f2b26;}
-  #bookToggle .dir-btn.bk-soc{background:#efdfcd; color:#2f2b26;}
-  #bookToggle .dir-btn.bk-kobun{background:#fff3b0; color:#2f2b26;}
-  #bookToggle .dir-btn.bk-weak{background:#e7d7fb; color:#2f2b26;}
+  /* 教科別カラー: ジャンルは色相だけを持ち、背景・文字・枠はテーマの地色/文字色/枠色と混ぜて作る。
+     固定パステルをやめたので、どのテーマでも周りから浮かず自然に馴染む */
+  .bk-en,.tab-en-words{--genre:#e0564b;}
+  .tab-en-other{--genre:#e08a3c;}
+  .bk-kobun,.tab-kokugo{--genre:#d9a72e;}
+  .bk-math,.tab-math{--genre:#5ea9dd;}
+  .bk-sci,.tab-science{--genre:#3f6fd8;}
+  .bk-soc,.tab-soc{--genre:#a97c50;}
+  .bk-weak,.tab-weak{--genre:#8b5fc0;}
+  #bookToggle .dir-btn.bk-en, #bookToggle .dir-btn.bk-soc, #bookToggle .dir-btn.bk-kobun, #bookToggle .dir-btn.bk-weak, #bookToggle .dir-btn.bk-math, #bookToggle .dir-btn.bk-sci{
+    background:var(--bg-elevated); background:color-mix(in srgb, var(--genre) 14%, var(--bg-elevated));
+    color:color-mix(in srgb, var(--genre) 42%, var(--text-main));
+    border:1px solid; border-color:color-mix(in srgb, var(--genre) 26%, var(--border));
+  }
   .book-tabs{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;}
-  .book-tab{flex:1 1 30%; padding:12px 4px; font-size:1.02rem; font-weight:700; border-radius:12px; border:1px solid var(--border); background:var(--bg); color:inherit; cursor:pointer;}
-  .book-tab.tab-math{background:#bde3ff; color:#2f2b26;}
-  .book-tab.tab-science{background:#3b82f6; color:#fff;}
-  .book-tab.tab-en-words{background:#ffe1e1; color:#2f2b26;}
-  .book-tab.tab-en-other{background:#ffdfba; color:#2f2b26;}
-  .book-tab.tab-kokugo{background:#fff3b0; color:#2f2b26;}
-  .book-tab.tab-soc{background:#efdfcd; color:#2f2b26;}
-  .book-tab.tab-weak{background:#e7d7fb; color:#2f2b26;}
-  #bookToggle .dir-btn.bk-math{background:#bde3ff; color:#2f2b26;}
-  #bookToggle .dir-btn.bk-sci{background:#d7e9ff; color:#2f2b26;}
+  .book-tab{flex:1 1 30%; padding:12px 4px; font-size:1.02rem; font-family:var(--font-heading); font-weight:var(--heading-weight); border-radius:12px; border:1px solid var(--border); background:var(--bg); color:inherit; cursor:pointer;}
+  .book-tab.tab-en-words, .book-tab.tab-en-other, .book-tab.tab-kokugo, .book-tab.tab-math, .book-tab.tab-science, .book-tab.tab-soc, .book-tab.tab-weak{
+    background:var(--bg-elevated); background:color-mix(in srgb, var(--genre) 18%, var(--bg-elevated));
+    color:color-mix(in srgb, var(--genre) 48%, var(--text-main));
+    border-color:color-mix(in srgb, var(--genre) 30%, var(--border));
+  }
   .book-tab.active{border:2px solid var(--accent); font-weight:800; box-shadow:0 2px 8px rgba(0,0,0,.18);}
   .katex-display{overflow-x:auto; overflow-y:hidden; padding:.15em 0; margin:.25em 0;}
   #screen-card .katex{font-size:.88em;}
@@ -2073,6 +2078,7 @@ document.getElementById('tipsCloseBtn').addEventListener('click', ()=>{ document
 /* ================= 更新履歴 ================= */
 const UPDATES = [
   {date:'2026-12-05', items:['「苦手」タブに、苦手が1つでもある単語帳ごとの「○○の苦手」を追加した（全体の「苦手」は今まで通り）']},
+  {date:'2026-12-05', items:['教科タブと単語帳ボタンの色を、固定のパステルから「ジャンルの色をテーマの色と混ぜて作る」方式に変えた。どのテーマでも周りと馴染むようになり、タブの文字もテーマの見出しフォントに合わせた']},
   {date:'2026-12-04', items:['「重要古文単語315」の全単語に例文を追加した（有名な成り立ちがある語には成り立ちも）。カードの裏面に表示されます']},
   {date:'2026-12-04', items:['途中でアプリを閉じても勉強記録が消えないようにした（未送信分は端末に保存され、次に開いたときや通信が戻ったときに送られます）']},
   {date:'2026-12-03', items:['「古文」「漢文」「現代文」のカードの説明を、見出し＋本文の形に整えて読みやすくした']},
