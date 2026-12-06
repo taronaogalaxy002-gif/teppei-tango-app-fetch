@@ -670,6 +670,39 @@
   .quiz-reveal{display:none; flex-direction:column; margin-top:16px; padding-top:16px; border-top:1px dashed var(--border); min-height:0;}
   .quiz-reveal-scroll{overflow-y:auto; min-height:0;}
   #screen-quiz.lock, #screen-diag.lock{position:fixed; inset:0; z-index:60; height:auto; box-sizing:border-box; background:var(--bg); overflow:hidden;}
+  /* ---------- Flash calc (math) ---------- */
+  #screen-flash{overflow-y:auto;}
+  .fl-title{font-family:var(--font-heading); font-weight:var(--heading-weight); font-size:1.25rem; text-align:center; margin:8px 0 4px;}
+  .fl-note{text-align:center; color:var(--text-sub); font-size:.9rem; margin:4px 0 14px;}
+  .fl-row{display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid var(--border); border-radius:var(--radius-sm); margin-bottom:8px; background:var(--bg-elevated);}
+  .fl-rname{flex:1; font-weight:700; font-size:1rem;}
+  .fl-step{width:44px; height:44px; border-radius:50%; border:1px solid var(--border); background:var(--bg); color:var(--text-main); font-size:1.3rem; font-weight:700; cursor:pointer;}
+  .fl-step:active{transform:scale(.94);}
+  .fl-cnt{min-width:64px; text-align:center; font-weight:800; font-size:1.05rem;}
+  .fl-start{width:100%; margin-top:10px;}
+  .fl-qmeta{display:flex; justify-content:space-between; color:var(--text-sub); font-size:.88rem; margin:2px 2px 6px;}
+  .fl-question{font-size:clamp(1.35rem, 6vw, 1.9rem); font-weight:800; text-align:center; padding:22px 10px; border:1px solid var(--border); border-radius:var(--radius); background:var(--bg-elevated); min-height:96px; display:flex; align-items:center; justify-content:center; line-height:1.45;}
+  .fl-answer{margin-top:10px; font-size:1.5rem; font-weight:800; text-align:center; padding:12px 10px; border:2px solid var(--accent); border-radius:var(--radius); min-height:62px; display:flex; align-items:center; justify-content:center; word-break:break-all; line-height:1.3;}
+  .fl-answer .fl-ph{color:var(--text-sub); font-size:.95rem; font-weight:500;}
+  .fl-answer.ok{border-color:#3d9e4d; background:rgba(61,158,77,.13);}
+  .fl-answer.ng{border-color:#c0392b; background:rgba(192,57,43,.12);}
+  .fl-feedback{text-align:center; min-height:28px; font-weight:800; font-size:1.02rem; padding-top:6px;}
+  .fl-feedback.ok{color:#3d9e4d;} .fl-feedback.ng{color:#c0392b;}
+  .fl-pad{display:grid; grid-template-columns:repeat(5, 1fr); gap:8px; margin-top:8px;}
+  .fl-key{padding:15px 0; font-size:1.18rem; font-weight:700; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg-elevated); color:var(--text-main); cursor:pointer; font-family:var(--font-sans);}
+  .fl-key:active{transform:scale(.95); background:var(--bg);}
+  .fl-key.fn{font-size:1rem; color:var(--accent); font-weight:800;}
+  .fl-key.ok{grid-column:span 2; background:var(--accent); color:var(--btn-text); border-color:var(--accent); font-size:1.1rem;}
+  .fl-tosetup{width:100%; margin-top:14px; padding:11px; border:1px solid var(--border); border-radius:var(--radius-sm); background:transparent; color:var(--text-sub); font-size:.92rem; cursor:pointer;}
+  .fl-stats{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:14px 0;}
+  .fl-stat{border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg-elevated); padding:12px; text-align:center;}
+  .fl-stat .lb{color:var(--text-sub); font-size:.8rem;}
+  .fl-stat .vl{font-size:1.45rem; font-weight:900; margin-top:2px;}
+  .fl-break{width:100%; border-collapse:collapse; margin:6px 0 14px; font-size:.92rem;}
+  .fl-break td, .fl-break th{border-bottom:1px solid var(--border); padding:7px 6px; text-align:left;}
+  .fl-break td:last-child, .fl-break th:last-child{text-align:right;}
+  .fl-rbtns{display:flex; gap:8px;}
+  .fl-rbtns button{flex:1;}
   #dgBody{flex:1; min-height:0; overflow-y:auto;}
   .quiz-reveal.show{display:flex;}
   .quiz-reveal-label{font-size:.72rem; font-weight:800; margin-bottom:8px;}
@@ -813,6 +846,7 @@
     </header>
 
     <button type="button" class="start-btn" id="diagBtn">📊 語彙力診断（25問）</button>
+    <button type="button" class="start-btn" id="flashBtn">🧮 数学フラッシュ計算</button>
     <p class="hint" id="diagSummary" style="text-align:center; margin:6px 0 2px;"></p>
 
     <div class="panel">
@@ -1064,6 +1098,14 @@
       <div class="progress" id="dgProg"></div>
     </header>
     <div id="dgBody"></div>
+  </section>
+
+  <section id="screen-flash" class="screen">
+    <header class="quiz-header">
+      <button type="button" class="icon-btn" id="flClose">✕ 終了</button>
+      <div class="progress" id="flProg"></div>
+    </header>
+    <div id="flBody"></div>
   </section>
 
   <div id="loadingOverlay" class="loading-overlay">
@@ -2157,6 +2199,7 @@ document.getElementById('tipsCloseBtn').addEventListener('click', ()=>{ document
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
+  {date:'2026-12-07', items:['「数学フラッシュ計算」を追加（中学数学〜数学III・Cの7範囲からランダム出題、電卓風キーで即入力。最後に正答率と平均回答時間を表示）']},
   {date:'2026-12-06', items:['新しい本「生物」（生物基礎・生物の重要用語390語・10単元）を追加']},
   {date:'2026-12-05', items:['「苦手」タブに、苦手が1つでもある単語帳ごとの「○○の苦手」を追加した（全体の「苦手」は今まで通り）']},
   {date:'2026-12-05', items:['単語帳の選択まわりを分かりやすく作り替えた（①ジャンル→②本の見出し、選択中のタブは色で明示、本ボタンは背表紙風に名前＋語数の2段組、「選択中」の表示）。レベルマップは畳めるようになり、データの注釈は設定画面の一番下へ移動した']},
@@ -3207,6 +3250,7 @@ const Act = {
   },
   describe(r){
     if(r.kind === 'card') return r.book + ' カード' + r.questions + '枚';
+    if(r.kind === 'flash') return r.book + ' フラッシュ計算' + r.questions + '問（正解' + r.correct + '）';
     if(r.kind === 'diag'){
       let s = '語彙力診断 ' + r.questions + '問（正解' + r.correct;
       if(typeof r.est === 'number' && Number.isFinite(r.est)) s += '・推定約' + r.est.toLocaleString() + '語';
@@ -3262,7 +3306,7 @@ const Act = {
       estAvg = Math.round(ests.reduce((a, b) => a + b, 0) / ests.length);
       level = DG_LEVELS.find(l => estAvg <= l.to) || DG_LEVELS[DG_LEVELS.length - 1];
     }
-    const study = mine.filter(r => r.kind === 'quiz' || r.kind === 'card');
+    const study = mine.filter(r => r.kind === 'quiz' || r.kind === 'card' || r.kind === 'flash');
     const studyTotal = study.reduce((a, r) => a + (r.questions || 0), 0);
     const daySet = new Set(study.map(r => { const d = new Date(r.created_at); return d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate(); }));
     const rankIdx = (name === Act.name()) ? Rank.idx() : rankIdxForTotal((Act._panelLastTotals || {})[name] || 0);
@@ -3452,6 +3496,339 @@ Act.init();
 Tree.render();
 
 loadWordData();
+</script>
+<script>
+/* ================= 数学フラッシュ計算 ================= */
+(function(){
+'use strict';
+function $(id){ return document.getElementById(id); }
+function R(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function sgn(n){ return n >= 0 ? ' + ' + n : ' − ' + (-n); }
+function gcd(a,b){ return b ? gcd(b, a%b) : a; }
+
+/* ---- 数式の評価（π・e・√・sin・cos・tan・log・x・^・四則） ---- */
+var FNAMES = ['sqrt','sin','cos','tan','log','ln','pi','e','x'];
+function tokenize(s){
+  s = String(s).replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/－/g,'-').replace(/\s+/g,'');
+  var toks=[], i=0;
+  while(i < s.length){
+    var c = s[i];
+    if(/[0-9.]/.test(c)){ var n=''; while(i<s.length && /[0-9.]/.test(s[i])) n+=s[i++]; toks.push({t:'num', v:parseFloat(n)}); }
+    else if(c === 'π'){ toks.push({t:'id', v:'pi'}); i++; }
+    else if(c === '√'){ toks.push({t:'fn', v:'sqrt'}); i++; }
+    else if(/[a-zA-Z]/.test(c)){
+      var matched = null;
+      for(var k=0;k<FNAMES.length;k++){ if(s.substr(i, FNAMES[k].length) === FNAMES[k]){ matched = FNAMES[k]; break; } }
+      if(matched){ toks.push({t:'id', v:matched}); i += matched.length; } else i++;
+    }
+    else if('+-*/^()'.indexOf(c) >= 0){ toks.push({t:'op', v:c}); i++; }
+    else i++;
+  }
+  return toks;
+}
+function evaluate(s, xv){
+  var toks = tokenize(s), pos = 0;
+  function peek(){ return toks[pos]; }
+  function parseExpr(){ var v = parseTerm(); while(peek() && peek().t==='op' && (peek().v==='+'||peek().v==='-')){ var op = toks[pos++].v; var r = parseTerm(); v = (op==='+') ? v+r : v-r; } return v; }
+  function parseTerm(){
+    var v = parseFactor();
+    while(true){
+      var p = peek();
+      if(p && p.t==='op' && (p.v==='*'||p.v==='/')){ pos++; var r = parseFactor(); v = (p.v==='*') ? v*r : v/r; }
+      else if(p && (p.t==='num' || p.t==='fn' || p.t==='id' || (p.t==='op' && p.v==='('))){ v = v * parseFactor(); }
+      else break;
+    }
+    return v;
+  }
+  function parseFactor(){ var v = parseUnary(); var p = peek(); if(p && p.t==='op' && p.v==='^'){ pos++; v = Math.pow(v, parseFactor()); } return v; }
+  function parseUnary(){ var p = peek(); if(p && p.t==='op' && p.v==='-'){ pos++; return -parseUnary(); } if(p && p.t==='op' && p.v==='+'){ pos++; return parseUnary(); } return parseAtom(); }
+  function argOf(){ var p = peek(); if(p && p.t==='op' && p.v==='(') return parseAtom(); return parseUnary(); }
+  function parseAtom(){
+    var p = toks[pos++];
+    if(!p) return NaN;
+    if(p.t === 'num') return p.v;
+    if(p.t === 'fn') return Math.sqrt(argOf());
+    if(p.t === 'id'){
+      if(p.v === 'pi') return Math.PI;
+      if(p.v === 'e') return Math.E;
+      if(p.v === 'x') return xv;
+      var a = argOf();
+      if(p.v === 'sin') return Math.sin(a);
+      if(p.v === 'cos') return Math.cos(a);
+      if(p.v === 'tan') return Math.tan(a);
+      if(p.v === 'log') return Math.log10(a);
+      if(p.v === 'ln') return Math.log(a);
+      if(p.v === 'sqrt') return Math.sqrt(a);
+      return NaN;
+    }
+    if(p.t === 'op' && p.v === '('){ var v = parseExpr(); if(peek() && peek().t==='op' && peek().v===')') pos++; return v; }
+    return NaN;
+  }
+  return parseExpr();
+}
+function checkAnswer(user, ans){
+  if(!user || !String(user).trim()) return false;
+  var hasX = /x/.test(ans) || /x/.test(user);
+  var pts = hasX ? [0.7, 1.9] : [0];
+  for(var k=0;k<pts.length;k++){
+    var a = evaluate(ans, pts[k]), u = evaluate(user, pts[k]);
+    if(!isFinite(a) || !isFinite(u)) return false;
+    if(Math.abs(u - a) > Math.max(1e-6, Math.abs(a) * 1e-4)) return false;
+  }
+  return true;
+}
+
+/* ---- 問題ジェネレータ（ans は evaluate で検証できる式文字列） ---- */
+var RANGES = [
+{ key:'jh', name:'中学数学', gens:[
+  function(){ var a=R(3,12), b=R(3,9); return {q:a+' × '+b+' = ?', ans:''+(a*b)}; },
+  function(){ var b=R(3,12), c=R(3,9); return {q:(b*c)+' ÷ '+b+' = ?', ans:''+c}; },
+  function(){ var a=R(2,20), b=R(2,20); return {q:'(−'+a+') + (−'+b+') = ?', ans:''+(-a-b)}; },
+  function(){ var a=R(2,15), b=R(2,15); return {q:a+' − (−'+b+') = ?', ans:''+(a+b)}; },
+  function(){ var a=R(2,6), b=R(2,6); if(a===b) b++; return {q:'1/'+a+' + 1/'+b+' = ?', ans:(a+b)+'/'+(a*b)}; },
+  function(){ var n=R(4,15); return {q:'√'+(n*n)+' = ?', ans:''+n}; },
+  function(){ var n=R(3,12); return {q:n+'² = ?', ans:''+(n*n)}; },
+  function(){ var n=R(2,5); return {q:'(−'+n+')³ = ?', ans:''+(-n*n*n)}; },
+  function(){ var a=R(2,9), x=R(2,9), b=R(1,20); return {q:a+'x'+sgn(b)+' = '+(a*x+b)+' のとき、x = ?', ans:''+x}; },
+  function(){ var a=pick([200,400,500,1000]), p=pick([10,20,25,50]); return {q:a+' の '+p+'% は ?', ans:''+(a*p/100)}; },
+  function(){ var n=R(2,6); return {q:'2^'+n+' = ?', ans:''+Math.pow(2,n)}; }
+]},
+{ key:'m1', name:'数学I', gens:[
+  function(){ var a=R(-6,6)||2, b=R(-6,6)||3; return {q:'(x'+sgn(a)+')(x'+sgn(b)+') を展開したとき、x の係数は ?', ans:''+(a+b)}; },
+  function(){ var a=R(-6,6)||2, b=R(-6,6)||-3; return {q:'(x'+sgn(a)+')(x'+sgn(b)+') を展開したとき、定数項は ?', ans:''+(a*b)}; },
+  function(){ var a=R(1,6), b=R(1,6); return {q:'x² + '+(a+b)+'x + '+(a*b)+' = (x + '+a+')(x + □) の □ は ?', ans:''+b}; },
+  function(){ var r1=R(1,5), r2=r1+R(1,4); return {q:'x² − '+(r1+r2)+'x + '+(r1*r2)+' = 0 の大きい方の解は ?', ans:''+r2}; },
+  function(){ var b=R(2,5), c=R(2,4); return {q:'√'+(b*c*c)+' ÷ √'+b+' = ?', ans:''+c}; },
+  function(){ var a=R(3,15); return {q:'|−'+a+'| = ?', ans:''+a}; },
+  function(){ var a=R(1,9), b=a+R(1,9); return {q:'|'+a+' − '+b+'| = ?', ans:''+(b-a)}; },
+  function(){ var h=R(1,6), k=R(1,9); return {q:'y = (x − '+h+')² + '+k+' の頂点の x 座標は ?', ans:''+h}; },
+  function(){ var b=R(1,6), c=R(1,9); return {q:'y = x² + '+(2*b)+'x + '+c+' の軸は x = ?', ans:''+(-b)}; },
+  function(){ var t=pick([['sin 30°','1/2'],['cos 60°','1/2'],['tan 45°','1'],['cos 30°','√3/2'],['sin 60°','√3/2'],['sin 45°','√2/2']]); return {q:t[0]+' = ?', ans:t[1]}; },
+  function(){ var a=R(2,5); return {q:'f(x) = x² − 2x のとき、f('+a+') = ?', ans:''+(a*a-2*a)}; }
+]},
+{ key:'mA', name:'数学A', gens:[
+  function(){ var n=R(4,7), r=R(2,3); var v=1; for(var i=0;i<r;i++) v*= (n-i); return {q:'P('+n+', '+r+') = ?', ans:''+v}; },
+  function(){ var n=R(5,8), r=pick([2,3]); var v=1; for(var i=0;i<r;i++) v = v*(n-i)/(i+1); return {q:'C('+n+', '+r+') = ?', ans:''+v}; },
+  function(){ var n=R(3,6), v=1; for(var i=2;i<=n;i++) v*=i; return {q:n+'! = ?', ans:''+v}; },
+  function(){ var a=R(2,6); return {q:'サイコロを1回投げて、'+a+' 以上の目が出る確率は ?', ans:(7-a)+'/6'}; },
+  function(){ var t=pick([['コインを3回投げて、表がちょうど2回出る確率','3/8'],['コインを3回投げて、すべて表が出る確率','1/8'],['コインを2回投げて、表が1回出る確率','1/2'],['コインを4回投げて、すべて表が出る確率','1/16']]); return {q:t[0]+'は ?', ans:t[1]}; },
+  function(){ var a=pick([12,18,24,36]), b=pick([16,20,28,30]); return {q:a+' と '+b+' の最大公約数は ?', ans:''+gcd(a,b)}; },
+  function(){ var a=pick([4,6,8]), b=pick([6,9,10,15]); return {q:a+' と '+b+' の最小公倍数は ?', ans:''+(a*b/gcd(a,b))}; },
+  function(){ var t=pick([[12,6],[18,6],[20,6],[24,8],[36,9],[16,5]]); return {q:t[0]+' の正の約数は何個 ?', ans:''+t[1]}; }
+]},
+{ key:'m2', name:'数学II', gens:[
+  function(){ var t=pick([['log₂ 8','3'],['log₂ 32','5'],['log₃ 27','3'],['log₁₀ 1000','3'],['log₅ 125','3'],['log₂ (1/4)','-2'],['log₃ (1/9)','-2'],['log₇ 7','1'],['log₂ √2','1/2'],['log₁₀ 0.01','-2']]); return {q:t[0]+' = ?', ans:t[1]}; },
+  function(){ var t=pick([['2^(−2)','1/4'],['4^(1/2)','2'],['8^(2/3)','4'],['9^(1/2)','3'],['27^(1/3)','3'],['5^0','1'],['16^(1/4)','2'],['3^(−1)','1/3']]); return {q:t[0]+' = ?', ans:t[1]}; },
+  function(){ var t=pick([['sin (π/6)','1/2'],['cos (π/3)','1/2'],['sin (π/2)','1'],['cos π','-1'],['tan (π/4)','1'],['sin π','0'],['cos 0','1'],['sin (2π/3)','√3/2'],['cos (2π/3)','-1/2']]); return {q:t[0]+' = ?', ans:t[1]}; },
+  function(){ var t=pick([['i²','-1'],['i⁴','1'],['i¹⁰⁰','1'],['(1 + i)(1 − i)','2'],['(2 + 3i)(2 − 3i)','13'],['(3 + 2i) + (1 − 5i) の実部','4'],['(3 + 2i) + (1 − 5i) の虚部','-3'],['(1 + 2i)(3 − i) の実部','5']]); return {q:t[0]+' = ?', ans:t[1]}; },
+  function(){ var a=R(2,5); return {q:'f(x) = x² のとき、f′('+a+') = ?', ans:''+(2*a)}; },
+  function(){ var a=R(2,4); return {q:'f(x) = x³ のとき、f′('+a+') = ?', ans:''+(3*a*a)}; },
+  function(){ var a=R(3,6); return {q:'f(x) = x² − 3x のとき、f′('+a+') = ?', ans:''+(2*a-3)}; },
+  function(){ var n=R(3,6); return {q:'2^x = '+Math.pow(2,n)+' のとき、x = ?', ans:''+n}; }
+]},
+{ key:'mB', name:'数学B', gens:[
+  function(){ var a=R(1,9), d=R(2,6), n=R(5,12); return {q:'初項 '+a+'、公差 '+d+' の等差数列の第 '+n+' 項は ?', ans:''+(a+(n-1)*d)}; },
+  function(){ var a=R(1,3), r=R(2,3), n=R(3,6); return {q:'初項 '+a+'、公比 '+r+' の等比数列の第 '+n+' 項は ?', ans:''+(a*Math.pow(r,n-1))}; },
+  function(){ var n=pick([10,12,15,20,30]); return {q:'Σ（k=1 から '+n+' まで）k = ?', ans:''+(n*(n+1)/2)}; },
+  function(){ var n=pick([4,5,6]); return {q:'Σ（k=1 から '+n+' まで）k² = ?', ans:''+(n*(n+1)*(2*n+1)/6)}; },
+  function(){ var a=R(-3,4), b=R(-3,4), c=R(-3,4), d=R(-3,4); return {q:'ベクトル ('+a+', '+b+') と ('+c+', '+d+') の内積は ?', ans:''+(a*c+b*d)}; },
+  function(){ var t=pick([[3,4,5],[5,12,13],[6,8,10],[8,15,17],[9,12,15]]); return {q:'ベクトル ('+t[0]+', '+t[1]+') の大きさは ?', ans:''+t[2]}; },
+  function(){ var base=R(3,8), vals=[], s=0; for(var i=0;i<5;i++){ var v=base+R(-2,3); vals.push(v); s+=v; } vals[4] += (5 - (s % 5)) % 5; s += (5 - (s % 5)) % 5; return {q:'データ '+vals.join(', ')+' の平均値は ?', ans:''+(s/5)}; },
+  function(){ var n=R(5,10); return {q:'初項 1、公差 2 の等差数列の、初項から第 '+n+' 項までの和は ?', ans:''+(n*n)}; }
+]},
+{ key:'m3', name:'数学III', gens:[
+  function(){ var t=pick([['e^0','1'],['e^1','e'],['ln e','1'],['ln 1','0'],['ln e²','2'],['e^(ln 3)','3'],['ln (1/e)','-1']]); return {q:t[0]+' = ?', ans:t[1]}; },
+  function(){ var t=pick([[180,'π'],[90,'π/2'],[60,'π/3'],[45,'π/4'],[30,'π/6'],[270,'3π/2'],[120,'2π/3'],[360,'2π']]); return {q:t[0]+'° を弧度法で表すと ?', ans:t[1]}; },
+  function(){ var t=pick([['π/5',36],['π/10',18],['3π/4',135],['5π/6',150],['2π/3',120]]); return {q:t[0]+' ラジアンは何度 ?', ans:''+t[1]}; },
+  function(){ var t=pick([['(sin x)','cos x'],['(cos x)','-sin x'],['(e^x)','e^x'],['(log x)','1/x'],['(x³)','3x^2'],['(x²)','2x'],['(√x)','1/(2√x)'],['(1/x)','-1/x^2']]); return {q:t[0]+' を x で微分すると ?', ans:t[1]}; },
+  function(){ var t=pick([['f(x) = e^x のとき、f′(0)','1'],['f(x) = sin x のとき、f′(0)','1'],['f(x) = log x のとき、f′(1)','1'],['f(x) = x³ のとき、f′(2)','12'],['f(x) = cos x のとき、f′(0)','0'],['f(x) = e^x のとき、f′(1)','e']]); return {q:t[0]+' = ?', ans:t[1]}; },
+  function(){ var t=pick([['lim (x→0) (sin x)/x','1'],['lim (x→0) (e^x − 1)/x','1'],['lim (x→∞) (1 + 1/x)^x','e'],['lim (x→0) (tan x)/x','1'],['lim (x→0) (log(1+x))/x','1']]); return {q:t[0]+' = ?', ans:t[1]}; },
+  function(){ var t=pick([['∫₀¹ 2x dx','1'],['∫₀¹ x² dx','1/3'],['∫₀^π sin x dx','2'],['∫₁ᵉ (1/x) dx','1'],['∫₀¹ e^x dx','e-1'],['∫₀¹ 3x² dx','1'],['∫₀² x dx','2']]); return {q:t[0]+' = ?', ans:t[1]}; }
+]},
+{ key:'mC', name:'数学C', gens:[
+  function(){ var t=pick([['|3 + 4i|','5'],['|5 − 12i|','13'],['|1 + i|','√2'],['|6 + 8i|','10'],['|−2 + 2i|','2√2'],['|7 + 24i|','25']]); return {q:t[0]+' = ?', ans:t[1]}; },
+  function(){ var a=R(1,5), b=R(1,5); return {q:'z = '+a+' + '+b+'i のとき、z × z̄（z̄は共役複素数）= ?', ans:''+(a*a+b*b)}; },
+  function(){ var t=pick([['arg(i)','π/2'],['arg(−1)','π'],['arg(1 + i)','π/4'],['arg(1)','0'],['arg(√3 + i)','π/6']]); return {q:t[0]+' = ?', ans:t[1]}; },
+  function(){ var t=pick([['(1, 2, 2)',3],['(2, 3, 6)',7],['(1, −2, 2)',3],['(2, 6, 3)',7],['(4, 4, 7)',9]]); return {q:'ベクトル '+t[0]+' の大きさは ?', ans:''+t[1]}; },
+  function(){ var a=R(-2,3), b=R(-2,3), c=R(-2,3), d=R(-2,3), e=R(-2,3), f=R(-2,3); return {q:'ベクトル ('+a+', '+b+', '+c+') と ('+d+', '+e+', '+f+') の内積は ?', ans:''+(a*d+b*e+c*f)}; },
+  function(){ var t=pick([['楕円 x²/25 + y²/9 = 1 の焦点の x 座標（正の方）','4'],['楕円 x²/25 + y²/16 = 1 の焦点の x 座標（正の方）','3'],['楕円 x²/100 + y²/64 = 1 の焦点の x 座標（正の方）','6'],['双曲線 x²/16 − y²/9 = 1 の焦点の x 座標（正の方）','5'],['双曲線 x²/9 − y²/16 = 1 の焦点の x 座標（正の方）','5']]); return {q:t[0]+'は ?', ans:t[1]}; },
+  function(){ var p=R(1,4); return {q:'放物線 y² = '+(4*p)+'x の焦点の x 座標は ?', ans:''+p}; }
+]}
+];
+
+/* ---- 状態と画面 ---- */
+var counts = { jh:10, m1:10, mA:10, m2:10, mB:10, m3:10, mC:10 };
+try{ var savedCounts = JSON.parse(localStorage.getItem('flash_counts_v1') || 'null'); if(savedCounts) for(var kk in counts) if(typeof savedCounts[kk] === 'number') counts[kk] = savedCounts[kk]; }catch(e){}
+var S = null; /* {queue, idx, input, results:[{range, ok, ms}], startedAt, lock} */
+
+function saveCounts(){ try{ localStorage.setItem('flash_counts_v1', JSON.stringify(counts)); }catch(e){} }
+function totalCount(){ var t=0; for(var k in counts) t += counts[k]; return t; }
+
+function renderSetup(){
+  S = null;
+  $('flProg').textContent = 'フラッシュ計算';
+  var html = '<div class="fl-title">🧮 数学フラッシュ計算</div>'
+    + '<p class="fl-note">範囲ごとに問題数を選んでね（10問単位・0で出題なし）。全部で <b id="flTotal">' + totalCount() + '</b> 問</p>';
+  RANGES.forEach(function(rg){
+    html += '<div class="fl-row"><span class="fl-rname">' + rg.name + '</span>'
+      + '<button type="button" class="fl-step" data-range="' + rg.key + '" data-step="-10">−</button>'
+      + '<span class="fl-cnt" id="flCnt-' + rg.key + '">' + counts[rg.key] + '問</span>'
+      + '<button type="button" class="fl-step" data-range="' + rg.key + '" data-step="10">＋</button></div>';
+  });
+  html += '<button type="button" class="start-btn fl-start" id="flStart">スタート</button>'
+    + '<p class="fl-note">基礎の暗算レベル。答えは下のキーで入力（π・e・√・sin・x なども打てるよ）。分数は 5/6 のように入力してね</p>';
+  $('flBody').innerHTML = html;
+  $('flBody').querySelectorAll('.fl-step').forEach(function(b){
+    b.addEventListener('click', function(){
+      var k = b.getAttribute('data-range'), st = parseInt(b.getAttribute('data-step'), 10);
+      counts[k] = Math.max(0, Math.min(100, counts[k] + st));
+      $('flCnt-' + k).textContent = counts[k] + '問';
+      $('flTotal').textContent = totalCount();
+      saveCounts();
+    });
+  });
+  $('flStart').addEventListener('click', startSession);
+}
+
+function startSession(){
+  var queue = [];
+  RANGES.forEach(function(rg){
+    for(var i=0;i<counts[rg.key];i++){
+      var g = pick(rg.gens); var item = g();
+      queue.push({ range: rg.name, q: item.q, ans: item.ans });
+    }
+  });
+  if(!queue.length) return;
+  shuffle(queue);
+  S = { queue: queue, idx: 0, input: '', results: [], lock: false, qStart: 0 };
+  renderQuestion();
+}
+
+function renderQuestion(){
+  var cur = S.queue[S.idx];
+  S.input = ''; S.lock = false;
+  $('flProg').textContent = '第 ' + (S.idx + 1) + ' 問 / 全 ' + S.queue.length + ' 問';
+  var keys = [
+    ['7','8','9','(',')'],
+    ['4','5','6','×','÷'],
+    ['1','2','3','+','−'],
+    ['0','.','π','e','√'],
+    ['x','^','sin','cos','⌫'],
+    ['log','tan','C','OK']
+  ];
+  var pad = '';
+  keys.forEach(function(row){
+    row.forEach(function(k){
+      if(k === 'OK') pad += '<button type="button" class="fl-key ok" data-act="ok">決定</button>';
+      else if(k === '⌫') pad += '<button type="button" class="fl-key fn" data-act="bs">⌫</button>';
+      else if(k === 'C') pad += '<button type="button" class="fl-key fn" data-act="clr">C</button>';
+      else if(k === 'sin' || k === 'cos' || k === 'tan' || k === 'log') pad += '<button type="button" class="fl-key fn" data-k="' + k + '(">' + k + '</button>';
+      else if(k === '√') pad += '<button type="button" class="fl-key fn" data-k="√(">√</button>';
+      else pad += '<button type="button" class="fl-key" data-k="' + k + '">' + k + '</button>';
+    });
+  });
+  $('flBody').innerHTML =
+    '<div class="fl-qmeta"><span>' + cur.range + '</span><span>' + (S.idx + 1) + ' / ' + S.queue.length + ' 問目</span></div>'
+    + '<div class="fl-question">' + cur.q + '</div>'
+    + '<div class="fl-answer" id="flAns"><span class="fl-ph">答えを入力</span></div>'
+    + '<div class="fl-feedback" id="flFb"></div>'
+    + '<div class="fl-pad">' + pad + '</div>'
+    + '<button type="button" class="fl-tosetup" id="flQuit">設定にもどる（ここまでの結果を見る）</button>';
+  $('flBody').querySelectorAll('.fl-key').forEach(function(b){
+    b.addEventListener('click', function(){
+      if(!S || S.lock) return;
+      var act = b.getAttribute('data-act');
+      if(act === 'ok'){ submitAnswer(); return; }
+      if(act === 'clr'){ S.input = ''; }
+      else if(act === 'bs'){
+        var tails = ['sin(','cos(','tan(','log(','√('];
+        var done = false;
+        for(var i=0;i<tails.length;i++){ if(S.input.slice(-tails[i].length) === tails[i]){ S.input = S.input.slice(0, -tails[i].length); done = true; break; } }
+        if(!done) S.input = S.input.slice(0, -1);
+      }
+      else { S.input += b.getAttribute('data-k'); }
+      paintAnswer();
+    });
+  });
+  $('flQuit').addEventListener('click', finishSession);
+  S.qStart = performance.now();
+}
+function paintAnswer(){
+  var el = $('flAns');
+  if(!el) return;
+  el.innerHTML = S.input ? '' : '<span class="fl-ph">答えを入力</span>';
+  if(S.input) el.textContent = S.input;
+}
+function submitAnswer(){
+  if(!S || S.lock || !S.input) return;
+  S.lock = true;
+  var cur = S.queue[S.idx];
+  var ms = performance.now() - S.qStart;
+  var ok = checkAnswer(S.input, cur.ans);
+  S.results.push({ range: cur.range, ok: ok, ms: ms });
+  var ansEl = $('flAns'), fb = $('flFb');
+  ansEl.classList.add(ok ? 'ok' : 'ng');
+  fb.className = 'fl-feedback ' + (ok ? 'ok' : 'ng');
+  fb.textContent = ok ? '○ 正解！' : '× 正解は ' + cur.ans;
+  setTimeout(function(){
+    S.idx++;
+    if(S.idx >= S.queue.length) finishSession();
+    else renderQuestion();
+  }, ok ? 450 : 1100);
+}
+
+function finishSession(){
+  if(!S) { renderSetup(); return; }
+  var res = S.results;
+  if(!res.length){ renderSetup(); return; }
+  var correct = 0, totalMs = 0;
+  var per = {};
+  res.forEach(function(r){
+    if(r.ok) correct++;
+    totalMs += r.ms;
+    if(!per[r.range]) per[r.range] = { n:0, c:0, ms:0 };
+    per[r.range].n++; if(r.ok) per[r.range].c++; per[r.range].ms += r.ms;
+  });
+  var acc = Math.round(correct / res.length * 100);
+  var avg = (totalMs / res.length / 1000).toFixed(1);
+  var totSec = Math.round(totalMs / 1000);
+  var totStr = Math.floor(totSec / 60) + ':' + String(totSec % 60).padStart(2, '0');
+  $('flProg').textContent = '結果';
+  var rows = '';
+  RANGES.forEach(function(rg){
+    var p = per[rg.name]; if(!p) return;
+    rows += '<tr><td>' + rg.name + '</td><td>' + p.c + ' / ' + p.n + ' 問</td><td>平均 ' + (p.ms / p.n / 1000).toFixed(1) + ' 秒</td></tr>';
+  });
+  $('flBody').innerHTML =
+    '<div class="fl-title">結果</div>'
+    + '<div class="fl-stats">'
+    + '<div class="fl-stat"><div class="lb">正答率</div><div class="vl">' + acc + '%</div></div>'
+    + '<div class="fl-stat"><div class="lb">平均回答時間</div><div class="vl">' + avg + ' 秒</div></div>'
+    + '<div class="fl-stat"><div class="lb">正解</div><div class="vl">' + correct + ' / ' + res.length + ' 問</div></div>'
+    + '<div class="fl-stat"><div class="lb">合計時間</div><div class="vl">' + totStr + '</div></div>'
+    + '</div>'
+    + '<table class="fl-break"><tr><th>範囲</th><th>正解</th><th>速さ</th></tr>' + rows + '</table>'
+    + '<div class="fl-rbtns"><button type="button" class="start-btn" id="flRetry">もう一度</button>'
+    + '<button type="button" class="start-btn" id="flBack">設定にもどる</button></div>';
+  try{
+    if(typeof Act !== 'undefined' && Act.post) Act.post('flash', res.length, correct, 'math');
+    if(typeof studyGrow === 'function') studyGrow(res.length);
+  }catch(e){}
+  S = null;
+  $('flRetry').addEventListener('click', function(){ startSession(); });
+  $('flBack').addEventListener('click', renderSetup);
+}
+
+function openFlash(){ showScreen('flash'); renderSetup(); }
+var fb = $('flashBtn'); if(fb) fb.addEventListener('click', openFlash);
+var fc = $('flClose'); if(fc) fc.addEventListener('click', function(){
+  if(S && S.results && S.results.length) finishSession();
+  else if(S) renderSetup();
+  else showScreen('settings');
+});
+})();
 </script>
 </body>
 </html>
