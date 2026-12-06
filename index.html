@@ -873,6 +873,7 @@
         <button type="button" class="dir-btn bk-en" data-book="kotowaza">英語のことわざ</button>
         <button type="button" class="dir-btn bk-en" data-book="kaiwa">会話表現</button>
         <button type="button" class="dir-btn bk-sci" data-book="kagaku">化学</button>
+        <button type="button" class="dir-btn bk-sci" data-book="seibutsu">生物</button>
         <button type="button" class="dir-btn bk-kobun" data-book="kobun2">古文</button>
         <button type="button" class="dir-btn bk-kobun" data-book="kanbun">漢文</button>
         <button type="button" class="dir-btn bk-kobun" data-book="gendai">現代文</button>
@@ -969,7 +970,7 @@
       <button type="button" class="start-btn" id="startBtn" disabled>スタート</button>
       <button type="button" class="test-btn" id="testBtn" disabled>テスト</button>
     </div>
-      <p class="lv-note">※ パス単1級は単語編2,100語を全収録（Section 2・7・10は別の公開データで補完したため、意味の表記が少し簡潔です）、熟語編は300語のうち69語のみです。単熟語EXは全2,412語を収録しています（ブログ掲載の第2版リストより）。シス単は全2,027語を収録しています（ブログ掲載の5訂版リストより）。リンガメタリカは、公開されているデータが本の一部のみのため、収録が足りていません（497フレーズ）。データは有志の転記をもとに、明らかな誤字を一部修正しています。速読英熟語は熟語875＋構文209の全1,084項目を収録しています（受かる英語の改訂版一覧より）。世界史B用語は、有志の自作クイズの用語問題728語を収録しています。日本史B用語は、有志の自作クイズの用語問題842語を収録しています。ドラゴンイングリッシュは基本英文100文を収録しています。英語のことわざは111選、会話表現は134フレーズを収録しています。化学は、無機化学の暗記項目148と高分子101の計249項目を収録しています。国と首都は、Wikipedia「首都の一覧」をもとに195ヶ国を州別に収録し、裏面に有名都市・名物・位置を表示します（★有名国のみ表示で共テ範囲に絞れます）。地理用語は、高校地理の重要用語375語を地理総合・地理探究の単元別に収録しています。コーヒー図鑑は、銘柄・ブレンド・抽出方法・基礎知識の全62項目を収録し、銘柄カードの裏面に原産地・味の特徴・位置、左上に高級度（★）、下部に味の理由を表示します。古文・漢文・現代文・数学は、総合学習カード（Claude製）の内容を分野別に収録しています（古文267・漢文189・現代文297・数学273、重要度★付き）。</p>
+      <p class="lv-note">※ パス単1級は単語編2,100語を全収録（Section 2・7・10は別の公開データで補完したため、意味の表記が少し簡潔です）、熟語編は300語のうち69語のみです。単熟語EXは全2,412語を収録しています（ブログ掲載の第2版リストより）。シス単は全2,027語を収録しています（ブログ掲載の5訂版リストより）。リンガメタリカは、公開されているデータが本の一部のみのため、収録が足りていません（497フレーズ）。データは有志の転記をもとに、明らかな誤字を一部修正しています。速読英熟語は熟語875＋構文209の全1,084項目を収録しています（受かる英語の改訂版一覧より）。世界史B用語は、有志の自作クイズの用語問題728語を収録しています。日本史B用語は、有志の自作クイズの用語問題842語を収録しています。ドラゴンイングリッシュは基本英文100文を収録しています。英語のことわざは111選、会話表現は134フレーズを収録しています。化学は、無機化学の暗記項目148と高分子101の計249項目を収録しています。生物は、生物基礎・生物の重要用語390語を10単元（細胞・代謝・遺伝情報・発生・体内環境・免疫・生態・進化など）別に収録しています。国と首都は、Wikipedia「首都の一覧」をもとに195ヶ国を州別に収録し、裏面に有名都市・名物・位置を表示します（★有名国のみ表示で共テ範囲に絞れます）。地理用語は、高校地理の重要用語375語を地理総合・地理探究の単元別に収録しています。コーヒー図鑑は、銘柄・ブレンド・抽出方法・基礎知識の全62項目を収録し、銘柄カードの裏面に原産地・味の特徴・位置、左上に高級度（★）、下部に味の理由を表示します。古文・漢文・現代文・数学は、総合学習カード（Claude製）の内容を分野別に収録しています（古文267・漢文189・現代文297・数学273、重要度★付き）。</p>
   </section>
 
   <section id="screen-card" class="screen">
@@ -1223,6 +1224,10 @@ const KAIWA_DATA_URLS = [
 const KAGAKU_DATA_URLS = [
   "https://raw.githubusercontent.com/taronaogalaxy002-gif/tango-data/main/kagaku_part1.json"
 ];
+/* 生物(高校生物・生物基礎の重要用語390語、10単元)のデータ。en=用語、ja=説明 */
+const SEIBUTSU_DATA_URLS = [
+  "https://raw.githubusercontent.com/taronaogalaxy002-gif/tango-data/main/seibutsu_part1.json"
+];
 /* 国と首都(Wikipedia「首都の一覧」から変換した195ヶ国)のデータ。en=国名、ja=首都+有名都市・名物・位置(改行区切り)。star=1が共テ範囲の有名国 */
 const CAPITAL_DATA_URLS = [
   "https://raw.githubusercontent.com/taronaogalaxy002-gif/tango-data/main/capital_part1.json"
@@ -1246,8 +1251,8 @@ const GENDAI_DATA_URLS = [
 const MATH_DATA_URLS = [
   "https://raw.githubusercontent.com/taronaogalaxy002-gif/tango-data/main/math_part1.json"
 ];
-const BOOK_URLS = {teppeki: DATA_URLS, target: TARGET_DATA_URLS, target1200: TARGET1200_DATA_URLS, target1000: JUKUGO1000_DATA_URLS, sokudoku: SOKUDOKU_DATA_URLS, kobun: KOBUN601_DATA_URLS, kobun315: KOBUN315_DATA_URLS, leap: LEAP_DATA_URLS, pass1: PASS1_DATA_URLS, lingua: LINGUA_DATA_URLS, ex: EX_DATA_URLS, systan: SYSTAN_DATA_URLS, polysemy: POLYSEMY_DATA_URLS, sekaishi: SEKAISHI_DATA_URLS, nihonshi: NIHONSHI_DATA_URLS, dragon: DRAGON_DATA_URLS, kotowaza: KOTOWAZA_DATA_URLS, kaiwa: KAIWA_DATA_URLS, kagaku: KAGAKU_DATA_URLS, capital: CAPITAL_DATA_URLS, chiri: CHIRI_DATA_URLS, coffee: COFFEE_DATA_URLS, kobun2: KOBUN2_DATA_URLS, kanbun: KANBUN_DATA_URLS, gendai: GENDAI_DATA_URLS, math: MATH_DATA_URLS, weak: []};
-const BOOK_EXPECTED = {teppeki: 2176, target: 1900, target1200: 1700, target1000: 1000, sokudoku: 1084, kobun: 601, kobun315: 451, leap: 2300, pass1: 2169, lingua: 497, ex: 2411, systan: 2027, polysemy: 589, sekaishi: 728, nihonshi: 842, dragon: 100, kotowaza: 111, kaiwa: 134, kagaku: 249, capital: 195, chiri: 375, coffee: 62, kobun2: 267, kanbun: 189, gendai: 297, math: 273, weak: 0};
+const BOOK_URLS = {teppeki: DATA_URLS, target: TARGET_DATA_URLS, target1200: TARGET1200_DATA_URLS, target1000: JUKUGO1000_DATA_URLS, sokudoku: SOKUDOKU_DATA_URLS, kobun: KOBUN601_DATA_URLS, kobun315: KOBUN315_DATA_URLS, leap: LEAP_DATA_URLS, pass1: PASS1_DATA_URLS, lingua: LINGUA_DATA_URLS, ex: EX_DATA_URLS, systan: SYSTAN_DATA_URLS, polysemy: POLYSEMY_DATA_URLS, sekaishi: SEKAISHI_DATA_URLS, nihonshi: NIHONSHI_DATA_URLS, dragon: DRAGON_DATA_URLS, kotowaza: KOTOWAZA_DATA_URLS, kaiwa: KAIWA_DATA_URLS, kagaku: KAGAKU_DATA_URLS, seibutsu: SEIBUTSU_DATA_URLS, capital: CAPITAL_DATA_URLS, chiri: CHIRI_DATA_URLS, coffee: COFFEE_DATA_URLS, kobun2: KOBUN2_DATA_URLS, kanbun: KANBUN_DATA_URLS, gendai: GENDAI_DATA_URLS, math: MATH_DATA_URLS, weak: []};
+const BOOK_EXPECTED = {teppeki: 2176, target: 1900, target1200: 1700, target1000: 1000, sokudoku: 1084, kobun: 601, kobun315: 451, leap: 2300, pass1: 2169, lingua: 497, ex: 2411, systan: 2027, polysemy: 589, sekaishi: 728, nihonshi: 842, dragon: 100, kotowaza: 111, kaiwa: 134, kagaku: 249, seibutsu: 390, capital: 195, chiri: 375, coffee: 62, kobun2: 267, kanbun: 189, gendai: 297, math: 273, weak: 0};
 let curBook = 'teppeki';
 const bookCache = {};
 
@@ -1495,6 +1500,12 @@ const KAGAKU_SECTION_STARTS = [1,101,201];
 const KAGAKU_SECTION_TITLES = [
   "無機：気体・沈殿・製法","無機・高分子：糖類","高分子：タンパク質・合成高分子"
 ];
+/* 生物: 生物基礎・生物の10単元(特徴と多様性→細胞→代謝→遺伝情報→遺伝とバイオテク→発生→体内環境→免疫→生態→進化) */
+const SEIBUTSU_SECTION_STARTS = [1,13,59,94,139,184,224,272,307,349];
+const SEIBUTSU_SECTION_TITLES = [
+  "生物の特徴と多様性","細胞と分子","代謝：呼吸と光合成","遺伝情報の発現","遺伝とバイオテクノロジー",
+  "生殖と発生","体内環境の維持","免疫","生態と環境","進化と系統"
+];
 /* 国と首都: 6州(アジア/ヨーロッパ/アフリカ/北アメリカ/南アメリカ/オセアニア)ごとに分割 */
 const CAPITAL_SECTION_STARTS = [1,48,93,147,169,182];
 const CAPITAL_SECTION_TITLES = [
@@ -1543,6 +1554,7 @@ const BOOK_SECTIONS = {
   kotowaza: {starts: KOTOWAZA_SECTION_STARTS, titles: KOTOWAZA_SECTION_TITLES},
   kaiwa: {starts: KAIWA_SECTION_STARTS, titles: KAIWA_SECTION_TITLES},
   kagaku: {starts: KAGAKU_SECTION_STARTS, titles: KAGAKU_SECTION_TITLES},
+  seibutsu: {starts: SEIBUTSU_SECTION_STARTS, titles: SEIBUTSU_SECTION_TITLES},
   capital: {starts: CAPITAL_SECTION_STARTS, titles: CAPITAL_SECTION_TITLES},
   chiri: {starts: CHIRI_SECTION_STARTS, titles: CHIRI_SECTION_TITLES},
   coffee: {starts: COFFEE_SECTION_STARTS, titles: COFFEE_SECTION_TITLES},
@@ -1847,7 +1859,7 @@ function applyBookChrome(list){
   if(window.BOOK_TABS && window.BOOK_TABS[curBook] && window.BOOK_TABS[curBook] !== curBookTab) applyBookTab(window.BOOK_TABS[curBook]);
   document.querySelectorAll('#directionToggle .dir-btn').forEach(b=>{
     if(cb === 'kobun' || cb === 'kobun315') b.textContent = b.dataset.dir === 'ja-en' ? '現代語 → 古文' : '古文 → 現代語';
-    else if(cb === 'sekaishi' || cb === 'nihonshi' || cb === 'kagaku' || cb === 'chiri') b.textContent = b.dataset.dir === 'ja-en' ? '説明 → 用語' : '用語 → 説明';
+    else if(cb === 'sekaishi' || cb === 'nihonshi' || cb === 'kagaku' || cb === 'seibutsu' || cb === 'chiri') b.textContent = b.dataset.dir === 'ja-en' ? '説明 → 用語' : '用語 → 説明';
     else if(cb === 'capital') b.textContent = b.dataset.dir === 'ja-en' ? '首都 → 国名' : '国名 → 首都';
     else if(cb === 'coffee') b.textContent = b.dataset.dir === 'ja-en' ? '原産地 → コーヒー' : 'コーヒー → 原産地';
     else if(cb === 'kobun2' || cb === 'kanbun' || cb === 'gendai' || cb === 'math') b.textContent = b.dataset.dir === 'ja-en' ? '解説 → 用語' : '用語 → 解説';
@@ -1912,7 +1924,7 @@ document.querySelectorAll('#bookToggle .dir-btn').forEach(btn=>{
 });
 
 /* ================= Book tabs （教科タブ） ================= */
-window.BOOK_TABS = {teppeki:'en-words', target:'en-words', systan:'en-words', target1200:'en-words', leap:'en-words', pass1:'en-words', ex:'en-words', lingua:'en-words', target1000:'en-other', sokudoku:'en-other', polysemy:'en-other', dragon:'en-other', kotowaza:'en-other', kaiwa:'en-other', kobun:'kokugo', kobun315:'kokugo', kobun2:'kokugo', kanbun:'kokugo', gendai:'kokugo', math:'math', kagaku:'science', sekaishi:'soc', nihonshi:'soc', capital:'soc', chiri:'soc', coffee:'soc', weak:'weak'};
+window.BOOK_TABS = {teppeki:'en-words', target:'en-words', systan:'en-words', target1200:'en-words', leap:'en-words', pass1:'en-words', ex:'en-words', lingua:'en-words', target1000:'en-other', sokudoku:'en-other', polysemy:'en-other', dragon:'en-other', kotowaza:'en-other', kaiwa:'en-other', kobun:'kokugo', kobun315:'kokugo', kobun2:'kokugo', kanbun:'kokugo', gendai:'kokugo', math:'math', kagaku:'science', seibutsu:'science', sekaishi:'soc', nihonshi:'soc', capital:'soc', chiri:'soc', coffee:'soc', weak:'weak'};
 let curBookTab = saved.bookTab || window.BOOK_TABS[curBook] || 'en-words';
 function applyBookTab(tab){
   curBookTab = tab;
@@ -2116,7 +2128,7 @@ function speakEn(text){
     if(!('speechSynthesis' in window) || !text) return;
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(String(text));
-    u.lang = (curBook === 'kobun' || curBook === 'kobun315' || curBook === 'sekaishi' || curBook === 'nihonshi' || curBook === 'kagaku' || curBook === 'capital' || curBook === 'chiri' || curBook === 'coffee' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math') ? 'ja-JP' : 'en-US'; u.rate = 0.92;
+    u.lang = (curBook === 'kobun' || curBook === 'kobun315' || curBook === 'sekaishi' || curBook === 'nihonshi' || curBook === 'kagaku' || curBook === 'seibutsu' || curBook === 'capital' || curBook === 'chiri' || curBook === 'coffee' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math') ? 'ja-JP' : 'en-US'; u.rate = 0.92;
     speechSynthesis.speak(u);
   }catch(e){}
 }
@@ -2145,6 +2157,7 @@ document.getElementById('tipsCloseBtn').addEventListener('click', ()=>{ document
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
+  {date:'2026-12-06', items:['新しい本「生物」（生物基礎・生物の重要用語390語・10単元）を追加']},
   {date:'2026-12-05', items:['「苦手」タブに、苦手が1つでもある単語帳ごとの「○○の苦手」を追加した（全体の「苦手」は今まで通り）']},
   {date:'2026-12-05', items:['単語帳の選択まわりを分かりやすく作り替えた（①ジャンル→②本の見出し、選択中のタブは色で明示、本ボタンは背表紙風に名前＋語数の2段組、「選択中」の表示）。レベルマップは畳めるようになり、データの注釈は設定画面の一番下へ移動した']},
   {date:'2026-12-05', items:['教科タブと単語帳ボタンの色を、固定のパステルから「ジャンルの色をテーマの色と混ぜて作る」方式に変えた。どのテーマでも周りと馴染むようになり、タブの文字もテーマの見出しフォントに合わせた']},
@@ -3050,7 +3063,7 @@ window.addEventListener('popstate', ()=> Diag.stop());
 /* ================= みんなの勉強記録（Supabase・匿名） ================= */
 const SB_URL = 'https://wwjbmoizsggifehzrvjk.supabase.co';
 const SB_ANON_KEY = 'sb_publishable_QDRHRGX_0IoQcz17413jEg_qyqwZltY';
-const ACT_BOOK_LABELS = {teppeki:'鉄壁', target:'ターゲット1900', target1200:'ターゲット1200', target1000:'熟語ターゲット1000', sokudoku:'速読英熟語', kobun:'古文単語601', kobun315:'重要古文単語315', leap:'LEAP', pass1:'パス単1級', lingua:'リンガメタリカ', ex:'単熟語EX', systan:'シス単', polysemy:'多義語', sekaishi:'世界史B用語', nihonshi:'日本史B用語', dragon:'ドラゴンイングリッシュ', kotowaza:'英語のことわざ', kaiwa:'会話表現', kagaku:'化学', capital:'国と首都', chiri:'地理用語', coffee:'コーヒー図鑑', kobun2:'古文', kanbun:'漢文', gendai:'現代文', math:'数学', weak:'苦手単語'};
+const ACT_BOOK_LABELS = {teppeki:'鉄壁', target:'ターゲット1900', target1200:'ターゲット1200', target1000:'熟語ターゲット1000', sokudoku:'速読英熟語', kobun:'古文単語601', kobun315:'重要古文単語315', leap:'LEAP', pass1:'パス単1級', lingua:'リンガメタリカ', ex:'単熟語EX', systan:'シス単', polysemy:'多義語', sekaishi:'世界史B用語', nihonshi:'日本史B用語', dragon:'ドラゴンイングリッシュ', kotowaza:'英語のことわざ', kaiwa:'会話表現', kagaku:'化学', seibutsu:'生物', capital:'国と首都', chiri:'地理用語', coffee:'コーヒー図鑑', kobun2:'古文', kanbun:'漢文', gendai:'現代文', math:'数学', weak:'苦手単語'};
 const escA = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const Act = {
   enabled: !!SB_ANON_KEY,
