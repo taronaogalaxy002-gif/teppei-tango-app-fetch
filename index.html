@@ -708,6 +708,22 @@
   .fl-break td:last-child, .fl-break th:last-child{text-align:right;}
   .fl-rbtns{display:flex; gap:8px;}
   .fl-rbtns button{flex:1;}
+  #screen-prep{overflow-y:auto;}
+  .pp-ja{font-size:1.05rem; line-height:1.6; text-align:center; padding:14px 10px; border:1px solid var(--border); border-radius:var(--radius); background:var(--bg-elevated); margin-bottom:10px;}
+  .pp-phrase{margin-bottom:4px;}
+  .pp-grid{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;}
+  .pp-opt{padding:8px 11px; font-size:.98rem; font-weight:700; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg-elevated); color:var(--text-main); cursor:pointer; font-family:var(--font-sans);}
+  .pp-opt:active{transform:scale(.95);}
+  .pp-opt:disabled{cursor:default;}
+  .pp-opt.ok{border-color:#3d9e4d; background:rgba(61,158,77,.16); color:#2f7a3c;}
+  .pp-opt.ng{border-color:#c0392b; background:rgba(192,57,43,.14); color:#c0392b;}
+  .pp-next{width:100%; margin-top:14px;}
+  .pp-rev-title{font-weight:800; margin:12px 0 6px;}
+  .pp-rev-row{border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg-elevated); padding:10px 12px; margin-bottom:8px;}
+  .pp-rev-ph{font-weight:800; font-size:1.05rem;}
+  .pp-rev-ph .pp-ans{color:#3d9e4d;}
+  .pp-rev-ja{color:var(--text-sub); font-size:.9rem; margin-top:2px; line-height:1.5;}
+  .pp-rev-pick{font-size:.88rem; margin-top:4px;}
   #dgBody{flex:1; min-height:0; overflow-y:auto;}
   .quiz-reveal.show{display:flex;}
   .quiz-reveal-label{font-size:.72rem; font-weight:800; margin-bottom:8px;}
@@ -852,6 +868,7 @@
 
     <button type="button" class="start-btn" id="diagBtn">📊 語彙力診断（25問）</button>
     <button type="button" class="start-btn" id="flashBtn">🧮 数学フラッシュ計算</button>
+    <button type="button" class="start-btn" id="prepBtn">🔤 前置詞穴埋め</button>
     <p class="hint" id="diagSummary" style="text-align:center; margin:6px 0 2px;"></p>
 
     <div class="panel">
@@ -1128,6 +1145,14 @@
       <div class="progress" id="flProg"></div>
     </header>
     <div id="flBody"></div>
+  </section>
+
+  <section id="screen-prep" class="screen">
+    <header class="quiz-header">
+      <button type="button" class="icon-btn" id="ppClose">✕ 終了</button>
+      <div class="progress" id="ppProg"></div>
+    </header>
+    <div id="ppBody"></div>
   </section>
 
   <div id="loadingOverlay" class="loading-overlay">
@@ -2257,7 +2282,7 @@ document.getElementById('tipsCloseBtn').addEventListener('click', ()=>{ document
 /* ================= 更新履歴 ================= */
 const UPDATES = [
   {date:'2026-12-07', items:['「重要古文単語315」に優先度（高★★★／中★★／低★）を追加。設定で表示・非表示を選べます', '「重要古文単語315」のカード裏面に英語のコアイメージを表示', '類義語・反対語などの「;」区切りを改行して表示するようにした']},
-  {date:'2026-12-07', items:['「数学フラッシュ計算」を追加（中学数学〜数学III・Cの7範囲からランダム出題、電卓風キーで即入力。最後に正答率と平均回答時間を表示）']},
+  {date:'2026-12-07', items:['「数学フラッシュ計算」を追加（中学数学〜数学III・Cの7範囲からランダム出題、電卓風キーで即入力。最後に正答率と平均回答時間を表示）', '前置詞穴埋めゲームを追加（熟語ターゲット1000から出題、日本語の意味と空欄付きフレーズ、前置詞をabc順のボタンから選ぶ）']},
   {date:'2026-12-06', items:['新しい本「生物」（生物基礎・生物の重要用語390語・10単元）を追加']},
   {date:'2026-12-05', items:['「苦手」タブに、苦手が1つでもある単語帳ごとの「○○の苦手」を追加した（全体の「苦手」は今まで通り）']},
   {date:'2026-12-05', items:['単語帳の選択まわりを分かりやすく作り替えた（①ジャンル→②本の見出し、選択中のタブは色で明示、本ボタンは背表紙風に名前＋語数の2段組、「選択中」の表示）。レベルマップは畳めるようになり、データの注釈は設定画面の一番下へ移動した']},
@@ -3330,6 +3355,7 @@ const Act = {
   describe(r){
     if(r.kind === 'card') return r.book + ' カード' + r.questions + '枚';
     if(r.kind === 'flash') return r.book + ' フラッシュ計算' + r.questions + '問（正解' + r.correct + '）';
+    if(r.kind === 'prep') return r.book + ' 前置詞穴埋め' + r.questions + '問（正解' + r.correct + '）';
     if(r.kind === 'diag'){
       let s = '語彙力診断 ' + r.questions + '問（正解' + r.correct;
       if(typeof r.est === 'number' && Number.isFinite(r.est)) s += '・推定約' + r.est.toLocaleString() + '語';
@@ -3906,6 +3932,193 @@ var fc = $('flClose'); if(fc) fc.addEventListener('click', function(){
   if(S && S.results && S.results.length) finishSession();
   else if(S) renderSetup();
   else showScreen('settings');
+});
+})();
+
+/* ================= 前置詞穴埋め ================= */
+/* 熟語ターゲット1000のフレーズから前置詞を伏せ、日本語の意味を見て前置詞を
+   abc順のボタンから選ぶゲーム。問題は実行時に target1000 のデータから導出する
+   （同期が保たれる）。複合前置詞は先に照合し、それ以外はフレーズ内の最後の
+   単語前置詞を答えとする。up/down/out/off 等の粒子だけのものや、答えが
+   スラッシュで曖昧になるもの（be sure of/about 等）は除外する。 */
+(function(){
+'use strict';
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); }
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+
+var SINGLE = ['about','above','across','after','against','along','among','around','as','at','before','behind','below','beneath','beside','between','beyond','by','concerning','despite','during','except','for','from','in','inside','into','like','near','of','on','onto','opposite','over','past','per','regarding','since','than','through','throughout','to','toward','towards','under','underneath','until','upon','via','with','within','without'];
+var SINGLE_SET = {};
+SINGLE.forEach(function(p){ SINGLE_SET[p] = true; });
+/* 複合前置詞（長いものから照合） */
+var COMPOUND = ['in accordance with','in addition to','with regard to','in front of','in spite of','because of','in terms of','in case of','according to','next to','out of','instead of','in place of','in favor of','in charge of','in search of','in view of','in light of','in need of'];
+var ROUND_N = 10;
+
+var PP = null; /* {queue, idx, results:[{item, picked, ok}], answers} */
+var poolCache = null;
+
+function tokenize(en){
+  var m = String(en).match(/[A-Za-z]+(?:\/[A-Za-z]+)?/g);
+  return m || [];
+}
+/* スラッシュで前置詞が曖昧になるもの（of/about, on/upon 等）は除外 */
+function hasSlashPrep(en){
+  var toks = tokenize(en);
+  for(var i=0;i<toks.length;i++){
+    if(toks[i].indexOf('/') >= 0){
+      var parts = toks[i].split('/');
+      for(var j=0;j<parts.length;j++){ if(SINGLE_SET[parts[j].toLowerCase()]) return true; }
+    }
+  }
+  return false;
+}
+/* 1エントリから {ans, disp} を作る。作れなければ null（除外） */
+function extractPrep(w){
+  var en = String(w.en || '');
+  if(!en || hasSlashPrep(en)) return null;
+  for(var c=0;c<COMPOUND.length;c++){
+    var cp = COMPOUND[c];
+    var re = new RegExp('\\b' + cp.replace(/ /g, '\\s+') + '\\b', 'i');
+    var m = re.exec(en);
+    if(m) return { ans: cp, disp: en.slice(0, m.index) + '___' + en.slice(m.index + m[0].length) };
+  }
+  var toks = tokenize(en), idx = -1;
+  for(var i=0;i<toks.length;i++){ if(SINGLE_SET[toks[i].toLowerCase()]) idx = i; }
+  if(idx < 0) return null;
+  var tok = toks[idx];
+  var re2 = new RegExp('\\b' + tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'gi');
+  var all = [], mm;
+  while((mm = re2.exec(en)) !== null){ all.push(mm); }
+  if(!all.length) return null;
+  var last = all[all.length - 1];
+  return { ans: tok.toLowerCase(), disp: en.slice(0, last.index) + '___' + en.slice(last.index + last[0].length) };
+}
+function buildPool(list){
+  var pool = [];
+  list.forEach(function(w){
+    if(!w || !w.ja) return;
+    var r = extractPrep(w);
+    if(r) pool.push({ en: w.en, ja: w.ja, ans: r.ans, disp: r.disp });
+  });
+  return pool;
+}
+/* 答えとして出てくる前置詞だけを集め、先頭単語→全体のabc順に並べる */
+function answerList(pool){
+  var seen = {}, out = [];
+  pool.forEach(function(p){ if(!seen[p.ans]){ seen[p.ans] = true; out.push(p.ans); } });
+  out.sort(function(a, b){
+    var fa = a.split(' ')[0], fb = b.split(' ')[0];
+    if(fa < fb) return -1; if(fa > fb) return 1;
+    if(a < b) return -1; if(a > b) return 1; return 0;
+  });
+  return out;
+}
+
+function openPrep(){
+  showScreen('prep');
+  $('ppProg').textContent = '前置詞穴埋め';
+  $('ppBody').innerHTML = '<div class="fl-title">🔤 前置詞穴埋め</div><p class="fl-note">熟語ターゲット1000から出題中…</p>';
+  var done = function(list){
+    try{
+      var pool = poolCache || buildPool(list);
+      poolCache = pool;
+      if(pool.length < ROUND_N){
+        $('ppBody').innerHTML = '<div class="fl-title">🔤 前置詞穴埋め</div><p class="fl-note">問題が足りませんでした（' + pool.length + '問）。</p><div class="fl-rbtns"><button type="button" class="start-btn" id="ppBack">ホームに戻る</button></div>';
+        $('ppBack').addEventListener('click', function(){ showScreen('settings'); });
+        return;
+      }
+      startRound(pool);
+    }catch(e){ showPrepError(); }
+  };
+  if(poolCache){ done(poolCache); return; }
+  if(typeof fetchBookWords === 'function'){
+    fetchBookWords('target1000').then(done, function(){ showPrepError(); });
+  }else{
+    showPrepError();
+  }
+}
+function showPrepError(){
+  $('ppProg').textContent = '前置詞穴埋め';
+  $('ppBody').innerHTML = '<div class="fl-title">🔤 前置詞穴埋め</div><p class="fl-note">データの読み込みに失敗しました。通信環境を確認してもう一度お試しください。</p><div class="fl-rbtns"><button type="button" class="start-btn" id="ppBack">ホームに戻る</button></div>';
+  $('ppBack').addEventListener('click', function(){ showScreen('settings'); });
+}
+function startRound(pool){
+  var q = shuffle(pool.slice()).slice(0, ROUND_N);
+  PP = { queue: q, idx: 0, results: [], answers: answerList(pool) };
+  renderPrepQ();
+}
+function renderPrepQ(){
+  var cur = PP.queue[PP.idx];
+  var answered = false;
+  $('ppProg').textContent = '第 ' + (PP.idx + 1) + ' 問 / 全 ' + PP.queue.length + ' 問';
+  var opts = '';
+  PP.answers.forEach(function(a){
+    opts += '<button type="button" class="pp-opt" data-prep="' + esc(a) + '">' + esc(a) + '</button>';
+  });
+  $('ppBody').innerHTML =
+    '<div class="fl-qmeta"><span>熟語ターゲット1000</span><span>' + (PP.idx + 1) + ' / ' + PP.queue.length + ' 問目</span></div>'
+    + '<div class="pp-ja">' + semiHtml(cur.ja) + '</div>'
+    + '<div class="fl-question pp-phrase">' + esc(cur.disp) + '</div>'
+    + '<div class="fl-feedback" id="ppFb"></div>'
+    + '<div class="pp-grid">' + opts + '</div>'
+    + '<button type="button" class="start-btn pp-next" id="ppNext" style="display:none;">次へ</button>';
+  $('ppBody').querySelectorAll('.pp-opt').forEach(function(b){
+    b.addEventListener('click', function(){
+      if(!PP || answered) return;
+      answered = true;
+      var picked = b.getAttribute('data-prep');
+      var ok = picked === cur.ans;
+      PP.results.push({ item: cur, picked: picked, ok: ok });
+      $('ppBody').querySelectorAll('.pp-opt').forEach(function(x){
+        x.disabled = true;
+        if(x.getAttribute('data-prep') === cur.ans) x.classList.add('ok');
+        else if(x === b) x.classList.add('ng');
+      });
+      var fb = $('ppFb');
+      fb.className = 'fl-feedback ' + (ok ? 'ok' : 'ng');
+      fb.textContent = ok ? '○ 正解！' : '× 正解は ' + cur.ans;
+      $('ppNext').style.display = '';
+    });
+  });
+  $('ppNext').addEventListener('click', function(){
+    PP.idx++;
+    if(PP.idx >= PP.queue.length) finishPrep();
+    else renderPrepQ();
+  });
+}
+function finishPrep(){
+  var res = PP.results;
+  var correct = 0;
+  res.forEach(function(r){ if(r.ok) correct++; });
+  var acc = res.length ? Math.round(correct / res.length * 100) : 0;
+  $('ppProg').textContent = '結果';
+  var wrong = res.filter(function(r){ return !r.ok; });
+  var rows = '';
+  wrong.forEach(function(r){
+    var filled = esc(r.item.disp).replace('___', '<b class="pp-ans">' + esc(r.item.ans) + '</b>');
+    rows += '<div class="pp-rev-row"><div class="pp-rev-ph">' + filled + '</div><div class="pp-rev-ja">' + semiHtml(r.item.ja) + '</div><div class="pp-rev-pick">あなたの答え: ' + esc(r.picked) + ' → 正解: ' + esc(r.item.ans) + '</div></div>';
+  });
+  $('ppBody').innerHTML =
+    '<div class="fl-title">結果</div>'
+    + '<div class="fl-stats">'
+    + '<div class="fl-stat"><div class="lb">正答率</div><div class="vl">' + acc + '%</div></div>'
+    + '<div class="fl-stat"><div class="lb">正解</div><div class="vl">' + correct + ' / ' + res.length + ' 問</div></div>'
+    + '</div>'
+    + (wrong.length ? '<div class="pp-rev-title">間違えた問題（復習）</div>' + rows : '<p class="fl-note">全問正解！すごい！</p>')
+    + '<div class="fl-rbtns"><button type="button" class="start-btn" id="ppRetry">もう一度</button>'
+    + '<button type="button" class="start-btn" id="ppBack">ホームに戻る</button></div>';
+  try{
+    if(typeof Act !== 'undefined' && Act.post) Act.post('prep', res.length, correct, 'target1000');
+  }catch(e){}
+  PP = null;
+  $('ppRetry').addEventListener('click', function(){ startRound(poolCache); });
+  $('ppBack').addEventListener('click', function(){ showScreen('settings'); });
+}
+
+var pb = $('prepBtn'); if(pb) pb.addEventListener('click', openPrep);
+var pc = $('ppClose'); if(pc) pc.addEventListener('click', function(){
+  if(PP && PP.results && PP.results.length) finishPrep();
+  else { PP = null; showScreen('settings'); }
 });
 })();
 </script>
