@@ -736,6 +736,22 @@
   .pp-pop-note{margin-top:8px; font-size:.88rem; font-weight:700; line-height:1.5;}
   .pp-pop-btns{display:flex; gap:8px; margin-top:14px;}
   .pp-pop-btns .start-btn{flex:1;}
+
+  /* ---------- 一覧表示 ---------- */
+  #screen-list{overflow-y:auto;}
+  #listBtn{padding-left:6px; padding-right:6px; white-space:nowrap;}
+  .lv-list{display:flex; flex-direction:column;}
+  .lv-row{border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg-elevated); padding:10px 12px; margin-bottom:8px;}
+  .lv-front{font-weight:800; font-size:1.02rem; line-height:1.4; overflow-wrap:break-word;}
+  .lv-back{margin-top:4px; font-size:.92rem; line-height:1.55; overflow-wrap:break-word;}
+  .lv-back .cb-h{display:block; font-weight:800; font-size:1.05em; color:var(--accent); line-height:1.4; margin-top:.5em;}
+  .lv-back .cb-sec:first-child .cb-h{margin-top:0;}
+  .lv-meta{margin-top:6px; font-size:.72rem; color:var(--text-sub);}
+  .lv-imp{color:var(--accent); font-weight:800;}
+  .lv-ex{margin-top:6px;}
+  .lv-badges{display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; align-items:flex-start;}
+  .lv-badges .badges{justify-content:flex-start;}
+  .lv-badges .badge-group{justify-content:flex-start;}
   #dgBody{flex:1; min-height:0; overflow-y:auto;}
   .quiz-reveal.show{display:flex;}
   .quiz-reveal-label{font-size:.72rem; font-weight:800; margin-bottom:8px;}
@@ -1052,6 +1068,7 @@
     <div class="start-bar">
       <button type="button" class="start-btn" id="startBtn" disabled>スタート</button>
       <button type="button" class="test-btn" id="testBtn" disabled>テスト</button>
+      <button type="button" class="test-btn" id="listBtn" disabled>📋 一覧表示</button>
     </div>
       <p class="lv-note">※ パス単1級は単語編2,100語を全収録（Section 2・7・10は別の公開データで補完したため、意味の表記が少し簡潔です）、熟語編は300語のうち69語のみです。単熟語EXは全2,412語を収録しています（ブログ掲載の第2版リストより）。シス単は全2,027語を収録しています（ブログ掲載の5訂版リストより）。リンガメタリカは、公開されているデータが本の一部のみのため、収録が足りていません（497フレーズ）。データは有志の転記をもとに、明らかな誤字を一部修正しています。速読英熟語は熟語875＋構文209の全1,084項目を収録しています（受かる英語の改訂版一覧より）。世界史B用語は、有志の自作クイズの用語問題728語を収録しています。日本史B用語は、有志の自作クイズの用語問題842語を収録しています。ドラゴンイングリッシュは基本英文100文を収録しています。英語のことわざは111選、会話表現は134フレーズを収録しています。化学は、無機化学の暗記項目148と高分子101の計249項目を収録しています。生物は、生物基礎・生物の重要用語390語を10単元（細胞・代謝・遺伝情報・発生・体内環境・免疫・生態・進化など）別に収録しています。国と首都は、Wikipedia「首都の一覧」をもとに195ヶ国を州別に収録し、裏面に有名都市・名物・位置を表示します（★有名国のみ表示で共テ範囲に絞れます）。地理用語は、高校地理の重要用語375語を地理総合・地理探究の単元別に収録しています。コーヒー図鑑は、銘柄・ブレンド・抽出方法・基礎知識の全62項目を収録し、銘柄カードの裏面に原産地・味の特徴・位置、左上に高級度（★）、下部に味の理由を表示します。古文・漢文・現代文・数学は、総合学習カード（Claude製）の内容を分野別に収録しています（古文267・漢文189・現代文297・数学273、重要度★付き）。ゴロゴ古文単語は古文単語600語（A185・B240・C175）を収録し、裏面にオリジナルの語呂合わせ、左上にランクを表示します。</p>
   </section>
@@ -1165,6 +1182,14 @@
       <div class="progress" id="ppProg"></div>
     </header>
     <div id="ppBody"></div>
+  </section>
+
+  <section id="screen-list" class="screen">
+    <header class="quiz-header">
+      <button type="button" class="icon-btn" id="lvClose">✕ 終了</button>
+      <div class="progress" id="lvProg"></div>
+    </header>
+    <div id="lvBody"></div>
   </section>
 
   <div id="loadingOverlay" class="loading-overlay">
@@ -2149,6 +2174,7 @@ function updateSelectedCount(){
   document.getElementById('selectedCount').textContent = `${total}語選択中`;
   document.getElementById('startBtn').disabled = total === 0;
   document.getElementById('testBtn').disabled = total === 0;
+  document.getElementById('listBtn').disabled = total === 0;
 }
 function buildPool(){
   let pool = [];
@@ -4183,6 +4209,121 @@ var pc = $('ppClose'); if(pc) pc.addEventListener('click', function(){
   if(PP && PP.results && PP.results.length) finishPrep();
   else { PP = null; showScreen('settings'); }
 });
+})();
+
+/* ================= 一覧表示 ================= */
+/* 現在のブックを1列で一覧表示する。セクションのチェック選択を反映し、
+   「覚えた」間引き・並び順は適用しない（ブック順＝id順で全件表示）。
+   各行の出し方はカード画面(renderCard)と同一（表面・裏面＋例文・成り立ち・
+   語呂・コアイメージ・類義語/反対語・コーヒーの「なぜこの味？」・重要度など）。 */
+(function(){
+'use strict';
+function $(id){ return document.getElementById(id); }
+function bookLabel(){
+  var nm = (typeof ACT_BOOK_LABELS !== 'undefined' && ACT_BOOK_LABELS[curBook]) || curBook;
+  if(typeof curBook === 'string' && curBook.indexOf('weak:') === 0 && !(typeof ACT_BOOK_LABELS !== 'undefined' && ACT_BOOK_LABELS[curBook])){
+    nm = (((typeof ACT_BOOK_LABELS !== 'undefined' && ACT_BOOK_LABELS[curBook.slice(5)]) || curBook.slice(5))) + 'の苦手';
+  }
+  if(curBook === 'weak') nm = '苦手（全部の本から）';
+  return nm;
+}
+/* 選択中のセクションだけを、ブック順(id順)で全件集める。間引き・並び順はしない。
+   国と首都の★絞り込みだけは、選択中の語数表示と一致させるため buildPool と同じく適用する */
+function listPool(list){
+  var starts = (typeof BOOK_SECTIONS !== 'undefined' && BOOK_SECTIONS[curBook]) ? BOOK_SECTIONS[curBook].starts : [1];
+  var total = list.length;
+  var pool = [];
+  Array.from(state.selectedSections).sort(function(a,b){ return a-b; }).forEach(function(i){
+    if(i < 0 || i >= starts.length) return;
+    var startIdx = starts[i]-1;
+    var endIdx = (i+1 < starts.length ? starts[i+1]-1 : total) - 1;
+    if(startIdx > endIdx || startIdx >= total) return;
+    pool = pool.concat(list.slice(startIdx, endIdx+1));
+  });
+  if(curBook === 'capital' && saved.starOnly) pool = pool.filter(function(w){ return w.star; });
+  return pool;
+}
+/* 裏面の描画は setCardText と同一：構造化ブックは見出し付き、;／；は改行、資本・コーヒー等は pre-line */
+function backHtml(w){
+  var structuredBook = (curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai');
+  var capPre = (curBook === 'capital' || curBook === 'coffee' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math');
+  var t = w.ja;
+  var h;
+  if(structuredBook) h = structuredHtml(t);
+  else if(String(t).indexOf(';') !== -1 || String(t).indexOf('；') !== -1) h = semiHtml(t);
+  else h = escA(t);
+  return '<div class="lv-back"' + (capPre && !structuredBook ? ' style="white-space:pre-line"' : '') + '>' + h + '</div>';
+}
+function rowHtml(w){
+  var impText = w.imp === '***' ? '★★★' : w.imp === '**' ? '★★' : w.imp === '*' ? '★' : '';
+  var isKobun315 = curBook === 'kobun315' || w._src === 'kobun315';
+  var isGorogo = curBook === 'gorogo' || w._src === 'gorogo';
+  var badge = impText;
+  if(isGorogo && w.rank) badge = 'ランク' + w.rank;
+  if(curBook === 'coffee' && w.grade) badge = w.grade;
+  var priTxt = (isKobun315 && saved.showPri !== false && w.pri) ? ('優先度：' + (w.pri === 1 ? '高 ★★★' : w.pri === 2 ? '中 ★★' : '低 ★')) : '';
+  var meta = '#' + w.id;
+  if(w._src){
+    meta += '（' + ((typeof ACT_BOOK_LABELS !== 'undefined' && ACT_BOOK_LABELS[w._src]) || w._src) + ' #' + w._sid + '）';
+  }else{
+    var sec = (typeof findOfficialSection === 'function') ? findOfficialSection(w.id) : null;
+    if(sec) meta += ' ・S' + sec;
+  }
+  var extra = '';
+  if(w.ex) extra += '<div class="lv-ex ex-phrase"><span class="ex-tag">例文</span>' + escA(w.ex) + (w.exj ? '<span class="ex-trans">' + escA(w.exj) + '</span>' : '') + '</div>';
+  if(w.etym) extra += '<div class="lv-ex ex-etym"><span class="ex-tag">成り立ち</span>' + escA(w.etym) + '</div>';
+  if(w.goro) extra += '<div class="lv-ex ex-etym"><span class="ex-tag">語呂</span>' + escA(w.goro) + '</div>';
+  if(w.core && isKobun315) extra += '<div class="lv-ex ex-core"><span class="ex-tag">コアイメージ</span>' + semiHtml(w.core) + '</div>';
+  if(curBook === 'coffee' && w.why) extra += '<div class="lv-ex ex-etym">💡 なぜこの味？ ' + escA(w.why) + '</div>';
+  if(w.syn) extra += '<div class="lv-badges"><span class="related-label">= 類義語</span><div class="badges">' + badgeGroupsHtml(w.syn, 'badge-syn') + '</div></div>';
+  if(w.ant) extra += '<div class="lv-badges"><span class="related-label">↔ 反対語</span><div class="badges">' + badgeGroupsHtml(w.ant, 'badge-ant') + '</div></div>';
+  return '<div class="lv-row">'
+    + '<div class="lv-front">' + escA(w.en) + '</div>'
+    + backHtml(w)
+    + extra
+    + '<div class="lv-meta">' + escA(meta)
+    + (badge ? ' <span class="lv-imp">' + escA(badge) + '</span>' : '')
+    + (priTxt ? ' <span class="lv-imp">' + escA(priTxt) + '</span>' : '')
+    + '</div></div>';
+}
+function renderList(pool, total){
+  var note = 'ブック順で表示しています';
+  if(pool.length < total) note += '（選択中のセクションのみ：全' + total + '語中' + pool.length + '語）';
+  $('lvBody').innerHTML =
+    '<div class="fl-title">📋 ' + escA(bookLabel()) + '（全' + pool.length + '語）</div>'
+    + '<p class="fl-note">' + escA(note) + '</p>'
+    + '<div class="lv-list">' + pool.map(rowHtml).join('') + '</div>'
+    + '<div class="fl-rbtns"><button type="button" class="start-btn" id="lvBack">ホームに戻る</button></div>';
+  $('lvBack').addEventListener('click', function(){ showScreen('settings'); });
+}
+function showListError(){
+  $('lvProg').textContent = '一覧表示';
+  $('lvBody').innerHTML = '<div class="fl-title">📋 一覧表示</div><p class="fl-note">データの読み込みに失敗しました。通信環境を確認してもう一度お試しください。</p><div class="fl-rbtns"><button type="button" class="start-btn" id="lvBack">ホームに戻る</button></div>';
+  $('lvBack').addEventListener('click', function(){ showScreen('settings'); });
+}
+function openList(){
+  showScreen('list');
+  $('lvProg').textContent = '一覧表示';
+  $('lvBody').innerHTML = '<div class="fl-title">📋 一覧表示</div><p class="fl-note">読み込み中…</p>';
+  var done = function(list){
+    try{
+      var pool = listPool(list);
+      if(!pool.length){
+        $('lvBody').innerHTML = '<div class="fl-title">📋 一覧表示</div><p class="fl-note">選択中のセクションに単語がありません。セクションを選んでください。</p><div class="fl-rbtns"><button type="button" class="start-btn" id="lvBack">ホームに戻る</button></div>';
+        $('lvBack').addEventListener('click', function(){ showScreen('settings'); });
+        return;
+      }
+      renderList(pool, list.length);
+    }catch(e){ showListError(); }
+  };
+  if(typeof fetchBookWords === 'function'){
+    fetchBookWords(curBook).then(done, function(){ showListError(); });
+  }else{
+    showListError();
+  }
+}
+var lb = $('listBtn'); if(lb) lb.addEventListener('click', openList);
+var lc = $('lvClose'); if(lc) lc.addEventListener('click', function(){ showScreen('settings'); });
 })();
 </script>
 </body>
