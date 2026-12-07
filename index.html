@@ -898,6 +898,7 @@
         <button type="button" class="dir-btn bk-en" data-book="sokudoku">速読英熟語</button>
         <button type="button" class="dir-btn bk-kobun" data-book="kobun">古文単語601</button>
         <button type="button" class="dir-btn bk-kobun" data-book="kobun315">重要古文単語315</button>
+        <button type="button" class="dir-btn bk-kobun" data-book="gorogo">ゴロゴ古文単語</button>
         <button type="button" class="dir-btn bk-en" data-book="leap">LEAP</button>
         <button type="button" class="dir-btn bk-en" data-book="pass1">パス単1級</button>
         <button type="button" class="dir-btn bk-en" data-book="lingua">リンガメタリカ</button>
@@ -1023,7 +1024,7 @@
       <button type="button" class="start-btn" id="startBtn" disabled>スタート</button>
       <button type="button" class="test-btn" id="testBtn" disabled>テスト</button>
     </div>
-      <p class="lv-note">※ パス単1級は単語編2,100語を全収録（Section 2・7・10は別の公開データで補完したため、意味の表記が少し簡潔です）、熟語編は300語のうち69語のみです。単熟語EXは全2,412語を収録しています（ブログ掲載の第2版リストより）。シス単は全2,027語を収録しています（ブログ掲載の5訂版リストより）。リンガメタリカは、公開されているデータが本の一部のみのため、収録が足りていません（497フレーズ）。データは有志の転記をもとに、明らかな誤字を一部修正しています。速読英熟語は熟語875＋構文209の全1,084項目を収録しています（受かる英語の改訂版一覧より）。世界史B用語は、有志の自作クイズの用語問題728語を収録しています。日本史B用語は、有志の自作クイズの用語問題842語を収録しています。ドラゴンイングリッシュは基本英文100文を収録しています。英語のことわざは111選、会話表現は134フレーズを収録しています。化学は、無機化学の暗記項目148と高分子101の計249項目を収録しています。生物は、生物基礎・生物の重要用語390語を10単元（細胞・代謝・遺伝情報・発生・体内環境・免疫・生態・進化など）別に収録しています。国と首都は、Wikipedia「首都の一覧」をもとに195ヶ国を州別に収録し、裏面に有名都市・名物・位置を表示します（★有名国のみ表示で共テ範囲に絞れます）。地理用語は、高校地理の重要用語375語を地理総合・地理探究の単元別に収録しています。コーヒー図鑑は、銘柄・ブレンド・抽出方法・基礎知識の全62項目を収録し、銘柄カードの裏面に原産地・味の特徴・位置、左上に高級度（★）、下部に味の理由を表示します。古文・漢文・現代文・数学は、総合学習カード（Claude製）の内容を分野別に収録しています（古文267・漢文189・現代文297・数学273、重要度★付き）。</p>
+      <p class="lv-note">※ パス単1級は単語編2,100語を全収録（Section 2・7・10は別の公開データで補完したため、意味の表記が少し簡潔です）、熟語編は300語のうち69語のみです。単熟語EXは全2,412語を収録しています（ブログ掲載の第2版リストより）。シス単は全2,027語を収録しています（ブログ掲載の5訂版リストより）。リンガメタリカは、公開されているデータが本の一部のみのため、収録が足りていません（497フレーズ）。データは有志の転記をもとに、明らかな誤字を一部修正しています。速読英熟語は熟語875＋構文209の全1,084項目を収録しています（受かる英語の改訂版一覧より）。世界史B用語は、有志の自作クイズの用語問題728語を収録しています。日本史B用語は、有志の自作クイズの用語問題842語を収録しています。ドラゴンイングリッシュは基本英文100文を収録しています。英語のことわざは111選、会話表現は134フレーズを収録しています。化学は、無機化学の暗記項目148と高分子101の計249項目を収録しています。生物は、生物基礎・生物の重要用語390語を10単元（細胞・代謝・遺伝情報・発生・体内環境・免疫・生態・進化など）別に収録しています。国と首都は、Wikipedia「首都の一覧」をもとに195ヶ国を州別に収録し、裏面に有名都市・名物・位置を表示します（★有名国のみ表示で共テ範囲に絞れます）。地理用語は、高校地理の重要用語375語を地理総合・地理探究の単元別に収録しています。コーヒー図鑑は、銘柄・ブレンド・抽出方法・基礎知識の全62項目を収録し、銘柄カードの裏面に原産地・味の特徴・位置、左上に高級度（★）、下部に味の理由を表示します。古文・漢文・現代文・数学は、総合学習カード（Claude製）の内容を分野別に収録しています（古文267・漢文189・現代文297・数学273、重要度★付き）。ゴロゴ古文単語は古文単語600語（A185・B240・C175）を収録し、裏面にオリジナルの語呂合わせ、左上にランクを表示します。</p>
   </section>
 
   <section id="screen-card" class="screen">
@@ -1232,6 +1233,12 @@ const KOBUN315_DATA_URLS = [
   "https://raw.githubusercontent.com/taronaogalaxy002-gif/tango-data/main/kobun315_part1.json",
   "https://raw.githubusercontent.com/taronaogalaxy002-gif/tango-data/main/kobun315_part2.json"
 ];
+/* ゴロゴ古文単語(『新・ゴロゴ古文単語』600語、A185・B240・C175)のデータ。en=古文単語、ja=現代語訳。goro=オリジナルの語呂合わせ、rank=A/B/C */
+const GOROGO_DATA_URLS = [
+  "https://raw.githubusercontent.com/taronaogalaxy002-gif/tango-data/main/gorogo_part1.json",
+  "https://raw.githubusercontent.com/taronaogalaxy002-gif/tango-data/main/gorogo_part2.json",
+  "https://raw.githubusercontent.com/taronaogalaxy002-gif/tango-data/main/gorogo_part3.json"
+];
 /* LEAP(改訂版 必携英単語LEAP)のデータ。全2300語 */
 const LEAP_DATA_URLS = [
   "https://raw.githubusercontent.com/taronaogalaxy002-gif/tango-data/main/leap_part1.json",
@@ -1314,8 +1321,8 @@ const GENDAI_DATA_URLS = [
 const MATH_DATA_URLS = [
   "https://raw.githubusercontent.com/taronaogalaxy002-gif/tango-data/main/math_part1.json"
 ];
-const BOOK_URLS = {teppeki: DATA_URLS, target: TARGET_DATA_URLS, target1200: TARGET1200_DATA_URLS, target1000: JUKUGO1000_DATA_URLS, sokudoku: SOKUDOKU_DATA_URLS, kobun: KOBUN601_DATA_URLS, kobun315: KOBUN315_DATA_URLS, leap: LEAP_DATA_URLS, pass1: PASS1_DATA_URLS, lingua: LINGUA_DATA_URLS, ex: EX_DATA_URLS, systan: SYSTAN_DATA_URLS, polysemy: POLYSEMY_DATA_URLS, sekaishi: SEKAISHI_DATA_URLS, nihonshi: NIHONSHI_DATA_URLS, dragon: DRAGON_DATA_URLS, kotowaza: KOTOWAZA_DATA_URLS, kaiwa: KAIWA_DATA_URLS, kagaku: KAGAKU_DATA_URLS, seibutsu: SEIBUTSU_DATA_URLS, capital: CAPITAL_DATA_URLS, chiri: CHIRI_DATA_URLS, coffee: COFFEE_DATA_URLS, kobun2: KOBUN2_DATA_URLS, kanbun: KANBUN_DATA_URLS, gendai: GENDAI_DATA_URLS, math: MATH_DATA_URLS, weak: []};
-const BOOK_EXPECTED = {teppeki: 2176, target: 1900, target1200: 1700, target1000: 1000, sokudoku: 1084, kobun: 601, kobun315: 451, leap: 2300, pass1: 2169, lingua: 497, ex: 2411, systan: 2027, polysemy: 589, sekaishi: 728, nihonshi: 842, dragon: 100, kotowaza: 111, kaiwa: 134, kagaku: 249, seibutsu: 390, capital: 195, chiri: 375, coffee: 62, kobun2: 267, kanbun: 189, gendai: 297, math: 273, weak: 0};
+const BOOK_URLS = {teppeki: DATA_URLS, target: TARGET_DATA_URLS, target1200: TARGET1200_DATA_URLS, target1000: JUKUGO1000_DATA_URLS, sokudoku: SOKUDOKU_DATA_URLS, kobun: KOBUN601_DATA_URLS, kobun315: KOBUN315_DATA_URLS, gorogo: GOROGO_DATA_URLS, leap: LEAP_DATA_URLS, pass1: PASS1_DATA_URLS, lingua: LINGUA_DATA_URLS, ex: EX_DATA_URLS, systan: SYSTAN_DATA_URLS, polysemy: POLYSEMY_DATA_URLS, sekaishi: SEKAISHI_DATA_URLS, nihonshi: NIHONSHI_DATA_URLS, dragon: DRAGON_DATA_URLS, kotowaza: KOTOWAZA_DATA_URLS, kaiwa: KAIWA_DATA_URLS, kagaku: KAGAKU_DATA_URLS, seibutsu: SEIBUTSU_DATA_URLS, capital: CAPITAL_DATA_URLS, chiri: CHIRI_DATA_URLS, coffee: COFFEE_DATA_URLS, kobun2: KOBUN2_DATA_URLS, kanbun: KANBUN_DATA_URLS, gendai: GENDAI_DATA_URLS, math: MATH_DATA_URLS, weak: []};
+const BOOK_EXPECTED = {teppeki: 2176, target: 1900, target1200: 1700, target1000: 1000, sokudoku: 1084, kobun: 601, kobun315: 451, gorogo: 600, leap: 2300, pass1: 2169, lingua: 497, ex: 2411, systan: 2027, polysemy: 589, sekaishi: 728, nihonshi: 842, dragon: 100, kotowaza: 111, kaiwa: 134, kagaku: 249, seibutsu: 390, capital: 195, chiri: 375, coffee: 62, kobun2: 267, kanbun: 189, gendai: 297, math: 273, weak: 0};
 let curBook = 'teppeki';
 const bookCache = {};
 
@@ -1351,7 +1358,7 @@ async function buildWeakList(){
       const enKey = String(w.en || '').toLowerCase();
       if(seen.has(enKey)) continue;
       seen.add(enKey);
-      out.push({id: out.length + 1, en: w.en, ja: w.ja, syn: w.syn, ant: w.ant, ex: w.ex, exj: w.exj, etym: w.etym, pri: w.pri, core: w.core, _src: k, _sid: w.id});
+      out.push({id: out.length + 1, en: w.en, ja: w.ja, syn: w.syn, ant: w.ant, ex: w.ex, exj: w.exj, etym: w.etym, pri: w.pri, core: w.core, goro: w.goro, rank: w.rank, _src: k, _sid: w.id});
     }
   }
   const starts = []; const titles = [];
@@ -1374,7 +1381,7 @@ async function buildWeakListFor(baseKey){
     for(const id of marks){
       const w = byId.get(id);
       if(!w) continue;
-      out.push({id: out.length + 1, en: w.en, ja: w.ja, syn: w.syn, ant: w.ant, ex: w.ex, exj: w.exj, etym: w.etym, pri: w.pri, core: w.core, _src: baseKey, _sid: w.id});
+      out.push({id: out.length + 1, en: w.en, ja: w.ja, syn: w.syn, ant: w.ant, ex: w.ex, exj: w.exj, etym: w.etym, pri: w.pri, core: w.core, goro: w.goro, rank: w.rank, _src: baseKey, _sid: w.id});
     }
   }
   const starts = []; const titles = [];
@@ -1505,6 +1512,9 @@ const KOBUN_SECTION_TITLES = [
 /* 重要古文単語315: 本の番号順に100語ごとの5セクション(最後は52語) */
 const KOBUN315_SECTION_STARTS = [1,101,201,301,401];
 const KOBUN315_SECTION_TITLES = ["動詞・基本語","形容詞・名詞","副詞・動詞","〜なし・〜なり","名詞・敬語動詞"];
+/* ゴロゴ古文単語: 100語ごとの6セクション */
+const GOROGO_SECTION_STARTS = [1,101,201,301,401,501];
+const GOROGO_SECTION_TITLES = ["1〜100","101〜200","201〜300","301〜400","401〜500","501〜600"];
 /* LEAP改訂版: 100語ごとの23セクション */
 const LEAP_SECTION_STARTS = [1,101,201,301,401,501,601,701,801,901,1001,1101,1201,1301,1401,1501,1601,1701,1801,1901,2001,2101,2201];
 const LEAP_SECTION_TITLES = ["基本語 1","基本語 2","基本語 3","基本語 4","基本語 5","標準語 1","標準語 2","標準語 3","標準語 4","標準語 5","発展語 1","発展語 2","発展語 3","発展語 4","発展語 5","難関語 1","難関語 2","難関語 3","難関語 4","難関語 5","最難関 1","最難関 2","最難関 3"];
@@ -1605,6 +1615,7 @@ const BOOK_SECTIONS = {
   sokudoku: {starts: SOKUDOKU_SECTION_STARTS, titles: SOKUDOKU_SECTION_TITLES},
   kobun: {starts: KOBUN_SECTION_STARTS, titles: KOBUN_SECTION_TITLES},
   kobun315: {starts: KOBUN315_SECTION_STARTS, titles: KOBUN315_SECTION_TITLES},
+  gorogo: {starts: GOROGO_SECTION_STARTS, titles: GOROGO_SECTION_TITLES},
   leap: {starts: LEAP_SECTION_STARTS, titles: LEAP_SECTION_TITLES},
   pass1: {starts: PASS1_SECTION_STARTS, titles: PASS1_SECTION_TITLES, notes: PASS1_SECTION_NOTES},
   lingua: {starts: LINGUA_SECTION_STARTS, titles: LINGUA_SECTION_TITLES, notes: LINGUA_SECTION_NOTES},
@@ -1923,7 +1934,7 @@ function applyBookChrome(list){
   document.querySelectorAll('#bookToggle .dir-btn').forEach(b=>b.classList.toggle('active', b.dataset.book === curBook));
   if(window.BOOK_TABS && window.BOOK_TABS[curBook] && window.BOOK_TABS[curBook] !== curBookTab) applyBookTab(window.BOOK_TABS[curBook]);
   document.querySelectorAll('#directionToggle .dir-btn').forEach(b=>{
-    if(cb === 'kobun' || cb === 'kobun315') b.textContent = b.dataset.dir === 'ja-en' ? '現代語 → 古文' : '古文 → 現代語';
+    if(cb === 'kobun' || cb === 'kobun315' || cb === 'gorogo') b.textContent = b.dataset.dir === 'ja-en' ? '現代語 → 古文' : '古文 → 現代語';
     else if(cb === 'sekaishi' || cb === 'nihonshi' || cb === 'kagaku' || cb === 'seibutsu' || cb === 'chiri') b.textContent = b.dataset.dir === 'ja-en' ? '説明 → 用語' : '用語 → 説明';
     else if(cb === 'capital') b.textContent = b.dataset.dir === 'ja-en' ? '首都 → 国名' : '国名 → 首都';
     else if(cb === 'coffee') b.textContent = b.dataset.dir === 'ja-en' ? '原産地 → コーヒー' : 'コーヒー → 原産地';
@@ -1989,7 +2000,7 @@ document.querySelectorAll('#bookToggle .dir-btn').forEach(btn=>{
 });
 
 /* ================= Book tabs （教科タブ） ================= */
-window.BOOK_TABS = {teppeki:'en-words', target:'en-words', systan:'en-words', target1200:'en-words', leap:'en-words', pass1:'en-words', ex:'en-words', lingua:'en-words', target1000:'en-other', sokudoku:'en-other', polysemy:'en-other', dragon:'en-other', kotowaza:'en-other', kaiwa:'en-other', kobun:'kokugo', kobun315:'kokugo', kobun2:'kokugo', kanbun:'kokugo', gendai:'kokugo', math:'math', kagaku:'science', seibutsu:'science', sekaishi:'soc', nihonshi:'soc', capital:'soc', chiri:'soc', coffee:'soc', weak:'weak'};
+window.BOOK_TABS = {teppeki:'en-words', target:'en-words', systan:'en-words', target1200:'en-words', leap:'en-words', pass1:'en-words', ex:'en-words', lingua:'en-words', target1000:'en-other', sokudoku:'en-other', polysemy:'en-other', dragon:'en-other', kotowaza:'en-other', kaiwa:'en-other', kobun:'kokugo', kobun315:'kokugo', gorogo:'kokugo', kobun2:'kokugo', kanbun:'kokugo', gendai:'kokugo', math:'math', kagaku:'science', seibutsu:'science', sekaishi:'soc', nihonshi:'soc', capital:'soc', chiri:'soc', coffee:'soc', weak:'weak'};
 let curBookTab = saved.bookTab || window.BOOK_TABS[curBook] || 'en-words';
 function applyBookTab(tab){
   curBookTab = tab;
@@ -2216,7 +2227,7 @@ function speakEn(text){
     if(!('speechSynthesis' in window) || !text) return;
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(String(text));
-    u.lang = (curBook === 'kobun' || curBook === 'kobun315' || curBook === 'sekaishi' || curBook === 'nihonshi' || curBook === 'kagaku' || curBook === 'seibutsu' || curBook === 'capital' || curBook === 'chiri' || curBook === 'coffee' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math') ? 'ja-JP' : 'en-US'; u.rate = 0.92;
+    u.lang = (curBook === 'kobun' || curBook === 'kobun315' || curBook === 'gorogo' || curBook === 'sekaishi' || curBook === 'nihonshi' || curBook === 'kagaku' || curBook === 'seibutsu' || curBook === 'capital' || curBook === 'chiri' || curBook === 'coffee' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math') ? 'ja-JP' : 'en-US'; u.rate = 0.92;
     speechSynthesis.speak(u);
   }catch(e){}
 }
@@ -2332,6 +2343,12 @@ function renderCard(){
     const b = document.getElementById(id);
     if(b){ b.textContent = priTxt; b.style.display = priTxt ? '' : 'none'; }
   });
+  /* ゴロゴ古文単語のみ: ランク(A/B/C)を表・裏の左上に表示(impバッジを流用) */
+  const isGorogo = curBook === 'gorogo' || word._src === 'gorogo';
+  if(isGorogo && word.rank){
+    document.getElementById('impBadgeFront').textContent = 'ランク' + word.rank;
+    document.getElementById('impBadgeBack').textContent = 'ランク' + word.rank;
+  }
   if(curBook === 'coffee' && word.grade){
     document.getElementById('impBadgeFront').textContent = word.grade;
     document.getElementById('impBadgeBack').textContent = word.grade;
@@ -2347,6 +2364,7 @@ function renderCard(){
     let exHtml = '';
     if(word.ex) exHtml += `<div class="ex-phrase"><span class="ex-tag">例文</span>${escA(word.ex)}${word.exj ? `<span class="ex-trans">${escA(word.exj)}</span>` : ''}</div>`;
     if(word.etym) exHtml += `<div class="ex-etym"><span class="ex-tag">成り立ち</span>${escA(word.etym)}</div>`;
+    if(word.goro) exHtml += `<div class="ex-etym"><span class="ex-tag">語呂</span>${escA(word.goro)}</div>`;
     if(word.core && isKobun315) exHtml += `<div class="ex-core"><span class="ex-tag">コアイメージ</span>${semiHtml(word.core)}</div>`;
     exEl.innerHTML = exHtml;
     exEl.style.display = exHtml ? '' : 'none';
@@ -3156,7 +3174,7 @@ window.addEventListener('popstate', ()=> Diag.stop());
 /* ================= みんなの勉強記録（Supabase・匿名） ================= */
 const SB_URL = 'https://wwjbmoizsggifehzrvjk.supabase.co';
 const SB_ANON_KEY = 'sb_publishable_QDRHRGX_0IoQcz17413jEg_qyqwZltY';
-const ACT_BOOK_LABELS = {teppeki:'鉄壁', target:'ターゲット1900', target1200:'ターゲット1200', target1000:'熟語ターゲット1000', sokudoku:'速読英熟語', kobun:'古文単語601', kobun315:'重要古文単語315', leap:'LEAP', pass1:'パス単1級', lingua:'リンガメタリカ', ex:'単熟語EX', systan:'シス単', polysemy:'多義語', sekaishi:'世界史B用語', nihonshi:'日本史B用語', dragon:'ドラゴンイングリッシュ', kotowaza:'英語のことわざ', kaiwa:'会話表現', kagaku:'化学', seibutsu:'生物', capital:'国と首都', chiri:'地理用語', coffee:'コーヒー図鑑', kobun2:'古文', kanbun:'漢文', gendai:'現代文', math:'数学', weak:'苦手単語'};
+const ACT_BOOK_LABELS = {teppeki:'鉄壁', target:'ターゲット1900', target1200:'ターゲット1200', target1000:'熟語ターゲット1000', sokudoku:'速読英熟語', kobun:'古文単語601', kobun315:'重要古文単語315', gorogo:'ゴロゴ古文単語', leap:'LEAP', pass1:'パス単1級', lingua:'リンガメタリカ', ex:'単熟語EX', systan:'シス単', polysemy:'多義語', sekaishi:'世界史B用語', nihonshi:'日本史B用語', dragon:'ドラゴンイングリッシュ', kotowaza:'英語のことわざ', kaiwa:'会話表現', kagaku:'化学', seibutsu:'生物', capital:'国と首都', chiri:'地理用語', coffee:'コーヒー図鑑', kobun2:'古文', kanbun:'漢文', gendai:'現代文', math:'数学', weak:'苦手単語'};
 const escA = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 /* 「;」「；」区切りを改行表示にする(区切り文字自体は表示しない)。全ブック共通。
    先に区切りで分割してから各片をエスケープする(エスケープ後の &lt; 等の「;」を壊さないため) */
