@@ -464,15 +464,20 @@
     text-align:left; width:100%; font-weight:500;
   }
   .card-ex{margin-top:12px; width:100%; text-align:left; display:flex; flex-direction:column; gap:8px;}
-  .ex-phrase,.ex-etym{background:rgba(127,127,127,.07); border:1px solid rgba(127,127,127,.20); border-radius:12px; padding:9px 12px; font-size:.95rem; line-height:1.6;}
+  .ex-phrase,.ex-etym,.ex-core{background:rgba(127,127,127,.07); border:1px solid rgba(127,127,127,.20); border-radius:12px; padding:9px 12px; font-size:.95rem; line-height:1.6;}
   .ex-tag{display:inline-block; font-size:.68rem; font-weight:800; color:var(--accent); border:1.3px solid var(--accent); border-radius:20px; padding:1px 8px; margin-right:8px; vertical-align:2px;}
   .ex-trans{display:block; margin-top:4px; font-size:.78rem; color:var(--text-sub); font-weight:500;}
-  .ex-etym{font-size:.82rem; color:var(--text-sub); font-weight:500;}
+  .ex-etym,.ex-core{font-size:.82rem; color:var(--text-sub); font-weight:500;}
+  .pri-badge{
+    position:absolute; top:14px; left:16px; font-size:.95rem; font-weight:800;
+    color:var(--accent-2); letter-spacing:.06em; line-height:1;
+  }
 
   .related-area{display:flex; flex-direction:column; gap:9px; margin-top:18px; width:100%;}
   .related-row{display:flex; align-items:flex-start; gap:8px; flex-wrap:wrap; justify-content:center;}
   .related-label{font-size:.72rem; font-weight:700; color:var(--text-sub); padding-top:5px; flex:0 0 auto;}
   .badges{display:flex; flex-wrap:wrap; gap:6px; justify-content:center;}
+  .badge-group{display:flex; flex-wrap:wrap; gap:6px; justify-content:center; flex-basis:100%;}
   .badge{font-size:.78rem; font-weight:600; padding:4px 10px; border-radius:20px; border:1.3px solid;}
   .badge-syn{background:var(--badge-syn-bg); border-color:var(--badge-syn-border); color:var(--badge-syn-text);}
   .badge-ant{background:var(--badge-ant-bg); border-color:var(--badge-ant-border); color:var(--badge-ant-text);}
@@ -1006,6 +1011,11 @@
           <input type="checkbox" id="starOnlyChk" style="width:18px; height:18px;"> ★有名国のみ表示（共テ範囲）
         </label>
       </div>
+      <div id="priToggleRow" style="display:none; margin:2px 0 8px;">
+        <label style="display:flex; align-items:center; gap:8px; font-size:.85rem; font-weight:600; cursor:pointer;">
+          <input type="checkbox" id="priShowChk" style="width:18px; height:18px;" checked> 優先度を表示する（重要古文単語315）
+        </label>
+      </div>
       <div class="section-grid" id="sectionGrid"></div>
     </div>
 
@@ -1041,10 +1051,12 @@
         <div class="card" id="card">
           <div class="card-face card-front">
             <div class="imp-badge" id="impBadgeFront"></div>
+            <div class="pri-badge" id="priBadgeFront"></div>
             <div class="card-text" id="frontText"></div>
           </div>
           <div class="card-face card-back">
             <div class="imp-badge" id="impBadgeBack"></div>
+            <div class="pri-badge" id="priBadgeBack"></div>
             <div class="card-meta" id="cardMeta"></div>
             <div class="card-text" id="backText"></div>
             <div class="card-why" id="whyText"></div>
@@ -1339,7 +1351,7 @@ async function buildWeakList(){
       const enKey = String(w.en || '').toLowerCase();
       if(seen.has(enKey)) continue;
       seen.add(enKey);
-      out.push({id: out.length + 1, en: w.en, ja: w.ja, syn: w.syn, ant: w.ant, ex: w.ex, exj: w.exj, etym: w.etym, _src: k, _sid: w.id});
+      out.push({id: out.length + 1, en: w.en, ja: w.ja, syn: w.syn, ant: w.ant, ex: w.ex, exj: w.exj, etym: w.etym, pri: w.pri, core: w.core, _src: k, _sid: w.id});
     }
   }
   const starts = []; const titles = [];
@@ -1362,7 +1374,7 @@ async function buildWeakListFor(baseKey){
     for(const id of marks){
       const w = byId.get(id);
       if(!w) continue;
-      out.push({id: out.length + 1, en: w.en, ja: w.ja, syn: w.syn, ant: w.ant, ex: w.ex, exj: w.exj, etym: w.etym, _src: baseKey, _sid: w.id});
+      out.push({id: out.length + 1, en: w.en, ja: w.ja, syn: w.syn, ant: w.ant, ex: w.ex, exj: w.exj, etym: w.etym, pri: w.pri, core: w.core, _src: baseKey, _sid: w.id});
     }
   }
   const starts = []; const titles = [];
@@ -1638,7 +1650,7 @@ const state = {
 
 /* ================= 保存(設定・範囲・覚えたチェック) ================= */
 const SAVE_KEY = 'tango_fc_v1';
-let saved = {book:'teppeki', theme:null, direction:null, order:'shuffle', sections:{}, learned:{}, weak:{}};
+let saved = {book:'teppeki', theme:null, direction:null, order:'shuffle', showPri:true, sections:{}, learned:{}, weak:{}};
 try{ const p = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if(p && typeof p === 'object') saved = Object.assign(saved, p); }catch(e){}
 function persist(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(saved)); }catch(e){} }
 
@@ -1905,6 +1917,8 @@ function applyBookChrome(list){
   document.getElementById('appSubtitle').textContent = `全${list.length}語 収録`;
   const sfr = document.getElementById('starFilterRow');
   if(sfr){ sfr.style.display = cb === 'capital' ? 'block' : 'none'; document.getElementById('starOnlyChk').checked = !!saved.starOnly; }
+  const pr = document.getElementById('priToggleRow');
+  if(pr){ pr.style.display = cb === 'kobun315' ? 'block' : 'none'; document.getElementById('priShowChk').checked = saved.showPri !== false; }
   document.title = `単語帳 — 全${list.length}語`;
   document.querySelectorAll('#bookToggle .dir-btn').forEach(b=>b.classList.toggle('active', b.dataset.book === curBook));
   if(window.BOOK_TABS && window.BOOK_TABS[curBook] && window.BOOK_TABS[curBook] !== curBookTab) applyBookTab(window.BOOK_TABS[curBook]);
@@ -2134,6 +2148,10 @@ document.getElementById('starOnlyChk').addEventListener('change', (e)=>{
   updateSelectedCount();
 });
 
+document.getElementById('priShowChk').addEventListener('change', (e)=>{
+  saved.showPri = e.target.checked; persist();
+});
+
 /* 重み付きシャッフル: 苦手（未習得）の単語だけ重み1.1で少し前に出やすくする */
 function weightedShuffle(arr){
   return arr.map(w => ({w: w, k: Math.pow(Math.random(), 1 / ((isWeak(w) && !isLearned(w)) ? 1.1 : 1))}))
@@ -2227,6 +2245,7 @@ document.getElementById('tipsCloseBtn').addEventListener('click', ()=>{ document
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
+  {date:'2026-12-07', items:['「重要古文単語315」に優先度（高★★★／中★★／低★）を追加。設定で表示・非表示を選べます', '「重要古文単語315」のカード裏面に英語のコアイメージを表示', '類義語・反対語などの「;」区切りを改行して表示するようにした']},
   {date:'2026-12-07', items:['「数学フラッシュ計算」を追加（中学数学〜数学III・Cの7範囲からランダム出題、電卓風キーで即入力。最後に正答率と平均回答時間を表示）']},
   {date:'2026-12-06', items:['新しい本「生物」（生物基礎・生物の重要用語390語・10単元）を追加']},
   {date:'2026-12-05', items:['「苦手」タブに、苦手が1つでもある単語帳ごとの「○○の苦手」を追加した（全体の「苦手」は今まで通り）']},
@@ -2281,6 +2300,7 @@ function structuredHtml(text){
 function setCardText(el, text, structured, capPre){
   el.classList.toggle('structured', !!structured);
   if(structured){ el.innerHTML = structuredHtml(text); el.style.whiteSpace = ''; }
+  else if(String(text).indexOf(';') !== -1 || String(text).indexOf('；') !== -1){ el.innerHTML = semiHtml(text); el.style.whiteSpace = capPre; }
   else{ el.textContent = text; el.style.whiteSpace = capPre; }
 }
 function renderCard(){
@@ -2305,6 +2325,13 @@ function renderCard(){
   const impText = word.imp === '***' ? '★★★' : word.imp === '**' ? '★★' : word.imp === '*' ? '★' : '';
   document.getElementById('impBadgeFront').textContent = impText;
   document.getElementById('impBadgeBack').textContent = impText;
+  /* 重要古文単語315のみ: 優先度(pri)を表・裏の左上に表示(設定で非表示可) */
+  const isKobun315 = curBook === 'kobun315' || word._src === 'kobun315';
+  const priTxt = (isKobun315 && saved.showPri !== false && word.pri) ? ('優先度：' + (word.pri === 1 ? '高 ★★★' : word.pri === 2 ? '中 ★★' : '低 ★')) : '';
+  ['priBadgeFront','priBadgeBack'].forEach(id=>{
+    const b = document.getElementById(id);
+    if(b){ b.textContent = priTxt; b.style.display = priTxt ? '' : 'none'; }
+  });
   if(curBook === 'coffee' && word.grade){
     document.getElementById('impBadgeFront').textContent = word.grade;
     document.getElementById('impBadgeBack').textContent = word.grade;
@@ -2320,6 +2347,7 @@ function renderCard(){
     let exHtml = '';
     if(word.ex) exHtml += `<div class="ex-phrase"><span class="ex-tag">例文</span>${escA(word.ex)}${word.exj ? `<span class="ex-trans">${escA(word.exj)}</span>` : ''}</div>`;
     if(word.etym) exHtml += `<div class="ex-etym"><span class="ex-tag">成り立ち</span>${escA(word.etym)}</div>`;
+    if(word.core && isKobun315) exHtml += `<div class="ex-core"><span class="ex-tag">コアイメージ</span>${semiHtml(word.core)}</div>`;
     exEl.innerHTML = exHtml;
     exEl.style.display = exHtml ? '' : 'none';
   }
@@ -2330,14 +2358,10 @@ function renderCard(){
   const related = document.getElementById('relatedArea');
   let html = '';
   if(word.syn){
-    html += `<div class="related-row"><span class="related-label">= 類義語</span><div class="badges">${
-      word.syn.split(',').map(s=>`<span class="badge badge-syn">${s.trim()}</span>`).join('')
-    }</div></div>`;
+    html += `<div class="related-row"><span class="related-label">= 類義語</span><div class="badges">${badgeGroupsHtml(word.syn, 'badge-syn')}</div></div>`;
   }
   if(word.ant){
-    html += `<div class="related-row"><span class="related-label">↔ 反対語</span><div class="badges">${
-      word.ant.split(',').map(s=>`<span class="badge badge-ant">${s.trim()}</span>`).join('')
-    }</div></div>`;
+    html += `<div class="related-row"><span class="related-label">↔ 反対語</span><div class="badges">${badgeGroupsHtml(word.ant, 'badge-ant')}</div></div>`;
   }
   related.innerHTML = html;
 
@@ -2574,7 +2598,8 @@ function finishQuizQuestion(pickedBtn){
     if(idx !== 'none'){
       const w = choiceWords[parseInt(idx,10)];
       const sub = btn.querySelector('.qc-sub');
-      sub.textContent = `(${(curBook === 'capital' || curBook === 'coffee' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math') && subField === 'ja' ? String(w.ja).split('\n')[0] : w[subField]})`;
+      const subVal = (curBook === 'capital' || curBook === 'coffee' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math') && subField === 'ja' ? String(w.ja).split('\n')[0] : w[subField];
+      sub.innerHTML = '(' + semiHtml(subVal) + ')';
       sub.style.display = 'block';
     }
   });
@@ -2584,21 +2609,17 @@ function finishQuizQuestion(pickedBtn){
   else if(isCorrect){ label.textContent = '正解！'; label.className = 'quiz-reveal-label ok'; }
   else { label.textContent = '不正解'; label.className = 'quiz-reveal-label ng'; }
 
-  document.getElementById('quizRevealAnswer').textContent = word[answerField];
+  document.getElementById('quizRevealAnswer').innerHTML = semiHtml(word[answerField]);
   document.getElementById('quizRevealAnswer').style.whiteSpace = (curBook === 'capital' || curBook === 'coffee' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math') ? 'pre-line' : '';
   document.getElementById('quizRevealTime').textContent = `回答時間: ${elapsed}秒`;
 
   const related = document.getElementById('quizRelatedArea');
   let html = '';
   if(word.syn){
-    html += `<div class="related-row"><span class="related-label">= 類義語</span><div class="badges">${
-      word.syn.split(',').map(s=>`<span class="badge badge-syn">${s.trim()}</span>`).join('')
-    }</div></div>`;
+    html += `<div class="related-row"><span class="related-label">= 類義語</span><div class="badges">${badgeGroupsHtml(word.syn, 'badge-syn')}</div></div>`;
   }
   if(word.ant){
-    html += `<div class="related-row"><span class="related-label">↔ 反対語</span><div class="badges">${
-      word.ant.split(',').map(s=>`<span class="badge badge-ant">${s.trim()}</span>`).join('')
-    }</div></div>`;
+    html += `<div class="related-row"><span class="related-label">↔ 反対語</span><div class="badges">${badgeGroupsHtml(word.ant, 'badge-ant')}</div></div>`;
   }
   related.innerHTML = html;
 
@@ -2995,14 +3016,14 @@ const Diag = {
     document.getElementById('dgProg').textContent = (Diag.idx + 1) + ' / ' + Diag.total + '問';
     document.getElementById('dgBody').innerHTML =
       '<div class="dg-timer-row"><div class="dg-bar-wrap"><div class="dg-bar" id="dgBar"></div></div><div class="dg-time" id="dgTime">5.0</div></div>' +
-      '<div class="dg-word">' + escA(q.word.en) + '</div>' +
+      '<div class="dg-word">' + semiHtml(q.word.en) + '</div>' +
       '<div class="dg-choices" id="dgChoices"><div class="dg-wait">・・・</div></div>';
     Diag.revealTimer = setTimeout(() => {
       if(token !== Diag.token || !Diag.active() || Diag.locked) return;
       const box = document.getElementById('dgChoices');
       if(!box) return;
       box.innerHTML = q.choices.map((c, i) =>
-        '<button type="button" class="dg-choice" data-i="' + i + '"><span class="n">' + (i + 1) + '</span><span>' + escA(c.ja) + '</span></button>'
+        '<button type="button" class="dg-choice" data-i="' + i + '"><span class="n">' + (i + 1) + '</span><span>' + semiHtml(c.ja) + '</span></button>'
       ).join('') +
       '<button type="button" class="dg-choice none" data-i="-1"><span class="n">5</span><span>1〜4に正解なし</span></button>' +
       '<button type="button" class="dg-choice none" data-i="-3"><span class="n">6</span><span>分からない</span></button>';
@@ -3101,13 +3122,13 @@ const Diag = {
       const mark = r.correct ? '<span class="dg-rev-mark ok">○</span>' : '<span class="dg-rev-mark ng">✕</span>';
       let pick = '';
       if(!r.correct){
-        if(r.picked >= 0 && q.choices[r.picked]) pick = 'あなた：' + escA(q.choices[r.picked].ja);
+        if(r.picked >= 0 && q.choices[r.picked]) pick = 'あなた：' + semiHtml(q.choices[r.picked].ja);
         else if(r.picked === -1) pick = 'あなた：1〜4に正解なし';
         else if(r.picked === -3) pick = '分からない';
         else pick = '時間切れ';
       }
-      const ans = q.noneCorrect ? escA(q.word.ja) + '（選択肢になし）' : escA(q.word.ja);
-      return '<div class="dg-rev-row">' + mark + '<span class="dg-rev-word">' + (i + 1) + '. ' + escA(q.word.en) + '</span><span class="dg-rev-ja">' + ans + '</span>' + (pick ? '<span class="dg-rev-pick">' + pick + '</span>' : '') + '<span class="dg-rev-time">' + (r.ms / 1000).toFixed(1) + '秒</span></div>';
+      const ans = q.noneCorrect ? semiHtml(q.word.ja) + '（選択肢になし）' : semiHtml(q.word.ja);
+      return '<div class="dg-rev-row">' + mark + '<span class="dg-rev-word">' + (i + 1) + '. ' + semiHtml(q.word.en) + '</span><span class="dg-rev-ja">' + ans + '</span>' + (pick ? '<span class="dg-rev-pick">' + pick + '</span>' : '') + '<span class="dg-rev-time">' + (r.ms / 1000).toFixed(1) + '秒</span></div>';
     }).join('');
     document.getElementById('dgBody').innerHTML =
       '<div class="panel"><h2 class="panel-title">診断結果</h2>' +
@@ -3137,6 +3158,17 @@ const SB_URL = 'https://wwjbmoizsggifehzrvjk.supabase.co';
 const SB_ANON_KEY = 'sb_publishable_QDRHRGX_0IoQcz17413jEg_qyqwZltY';
 const ACT_BOOK_LABELS = {teppeki:'鉄壁', target:'ターゲット1900', target1200:'ターゲット1200', target1000:'熟語ターゲット1000', sokudoku:'速読英熟語', kobun:'古文単語601', kobun315:'重要古文単語315', leap:'LEAP', pass1:'パス単1級', lingua:'リンガメタリカ', ex:'単熟語EX', systan:'シス単', polysemy:'多義語', sekaishi:'世界史B用語', nihonshi:'日本史B用語', dragon:'ドラゴンイングリッシュ', kotowaza:'英語のことわざ', kaiwa:'会話表現', kagaku:'化学', seibutsu:'生物', capital:'国と首都', chiri:'地理用語', coffee:'コーヒー図鑑', kobun2:'古文', kanbun:'漢文', gendai:'現代文', math:'数学', weak:'苦手単語'};
 const escA = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+/* 「;」「；」区切りを改行表示にする(区切り文字自体は表示しない)。全ブック共通。
+   先に区切りで分割してから各片をエスケープする(エスケープ後の &lt; 等の「;」を壊さないため) */
+function semiHtml(s){
+  return String(s == null ? '' : s).split(/[;；]/).map(p => escA(p)).join('<br>');
+}
+/* syn/ant のバッジ表示: 「,」でバッジ分け、「;」「；」で改行(意味グループ区切り) */
+function badgeGroupsHtml(str, cls){
+  return String(str == null ? '' : str).split(/[;；]/).map(g =>
+    `<span class="badge-group">${g.split(',').map(s=>s.trim()).filter(Boolean).map(s=>`<span class="badge ${cls}">${escA(s)}</span>`).join('')}</span>`
+  ).filter(g => g.indexOf('class="badge ') !== -1).join('');
+}
 const Act = {
   enabled: !!SB_ANON_KEY,
   cardSeen: new Set(), cardBook: null, lastSeen: 0, toastTimer: null,
