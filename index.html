@@ -709,10 +709,10 @@
   .fl-rbtns{display:flex; gap:8px;}
   .fl-rbtns button{flex:1;}
   #screen-prep{overflow-y:auto;}
-  .pp-ja{font-size:1.05rem; line-height:1.6; text-align:center; padding:14px 10px; border:1px solid var(--border); border-radius:var(--radius); background:var(--bg-elevated); margin-bottom:10px;}
+  .pp-ja{font-size:1.05rem; line-height:1.6; text-align:center; padding:10px; border:1px solid var(--border); border-radius:var(--radius); background:var(--bg-elevated); margin-bottom:10px;}
   .pp-phrase{margin-bottom:4px;}
-  .pp-grid{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;}
-  .pp-opt{padding:8px 11px; font-size:.98rem; font-weight:700; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg-elevated); color:var(--text-main); cursor:pointer; font-family:var(--font-sans);}
+  .pp-grid{display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin-top:8px;}
+  .pp-opt{width:100%; padding:6px 2px; font-size:.8rem; line-height:1.25; min-height:38px; display:flex; align-items:center; justify-content:center; text-align:center; overflow-wrap:break-word; font-weight:700; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg-elevated); color:var(--text-main); cursor:pointer; font-family:var(--font-sans);}
   .pp-opt:active{transform:scale(.95);}
   .pp-opt:disabled{cursor:default;}
   .pp-opt.ok{border-color:#3d9e4d; background:rgba(61,158,77,.16); color:#2f7a3c;}
@@ -724,6 +724,18 @@
   .pp-rev-ph .pp-ans{color:#3d9e4d;}
   .pp-rev-ja{color:var(--text-sub); font-size:.9rem; margin-top:2px; line-height:1.5;}
   .pp-rev-pick{font-size:.88rem; margin-top:4px;}
+  .pp-pop{position:fixed; inset:0; z-index:60; display:flex; align-items:center; justify-content:center; padding:20px 16px; background:rgba(0,0,0,.45);}
+  .pp-pop-card{width:100%; max-width:520px; max-height:84%; overflow-y:auto; background:var(--bg-elevated); border:2px solid var(--border); border-radius:16px; padding:16px; box-shadow:0 18px 50px rgba(0,0,0,.4);}
+  .pp-pop-res{font-weight:800; font-size:1.05rem; margin-bottom:8px;}
+  .pp-pop-res.ok{color:#2f7a3c;}
+  .pp-pop-res.ng{color:#c0392b;}
+  .pp-pop-en{font-weight:800; font-size:1.15rem; line-height:1.4;}
+  .pp-pop-en .pp-ans{color:#3d9e4d;}
+  .pp-pop-ja{margin-top:6px; font-size:.95rem; line-height:1.6;}
+  .pp-pop-syn{margin-top:8px; font-size:.85rem; color:var(--text-sub); line-height:1.5;}
+  .pp-pop-note{margin-top:8px; font-size:.88rem; font-weight:700; line-height:1.5;}
+  .pp-pop-btns{display:flex; gap:8px; margin-top:14px;}
+  .pp-pop-btns .start-btn{flex:1;}
   #dgBody{flex:1; min-height:0; overflow-y:auto;}
   .quiz-reveal.show{display:flex;}
   .quiz-reveal-label{font-size:.72rem; font-weight:800; margin-bottom:8px;}
@@ -2282,7 +2294,7 @@ document.getElementById('tipsCloseBtn').addEventListener('click', ()=>{ document
 /* ================= 更新履歴 ================= */
 const UPDATES = [
   {date:'2026-12-07', items:['「重要古文単語315」に優先度（高★★★／中★★／低★）を追加。設定で表示・非表示を選べます', '「重要古文単語315」のカード裏面に英語のコアイメージを表示', '類義語・反対語などの「;」区切りを改行して表示するようにした']},
-  {date:'2026-12-07', items:['「数学フラッシュ計算」を追加（中学数学〜数学III・Cの7範囲からランダム出題、電卓風キーで即入力。最後に正答率と平均回答時間を表示）', '前置詞穴埋めゲームを追加（熟語ターゲット1000から出題、日本語の意味と空欄付きフレーズ、前置詞をabc順のボタンから選ぶ）']},
+  {date:'2026-12-07', items:['「数学フラッシュ計算」を追加（中学数学〜数学III・Cの7範囲からランダム出題、電卓風キーで即入力。最後に正答率と平均回答時間を表示）', '前置詞穴埋めゲームを追加（熟語ターゲット1000から出題、日本語の意味と空欄付きフレーズ、前置詞をabc順のボタンから選ぶ）', '前置詞穴埋めの選択肢を4列の均等幅にしてスクロールなしで遊べるようにし、回答後にバトル風の解説ポップアップを追加、to を不定詞と前置詞で分けて出題']},
   {date:'2026-12-06', items:['新しい本「生物」（生物基礎・生物の重要用語390語・10単元）を追加']},
   {date:'2026-12-05', items:['「苦手」タブに、苦手が1つでもある単語帳ごとの「○○の苦手」を追加した（全体の「苦手」は今まで通り）']},
   {date:'2026-12-05', items:['単語帳の選択まわりを分かりやすく作り替えた（①ジャンル→②本の見出し、選択中のタブは色で明示、本ボタンは背表紙風に名前＋語数の2段組、「選択中」の表示）。レベルマップは畳めるようになり、データの注釈は設定画面の一番下へ移動した']},
@@ -3940,7 +3952,9 @@ var fc = $('flClose'); if(fc) fc.addEventListener('click', function(){
    abc順のボタンから選ぶゲーム。問題は実行時に target1000 のデータから導出する
    （同期が保たれる）。複合前置詞は先に照合し、それ以外はフレーズ内の最後の
    単語前置詞を答えとする。up/down/out/off 等の粒子だけのものや、答えが
-   スラッシュで曖昧になるもの（be sure of/about 等）は除外する。 */
+   スラッシュで曖昧になるもの（be sure of/about 等）は除外する。
+   to は直後が動詞の原形なら不定詞（to（不定詞））、それ以外は前置詞
+   （to（前置詞））として分けて出題する。回答後はバトル風の解説ポップアップを出す。 */
 (function(){
 'use strict';
 function $(id){ return document.getElementById(id); }
@@ -3972,6 +3986,23 @@ function hasSlashPrep(en){
   }
   return false;
 }
+/* to の直後の語で不定詞か前置詞かを分ける。不定詞は直後が動詞の原形
+   （do/be/say/speak/tell/make/come/go/stay/mention）のときだけ。
+   それ以外（名詞・~・~ing・代名詞・冠詞など）の後は前置詞。
+   （データで検証済み：to 155問中、不定詞44問・前置詞111問） */
+var TO_VERB = {do:true, be:true, say:true, speak:true, tell:true, make:true, come:true, go:true, stay:true, mention:true};
+var TO_PRON = {the:true, a:true, an:true, it:true, this:true, that:true, these:true, those:true, him:true, her:true, them:true, us:true, me:true, one:true, ones:true, something:true, anything:true, nothing:true, someone:true, anyone:true, none:true, oneself:true, himself:true, herself:true, itself:true, myself:true, yourself:true, themselves:true};
+function classifyTo(en, m){
+  var after = en.slice(m.index + m[0].length);
+  var nt = tokenize(after)[0];
+  if(!nt) return 'to（前置詞）';
+  var low = nt.toLowerCase();
+  if(low.slice(-3) === 'ing') return 'to（前置詞）';
+  if(TO_PRON[low]) return 'to（前置詞）';
+  var parts = low.split('/');
+  for(var i=0;i<parts.length;i++){ if(TO_VERB[parts[i]]) return 'to（不定詞）'; }
+  return 'to（前置詞）';
+}
 /* 1エントリから {ans, disp} を作る。作れなければ null（除外） */
 function extractPrep(w){
   var en = String(w.en || '');
@@ -3991,14 +4022,16 @@ function extractPrep(w){
   while((mm = re2.exec(en)) !== null){ all.push(mm); }
   if(!all.length) return null;
   var last = all[all.length - 1];
-  return { ans: tok.toLowerCase(), disp: en.slice(0, last.index) + '___' + en.slice(last.index + last[0].length) };
+  var ans = tok.toLowerCase();
+  if(ans === 'to') ans = classifyTo(en, last);
+  return { ans: ans, disp: en.slice(0, last.index) + '___' + en.slice(last.index + last[0].length) };
 }
 function buildPool(list){
   var pool = [];
   list.forEach(function(w){
     if(!w || !w.ja) return;
     var r = extractPrep(w);
-    if(r) pool.push({ en: w.en, ja: w.ja, ans: r.ans, disp: r.disp });
+    if(r) pool.push({ en: w.en, ja: w.ja, syn: w.syn || '', ans: r.ans, disp: r.disp });
   });
   return pool;
 }
@@ -4048,6 +4081,7 @@ function startRound(pool){
   renderPrepQ();
 }
 function renderPrepQ(){
+  closePrepPop();
   var cur = PP.queue[PP.idx];
   var answered = false;
   $('ppProg').textContent = '第 ' + (PP.idx + 1) + ' 問 / 全 ' + PP.queue.length + ' 問';
@@ -4078,15 +4112,44 @@ function renderPrepQ(){
       fb.className = 'fl-feedback ' + (ok ? 'ok' : 'ng');
       fb.textContent = ok ? '○ 正解！' : '× 正解は ' + cur.ans;
       $('ppNext').style.display = '';
+      showPrepPop(cur, ok);
     });
   });
-  $('ppNext').addEventListener('click', function(){
-    PP.idx++;
-    if(PP.idx >= PP.queue.length) finishPrep();
-    else renderPrepQ();
-  });
+  $('ppNext').addEventListener('click', goNextPrep);
 }
+function goNextPrep(){
+  closePrepPop();
+  PP.idx++;
+  if(PP.idx >= PP.queue.length) finishPrep();
+  else renderPrepQ();
+}
+/* バトル風の解説ポップアップ：熟語全文（答えを緑表示）＋日本語の意味＋類義語＋to の品詞注釈 */
+function showPrepPop(cur, ok){
+  closePrepPop();
+  var filled = esc(cur.disp).replace('___', '<b class="pp-ans">' + esc(cur.ans) + '</b>');
+  var note = '';
+  if(cur.ans === 'to（不定詞）') note = '<div class="pp-pop-note">この to は不定詞（to + 動詞の原形）</div>';
+  else if(cur.ans === 'to（前置詞）') note = '<div class="pp-pop-note">この to は前置詞（to + 名詞・~ing）</div>';
+  var syn = cur.syn ? '<div class="pp-pop-syn">類義語：' + esc(cur.syn) + '</div>' : '';
+  var lastQ = PP.idx >= PP.queue.length - 1;
+  var div = document.createElement('div');
+  div.className = 'pp-pop'; div.id = 'ppPop';
+  div.innerHTML = '<div class="pp-pop-card">'
+    + '<div class="pp-pop-res ' + (ok ? 'ok' : 'ng') + '">' + (ok ? '○ 正解！' : '× 不正解') + '</div>'
+    + '<div class="pp-pop-en">' + filled + '</div>'
+    + '<div class="pp-pop-ja">' + semiHtml(cur.ja) + '</div>'
+    + syn + note
+    + '<div class="pp-pop-btns"><button type="button" class="start-btn" id="ppPopClose">閉じる</button>'
+    + '<button type="button" class="start-btn" id="ppPopNext">' + (lastQ ? '結果を見る' : '次へ') + '</button></div>'
+    + '</div>';
+  document.body.appendChild(div);
+  $('ppPopClose').addEventListener('click', closePrepPop);
+  $('ppPopNext').addEventListener('click', goNextPrep);
+  div.addEventListener('click', function(e){ if(e.target === div) closePrepPop(); });
+}
+function closePrepPop(){ var p = $('ppPop'); if(p && p.parentNode) p.parentNode.removeChild(p); }
 function finishPrep(){
+  closePrepPop();
   var res = PP.results;
   var correct = 0;
   res.forEach(function(r){ if(r.ok) correct++; });
