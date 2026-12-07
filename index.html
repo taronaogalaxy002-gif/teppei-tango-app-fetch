@@ -984,6 +984,15 @@
       </div>
     </div>
 
+    <div class="panel">
+      <h2 class="panel-title">並び順</h2>
+      <div class="direction-toggle" id="orderToggle">
+        <button type="button" class="dir-btn active" data-order="shuffle">シャッフル</button>
+        <button type="button" class="dir-btn" data-order="asc">昇順</button>
+        <button type="button" class="dir-btn" data-order="desc">逆順</button>
+      </div>
+    </div>
+
     <div class="panel" style="flex:1; display:flex; flex-direction:column; min-height:0;">
       <div class="panel-title-row">
         <h2 class="panel-title">出題範囲<span id="selectedCount">0語選択中</span></h2>
@@ -1629,7 +1638,7 @@ const state = {
 
 /* ================= 保存(設定・範囲・覚えたチェック) ================= */
 const SAVE_KEY = 'tango_fc_v1';
-let saved = {book:'teppeki', theme:null, direction:null, sections:{}, learned:{}, weak:{}};
+let saved = {book:'teppeki', theme:null, direction:null, order:'shuffle', sections:{}, learned:{}, weak:{}};
 try{ const p = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if(p && typeof p === 'object') saved = Object.assign(saved, p); }catch(e){}
 function persist(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(saved)); }catch(e){} }
 
@@ -2030,6 +2039,18 @@ document.querySelectorAll('#directionToggle .dir-btn').forEach(btn=>{
   });
 });
 
+/* ================= Order toggle (並び順) ================= */
+function paintOrderToggle(){
+  const o = saved.order || 'shuffle';
+  document.querySelectorAll('#orderToggle .dir-btn').forEach(b=>b.classList.toggle('active', b.dataset.order === o));
+}
+document.querySelectorAll('#orderToggle .dir-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    saved.order = btn.dataset.order; persist();
+    paintOrderToggle();
+  });
+});
+
 /* ================= Section grid ================= */
 function renderSectionGrid(){
   const grid = document.getElementById('sectionGrid');
@@ -2118,6 +2139,13 @@ function weightedShuffle(arr){
   return arr.map(w => ({w: w, k: Math.pow(Math.random(), 1 / ((isWeak(w) && !isLearned(w)) ? 1.1 : 1))}))
     .sort((a, b) => b.k - a.k).map(o => o.w);
 }
+/* 並び順: シャッフル(既定) / 昇順(id順) / 逆順(id逆順) */
+function orderDeck(pool){
+  const o = saved.order || 'shuffle';
+  if(o === 'asc') return pool.slice().sort((a,b)=>a.id-b.id);
+  if(o === 'desc') return pool.slice().sort((a,b)=>b.id-a.id);
+  return weightedShuffle(pool);
+}
 /* ================= Fisher-Yates shuffle ================= */
 function shuffle(arr){
   const a = arr.slice();
@@ -2154,7 +2182,7 @@ window.addEventListener('popstate', ()=>{
 /* ================= Start ================= */
 document.getElementById('startBtn').addEventListener('click', ()=>{
   stopAuto();
-  state.deck = weightedShuffle(buildPool());
+  state.deck = orderDeck(buildPool());
   CardCombo.reset();
   state.index = 0;
   state.flipped = false;
@@ -2435,7 +2463,7 @@ const quizState = {
 };
 
 document.getElementById('testBtn').addEventListener('click', ()=>{
-  quizState.deck = weightedShuffle(buildPool());
+  quizState.deck = orderDeck(buildPool());
   QuizCombo.reset();
   quizState.index = 0;
   quizState.correctCount = 0;
@@ -2713,6 +2741,7 @@ function initApp(){
     state.direction = saved.direction;
     document.querySelectorAll('#directionToggle .dir-btn').forEach(b=>b.classList.toggle('active', b.dataset.dir === state.direction));
   }
+  if(typeof paintOrderToggle === 'function') paintOrderToggle();
   loadLearned();
   loadWeak();
   applySections();
