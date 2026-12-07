@@ -744,18 +744,18 @@
   /* ---------- 一覧表示 ---------- */
   #screen-list{overflow-y:auto;}
   #listBtn{padding-left:6px; padding-right:6px; white-space:nowrap;}
-  .lv-list{display:flex; flex-direction:column;}
-  .lv-row{border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg-elevated); padding:10px 12px; margin-bottom:8px;}
-  .lv-front{font-weight:800; font-size:1.02rem; line-height:1.4; overflow-wrap:break-word;}
-  .lv-back{margin-top:4px; font-size:.92rem; line-height:1.55; overflow-wrap:break-word;}
-  .lv-back .cb-h{display:block; font-weight:800; font-size:1.05em; color:var(--accent); line-height:1.4; margin-top:.5em;}
-  .lv-back .cb-sec:first-child .cb-h{margin-top:0;}
-  .lv-meta{margin-top:6px; font-size:.72rem; color:var(--text-sub);}
-  .lv-imp{color:var(--accent); font-weight:800;}
-  .lv-ex{margin-top:6px;}
-  .lv-badges{display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; align-items:flex-start;}
-  .lv-badges .badges{justify-content:flex-start;}
-  .lv-badges .badge-group{justify-content:flex-start;}
+  .lst-list{display:flex; flex-direction:column;}
+  .lst-row{border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg-elevated); padding:10px 12px; margin-bottom:8px;}
+  .lst-front{font-weight:800; font-size:1.02rem; line-height:1.4; overflow-wrap:break-word;}
+  .lst-back{margin-top:4px; font-size:.92rem; line-height:1.55; overflow-wrap:break-word;}
+  .lst-back .cb-h{display:block; font-weight:800; font-size:1.05em; color:var(--accent); line-height:1.4; margin-top:.5em;}
+  .lst-back .cb-sec:first-child .cb-h{margin-top:0;}
+  .lst-meta{margin-top:6px; font-size:.72rem; color:var(--text-sub);}
+  .lst-imp{color:var(--accent); font-weight:800;}
+  .lst-ex{margin-top:6px;}
+  .lst-badges{display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; align-items:flex-start;}
+  .lst-badges .badges{justify-content:flex-start;}
+  .lst-badges .badge-group{justify-content:flex-start;}
   #dgBody{flex:1; min-height:0; overflow-y:auto;}
   .quiz-reveal.show{display:flex;}
   .quiz-reveal-label{font-size:.72rem; font-weight:800; margin-bottom:8px;}
@@ -1174,15 +1174,15 @@
 }
 /* 一覧表示：行は表・裏の2列。裏は長い場合2行で切って上部だけ見せる。
    タップで行が開き、裏の全文と類義語などの詳細が出る */
-.lv-row{display:grid; grid-template-columns:minmax(0,40%) minmax(0,1fr) 14px; gap:4px 8px; align-items:start; cursor:pointer;}
-.lv-front{font-size:.92rem; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
-.lv-back{margin-top:0; font-size:.85rem; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
-.lv-row[aria-expanded="true"] .lv-front,
-.lv-row[aria-expanded="true"] .lv-back{display:block; -webkit-line-clamp:unset;}
-.lv-chevron{align-self:center; text-align:center;}
-.lv-row[aria-expanded="true"] .lv-chevron{transform:rotate(90deg);}
-.lv-detail{display:none; grid-column:1 / -1; border-top:1px solid var(--border); padding-top:8px;}
-.lv-row[aria-expanded="true"] .lv-detail{display:block;}
+.lst-row{display:grid; grid-template-columns:minmax(0,40%) minmax(0,1fr) 14px; gap:4px 8px; align-items:start; cursor:pointer;}
+.lst-front{font-size:.92rem; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
+.lst-back{margin-top:0; font-size:.85rem; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
+.lst-row[aria-expanded="true"] .lst-front,
+.lst-row[aria-expanded="true"] .lst-back{display:block; -webkit-line-clamp:unset;}
+.lst-chevron{align-self:center; text-align:center;}
+.lst-row[aria-expanded="true"] .lst-chevron{transform:rotate(90deg);}
+.lst-detail{display:none; grid-column:1 / -1; border-top:1px solid var(--border); padding-top:8px;}
+.lst-row[aria-expanded="true"] .lst-detail{display:block;}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -1555,10 +1555,10 @@
 
   <section id="screen-list" class="screen">
     <header class="quiz-header">
-      <button type="button" class="icon-btn" id="lvClose">✕ 終了</button>
-      <div class="progress" id="lvProg"></div>
+      <button type="button" class="icon-btn" id="lstClose">✕ 終了</button>
+      <div class="progress" id="lstProg"></div>
     </header>
-    <div id="lvBody"></div>
+    <div id="lstBody"></div>
   </section>
 
   <section id="screen-ad" class="screen">
@@ -5662,7 +5662,7 @@ function backHtml(w){
   if(structuredBook) h = structuredHtml(t);
   else if(String(t).indexOf(';') !== -1 || String(t).indexOf('；') !== -1) h = semiHtml(t);
   else h = escA(t);
-  return '<div class="lv-back"' + (capPre && !structuredBook ? ' style="white-space:pre-line"' : '') + '>' + h + '</div>';
+  return '<div class="lst-back"' + (capPre && !structuredBook ? ' style="white-space:pre-line"' : '') + '>' + h + '</div>';
 }
 /* タップで開く詳細部分（例文・成り立ち・語呂・コア・類義語/反対語・#id等）。
    初期表示では作らず、初めて開くときにだけ生成する（軽量化のため） */
@@ -5682,38 +5682,38 @@ function detailHtml(w){
     if(sec) meta += ' ・S' + sec;
   }
   var extra = '';
-  if(w.ex) extra += '<div class="lv-ex ex-phrase"><span class="ex-tag">例文</span>' + escA(w.ex) + (w.exj ? '<span class="ex-trans">' + escA(w.exj) + '</span>' : '') + '</div>';
-  if(w.etym) extra += '<div class="lv-ex ex-etym"><span class="ex-tag">成り立ち</span>' + escA(w.etym) + '</div>';
-  if(w.goro) extra += '<div class="lv-ex ex-etym"><span class="ex-tag">語呂</span>' + escA(w.goro) + '</div>';
-  if(w.core && isKobun315) extra += '<div class="lv-ex ex-core"><span class="ex-tag">コアイメージ</span>' + semiHtml(w.core) + '</div>';
-  if(curBook === 'coffee' && w.why) extra += '<div class="lv-ex ex-etym">💡 なぜこの味？ ' + escA(w.why) + '</div>';
-  if(w.syn) extra += '<div class="lv-badges"><span class="related-label">= 類義語</span><div class="badges">' + badgeGroupsHtml(w.syn, 'badge-syn') + '</div></div>';
-  if(w.ant) extra += '<div class="lv-badges"><span class="related-label">↔ 反対語</span><div class="badges">' + badgeGroupsHtml(w.ant, 'badge-ant') + '</div></div>';
+  if(w.ex) extra += '<div class="lst-ex ex-phrase"><span class="ex-tag">例文</span>' + escA(w.ex) + (w.exj ? '<span class="ex-trans">' + escA(w.exj) + '</span>' : '') + '</div>';
+  if(w.etym) extra += '<div class="lst-ex ex-etym"><span class="ex-tag">成り立ち</span>' + escA(w.etym) + '</div>';
+  if(w.goro) extra += '<div class="lst-ex ex-etym"><span class="ex-tag">語呂</span>' + escA(w.goro) + '</div>';
+  if(w.core && isKobun315) extra += '<div class="lst-ex ex-core"><span class="ex-tag">コアイメージ</span>' + semiHtml(w.core) + '</div>';
+  if(curBook === 'coffee' && w.why) extra += '<div class="lst-ex ex-etym">💡 なぜこの味？ ' + escA(w.why) + '</div>';
+  if(w.syn) extra += '<div class="lst-badges"><span class="related-label">= 類義語</span><div class="badges">' + badgeGroupsHtml(w.syn, 'badge-syn') + '</div></div>';
+  if(w.ant) extra += '<div class="lst-badges"><span class="related-label">↔ 反対語</span><div class="badges">' + badgeGroupsHtml(w.ant, 'badge-ant') + '</div></div>';
   return extra
-    + '<div class="lv-meta">' + escA(meta)
-    + (badge ? ' <span class="lv-imp">' + escA(badge) + '</span>' : '')
-    + (priTxt ? ' <span class="lv-imp">' + escA(priTxt) + '</span>' : '')
+    + '<div class="lst-meta">' + escA(meta)
+    + (badge ? ' <span class="lst-imp">' + escA(badge) + '</span>' : '')
+    + (priTxt ? ' <span class="lst-imp">' + escA(priTxt) + '</span>' : '')
     + '</div>';
 }
 /* 行の初期表示は表・裏だけ（裏は長い場合CSSで上部のみ2行に絞る）。
    詳細は空のまま置き、タップで初めて中身を作る */
 function rowHtml(w, idx){
-  return '<div class="lv-row" role="button" tabindex="0" aria-expanded="false" data-lv-i="' + idx + '">'
-    + '<div class="lv-front">' + escA(w.en) + '</div>'
+  return '<div class="lst-row" role="button" tabindex="0" aria-expanded="false" data-lst-i="' + idx + '">'
+    + '<div class="lst-front">' + escA(w.en) + '</div>'
     + backHtml(w)
-    + '<span class="lv-chevron" aria-hidden="true">›</span>'
-    + '<div class="lv-detail"></div>'
+    + '<span class="lst-chevron" aria-hidden="true">›</span>'
+    + '<div class="lst-detail"></div>'
     + '</div>';
 }
 /* 行の開閉。初めて開くときだけ詳細を生成する */
 function toggleListRow(row){
   if(!row) return;
   var open = row.getAttribute('aria-expanded') === 'true';
-  if(!open && !row.getAttribute('data-lv-built')){
-    var w = listPoolData && listPoolData[+row.getAttribute('data-lv-i')];
+  if(!open && !row.getAttribute('data-lst-built')){
+    var w = listPoolData && listPoolData[+row.getAttribute('data-lst-i')];
     if(w){
-      row.querySelector('.lv-detail').innerHTML = detailHtml(w);
-      row.setAttribute('data-lv-built', '1');
+      row.querySelector('.lst-detail').innerHTML = detailHtml(w);
+      row.setAttribute('data-lst-built', '1');
     }
   }
   row.setAttribute('aria-expanded', open ? 'false' : 'true');
@@ -5726,24 +5726,24 @@ function renderList(pool, total){
   listPoolData = pool;
   var note = 'ブック順で表示しています';
   if(pool.length < total) note += '（選択中のセクションのみ：全' + total + '語中' + pool.length + '語）';
-  $('lvBody').innerHTML =
+  $('lstBody').innerHTML =
     '<div class="fl-title">📋 ' + escA(bookLabel()) + '（全' + pool.length + '語）</div>'
     + '<p class="fl-note">' + escA(note) + '</p>'
-    + '<p class="fl-note" id="lvProg2">表示中… 0/' + pool.length + '語</p>'
-    + '<div class="lv-list" id="lvList"></div>'
-    + '<div class="fl-rbtns"><button type="button" class="start-btn" id="lvBack">ホームに戻る</button></div>';
-  $('lvBack').addEventListener('click', function(){ listToken++; showScreen('settings'); });
+    + '<p class="fl-note" id="lstProg2">表示中… 0/' + pool.length + '語</p>'
+    + '<div class="lst-list" id="lstList"></div>'
+    + '<div class="fl-rbtns"><button type="button" class="start-btn" id="lstBack">ホームに戻る</button></div>';
+  $('lstBack').addEventListener('click', function(){ listToken++; showScreen('settings'); });
   var CHUNK = 200;
   var i = 0;
-  var listEl = $('lvList');
+  var listEl = $('lstList');
   /* 行タップで詳細を開閉（キーボードの Enter / Space も同じ） */
   listEl.addEventListener('click', function(ev){
-    var row = ev.target && ev.target.closest ? ev.target.closest('.lv-row') : null;
+    var row = ev.target && ev.target.closest ? ev.target.closest('.lst-row') : null;
     if(row && listEl.contains(row)) toggleListRow(row);
   });
   listEl.addEventListener('keydown', function(ev){
     if(ev.key !== 'Enter' && ev.key !== ' ') return;
-    var row = ev.target && ev.target.closest ? ev.target.closest('.lv-row') : null;
+    var row = ev.target && ev.target.closest ? ev.target.closest('.lst-row') : null;
     if(row && listEl.contains(row)){ ev.preventDefault(); toggleListRow(row); }
   });
   function step(){
@@ -5754,7 +5754,7 @@ function renderList(pool, total){
       for(var j = i; j < end; j++) html += rowHtml(pool[j], j);
       listEl.insertAdjacentHTML('beforeend', html);
       i = end;
-      var p = $('lvProg2');
+      var p = $('lstProg2');
       if(p) p.textContent = (i < pool.length) ? ('表示中… ' + i + '/' + pool.length + '語') : '';
       if(i < pool.length) setTimeout(step, 0);
     }catch(e){ showListError(); }
@@ -5763,15 +5763,15 @@ function renderList(pool, total){
 }
 function showListError(){
   listToken++;
-  $('lvProg').textContent = '一覧表示';
-  $('lvBody').innerHTML = '<div class="fl-title">📋 一覧表示</div><p class="fl-note">データの読み込みに失敗しました。通信環境を確認してもう一度お試しください。</p><div class="fl-rbtns"><button type="button" class="start-btn" id="lvBack">ホームに戻る</button></div>';
-  $('lvBack').addEventListener('click', function(){ showScreen('settings'); });
+  $('lstProg').textContent = '一覧表示';
+  $('lstBody').innerHTML = '<div class="fl-title">📋 一覧表示</div><p class="fl-note">データの読み込みに失敗しました。通信環境を確認してもう一度お試しください。</p><div class="fl-rbtns"><button type="button" class="start-btn" id="lstBack">ホームに戻る</button></div>';
+  $('lstBack').addEventListener('click', function(){ showScreen('settings'); });
 }
 function openList(){
   listToken++;
   showScreen('list');
-  $('lvProg').textContent = '一覧表示';
-  $('lvBody').innerHTML = '<div class="fl-title">📋 一覧表示</div><p class="fl-note">読み込み中…</p>';
+  $('lstProg').textContent = '一覧表示';
+  $('lstBody').innerHTML = '<div class="fl-title">📋 一覧表示</div><p class="fl-note">読み込み中…</p>';
   /* 「読み込み中…」を一度描画させてから処理を始める。
      データがキャッシュ済みだと fetch が即解決し、描画の機会がないまま
      重い一覧生成に入って画面が真っ白に見えるため */
@@ -5781,8 +5781,8 @@ function openList(){
     try{
       var pool = listPool(list);
       if(!pool.length){
-        $('lvBody').innerHTML = '<div class="fl-title">📋 一覧表示</div><p class="fl-note">選択中のセクションに単語がありません。セクションを選んでください。</p><div class="fl-rbtns"><button type="button" class="start-btn" id="lvBack">ホームに戻る</button></div>';
-        $('lvBack').addEventListener('click', function(){ showScreen('settings'); });
+        $('lstBody').innerHTML = '<div class="fl-title">📋 一覧表示</div><p class="fl-note">選択中のセクションに単語がありません。セクションを選んでください。</p><div class="fl-rbtns"><button type="button" class="start-btn" id="lstBack">ホームに戻る</button></div>';
+        $('lstBack').addEventListener('click', function(){ showScreen('settings'); });
         return;
       }
       renderList(pool, list.length);
@@ -5796,7 +5796,7 @@ function openList(){
   }, 30);
 }
 var lb = $('listBtn'); if(lb) lb.addEventListener('click', openList);
-var lc = $('lvClose'); if(lc) lc.addEventListener('click', function(){ listToken++; showScreen('settings'); });
+var lc = $('lstClose'); if(lc) lc.addEventListener('click', function(){ listToken++; showScreen('settings'); });
 })();
 
 /* ================= 広告ゲート + ホーム広告 ================= */
