@@ -543,6 +543,19 @@
   #screen-card .card-text.structured{font-family:var(--font-sans); font-weight:500; font-size:clamp(.95rem,4.3vw,1.12rem); line-height:1.7; text-align:left; width:100%;}
   #screen-card .card-text.structured .cb-h{display:block; font-weight:800; font-size:1.15em; color:var(--accent); line-height:1.4; margin-top:.6em;}
   #screen-card .card-text.structured .cb-sec:first-child .cb-h{margin-top:0;}
+  /* 百人一首: 表の和歌は行間を広げ、裏面(作者/全訳/入試ポイント)は左寄せで構造化 */
+  #screen-card .card-text.hy-poem{line-height:1.95; letter-spacing:.05em;}
+  #screen-card .card-text.hy-back{font-family:var(--font-sans); font-weight:500; font-size:clamp(.98rem,4.4vw,1.12rem); line-height:1.75; text-align:left; width:100%;}
+  .hy-author{font-size:.85em; font-weight:700; color:var(--text-sub); letter-spacing:.08em;}
+  .hy-sec{margin-top:1.05em;}
+  .hy-h{display:inline-block; font-weight:800; font-size:.78em; line-height:1.5; color:var(--accent); border:1.3px solid var(--accent); border-radius:20px; padding:0 10px; margin-bottom:.45em; letter-spacing:.08em;}
+  .hy-sec p{margin:0;}
+  .hy-point{background:color-mix(in srgb, var(--accent) 8%, transparent); border:1px solid color-mix(in srgb, var(--accent) 30%, transparent); border-radius:12px; padding:10px 12px;}
+  .hy-point .hy-h{background:var(--accent); border-color:transparent; color:var(--btn-text);}
+  .lst-back.hy-back{line-height:1.7;}
+  .lst-back .hy-sec{margin-top:.7em;}
+  .lst-back .hy-point{padding:8px 10px;}
+  #quizRevealAnswer.hy-back, .quiz-question.hy-back{font-family:var(--font-sans); font-weight:500; font-size:1rem; line-height:1.75; text-align:left;}
 
   /* ---- テストモード ---- */
   .quiz-header{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;}
@@ -2824,7 +2837,7 @@ document.getElementById('tipsCloseBtn').addEventListener('click', ()=>{ document
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
-  {date:'2026-12-09', items:['新しい本「百人一首」（小倉百人一首・全100首）を国語タブに追加。表に和歌、裏に作者・全訳と入試ポイント（掛詞・係り結び・助動詞など）を表示します']},
+  {date:'2026-12-09', items:['新しい本「百人一首」（小倉百人一首・全100首）を国語タブに追加。表に和歌、裏に作者・全訳と入試ポイント（掛詞・係り結び・助動詞など）を表示します', '百人一首のカード裏面を見やすく整えた（作者・全訳・入試ポイントを見出し付きで表示）']},
   {date:'2026-12-07', items:['「重要古文単語315」に優先度（高★★★／中★★／低★）を追加。設定で表示・非表示を選べます', '「重要古文単語315」のカード裏面に英語のコアイメージを表示', '類義語・反対語などの「;」区切りを改行して表示するようにした']},
   {date:'2026-12-07', items:['「数学フラッシュ計算」を追加（中学数学〜数学III・Cの7範囲からランダム出題、電卓風キーで即入力。最後に正答率と平均回答時間を表示）', '前置詞穴埋めゲームを追加（熟語ターゲット1000から出題、日本語の意味と空欄付きフレーズ、前置詞をabc順のボタンから選ぶ）', '前置詞穴埋めの選択肢を4列の均等幅にしてスクロールなしで遊べるようにし、回答後にバトル風の解説ポップアップを追加、to を不定詞と前置詞で分けて出題']},
   {date:'2026-12-06', items:['新しい本「生物」（生物基礎・生物の重要用語390語・10単元）を追加']},
@@ -2877,9 +2890,22 @@ function structuredHtml(text){
     return '<div class="cb-sec">' + escA(line) + '</div>';
   }).join('');
 }
-function setCardText(el, text, structured, capPre){
+/* 百人一首の裏面: 「作者：○○／【全訳】…／【入試ポイント】…」を見出し付きブロックに整形 */
+function hyakuninBackHtml(text){
+  return String(text).split('\n').map(line => {
+    let m = line.match(/^作者[：:]\s*(.+)$/);
+    if(m) return '<div class="hy-author">作者：' + escA(m[1]) + '</div>';
+    m = line.match(/^【(全訳|入試ポイント)】\s*([\s\S]*)$/);
+    if(m) return '<div class="hy-sec' + (m[1] === '入試ポイント' ? ' hy-point' : '') + '"><span class="hy-h">' + m[1] + '</span><p>' + escA(m[2]) + '</p></div>';
+    return line ? '<div class="hy-sec"><p>' + escA(line) + '</p></div>' : '';
+  }).join('');
+}
+function setCardText(el, text, structured, capPre, hyMode){
   el.classList.toggle('structured', !!structured);
-  if(structured){ el.innerHTML = structuredHtml(text); el.style.whiteSpace = ''; }
+  el.classList.toggle('hy-back', hyMode === 'back');
+  el.classList.toggle('hy-poem', hyMode === 'poem');
+  if(hyMode === 'back'){ el.innerHTML = hyakuninBackHtml(text); el.style.whiteSpace = ''; }
+  else if(structured){ el.innerHTML = structuredHtml(text); el.style.whiteSpace = ''; }
   else if(String(text).indexOf(';') !== -1 || String(text).indexOf('；') !== -1){ el.innerHTML = semiHtml(text); el.style.whiteSpace = capPre; }
   else{ el.textContent = text; el.style.whiteSpace = capPre; }
 }
@@ -2899,8 +2925,10 @@ function renderCard(){
   const back  = state.direction === 'ja-en' ? word.en : word.ja;
   const capPre = (curBook === 'capital' || curBook === 'coffee' || curBook === 'hyakunin' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math') ? 'pre-line' : '';
   const structuredBook = (curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai');
-  setCardText(document.getElementById('frontText'), front, structuredBook && state.direction === 'ja-en', capPre);
-  setCardText(document.getElementById('backText'), back, structuredBook && state.direction !== 'ja-en', capPre);
+  const hyModeFront = curBook === 'hyakunin' ? (state.direction === 'ja-en' ? 'back' : 'poem') : '';
+  const hyModeBack = curBook === 'hyakunin' ? (state.direction === 'ja-en' ? 'poem' : 'back') : '';
+  setCardText(document.getElementById('frontText'), front, structuredBook && state.direction === 'ja-en', capPre, hyModeFront);
+  setCardText(document.getElementById('backText'), back, structuredBook && state.direction !== 'ja-en', capPre, hyModeBack);
 
   const impText = word.imp === '***' ? '★★★' : word.imp === '**' ? '★★' : word.imp === '*' ? '★' : '';
   document.getElementById('impBadgeFront').textContent = impText;
@@ -3110,8 +3138,16 @@ function renderQuizQuestion(){
   const subField = state.direction === 'ja-en' ? 'ja' : 'en';
   const questionText = word[subField];
 
-  document.getElementById('quizQuestion').textContent = questionText;
-  document.getElementById('quizQuestion').style.whiteSpace = (curBook === 'capital' || curBook === 'coffee' || curBook === 'hyakunin' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math') ? 'pre-line' : '';
+  const quizQEl = document.getElementById('quizQuestion');
+  if(curBook === 'hyakunin' && subField === 'ja'){
+    quizQEl.innerHTML = hyakuninBackHtml(questionText);
+    quizQEl.classList.add('hy-back');
+    quizQEl.style.whiteSpace = '';
+  } else {
+    quizQEl.textContent = questionText;
+    quizQEl.classList.remove('hy-back');
+    quizQEl.style.whiteSpace = (curBook === 'capital' || curBook === 'coffee' || curBook === 'hyakunin' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math') ? 'pre-line' : '';
+  }
   document.getElementById('quizProgressText').textContent = `${quizState.index+1} / ${quizState.deck.length}`;
 
   const noneCorrect = Math.random() < 0.15;
@@ -3196,8 +3232,16 @@ function finishQuizQuestion(pickedBtn){
   else if(isCorrect){ label.textContent = '正解！'; label.className = 'quiz-reveal-label ok'; }
   else { label.textContent = '不正解'; label.className = 'quiz-reveal-label ng'; }
 
-  document.getElementById('quizRevealAnswer').innerHTML = semiHtml(word[answerField]);
-  document.getElementById('quizRevealAnswer').style.whiteSpace = (curBook === 'capital' || curBook === 'coffee' || curBook === 'hyakunin' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math') ? 'pre-line' : '';
+  const revealEl = document.getElementById('quizRevealAnswer');
+  if(curBook === 'hyakunin' && answerField === 'ja'){
+    revealEl.innerHTML = hyakuninBackHtml(word.ja);
+    revealEl.classList.add('hy-back');
+    revealEl.style.whiteSpace = '';
+  } else {
+    revealEl.innerHTML = semiHtml(word[answerField]);
+    revealEl.classList.remove('hy-back');
+    revealEl.style.whiteSpace = (curBook === 'capital' || curBook === 'coffee' || curBook === 'hyakunin' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math') ? 'pre-line' : '';
+  }
   document.getElementById('quizRevealTime').textContent = `回答時間: ${elapsed}秒`;
 
   const related = document.getElementById('quizRelatedArea');
@@ -5780,10 +5824,11 @@ function backHtml(w){
   var capPre = (curBook === 'capital' || curBook === 'coffee' || curBook === 'hyakunin' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math');
   var t = w.ja;
   var h;
-  if(structuredBook) h = structuredHtml(t);
+  if(curBook === 'hyakunin') h = hyakuninBackHtml(t);
+  else if(structuredBook) h = structuredHtml(t);
   else if(String(t).indexOf(';') !== -1 || String(t).indexOf('；') !== -1) h = semiHtml(t);
   else h = escA(t);
-  return '<div class="lst-back"' + (capPre && !structuredBook ? ' style="white-space:pre-line"' : '') + '>' + h + '</div>';
+  return '<div class="lst-back' + (curBook === 'hyakunin' ? ' hy-back' : '') + '"' + (capPre && !structuredBook && curBook !== 'hyakunin' ? ' style="white-space:pre-line"' : '') + '>' + h + '</div>';
 }
 /* タップで開く詳細部分（例文・成り立ち・語呂・コア・類義語/反対語・#id等）。
    初期表示では作らず、初めて開くときにだけ生成する（軽量化のため） */
