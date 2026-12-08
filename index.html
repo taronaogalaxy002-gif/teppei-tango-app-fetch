@@ -1228,6 +1228,54 @@
   .bz-rev-t{font-weight:800; font-size:1.02rem; overflow-wrap:break-word;}
   .bz-rev-cat{color:var(--text-sub); font-size:.8rem; font-weight:700;}
   .bz-rev-pick{font-size:.9rem; margin-top:4px; line-height:1.6;}
+
+  /* --- B'z発売日当て：恐竜の卵サバイバル演出 --- */
+  #screen-bzdate.bz-danger{background:radial-gradient(120% 70% at 50% 0%, rgba(150,25,18,.38), transparent 60%), linear-gradient(180deg, rgba(70,8,8,.28), transparent 55%);}
+  .bz-stockbar{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:2px 2px 8px; padding:8px 12px; border:1px solid var(--border); border-radius:var(--radius); background:var(--bg-elevated);}
+  .bz-stocklabel{font-weight:800; font-size:.92rem;}
+  .bz-stocknum{font-weight:900; font-size:1.35rem; line-height:1; font-variant-numeric:tabular-nums;}
+  .bz-stocknum small{font-size:.8rem; font-weight:800; color:var(--text-sub); margin-left:2px;}
+  .bz-stage{position:relative; overflow:hidden; border:1px solid var(--border); border-radius:var(--radius); margin-bottom:10px; padding:12px 10px 8px; min-height:118px;
+    background:radial-gradient(90% 120% at 50% 115%, rgba(175,142,76,.35), transparent 62%), linear-gradient(180deg, var(--bg-elevated), var(--bg-card-back));}
+  .bz-stage.bz-danger{border-color:#a93226; background:radial-gradient(90% 120% at 50% 115%, rgba(192,57,43,.5), transparent 65%), linear-gradient(180deg, #3a0d0d, #1c0505); color:#f6e3dd;}
+  .bz-stage-cap{position:relative; z-index:2; text-align:center; font-size:.8rem; font-weight:700; color:var(--text-sub); margin-bottom:4px;}
+  .bz-stage.bz-danger .bz-stage-cap{color:#f0b7ac; font-weight:900;}
+  .bz-pile{position:relative; z-index:1; display:flex; flex-wrap:wrap-reverse; justify-content:center; align-content:flex-start; max-width:430px; margin:0 auto; padding:0 14px;}
+  .bz-mound{position:absolute; left:6%; right:6%; bottom:2px; height:34px; border-radius:50%; background:radial-gradient(50% 100% at 50% 100%, rgba(122,90,48,.55), rgba(122,90,48,0) 72%);}
+  .bz-egg{position:relative; flex:0 0 auto; width:27px; height:35px; margin:0 -4px -9px; border-radius:50% 50% 50% 50% / 62% 62% 38% 38%;
+    background:
+      radial-gradient(circle at 32% 30%, rgba(255,252,240,.95) 0 18%, rgba(255,252,240,0) 42%),
+      radial-gradient(circle at 68% 58%, rgba(101,78,38,.55) 0 7%, rgba(101,78,38,0) 13%),
+      radial-gradient(circle at 38% 72%, rgba(101,78,38,.45) 0 6%, rgba(101,78,38,0) 12%),
+      radial-gradient(circle at 78% 32%, rgba(122,96,52,.4) 0 5%, rgba(122,96,52,0) 11%),
+      linear-gradient(155deg, #f3e5c3 0%, #ddc491 48%, #b3945e 100%);
+    box-shadow:inset -5px -7px 9px rgba(90,64,28,.35), 0 2px 3px rgba(0,0,0,.25);}
+  .bz-pile .bz-egg:nth-child(3n){transform:rotate(-9deg) translateY(2px);}
+  .bz-pile .bz-egg:nth-child(3n+1){transform:rotate(7deg);}
+  .bz-pile .bz-egg:nth-child(4n){filter:brightness(.92) saturate(1.15);}
+  .bz-pile .bz-egg:nth-child(5n){filter:brightness(1.06) hue-rotate(-8deg);}
+  .bz-stage.bz-mid .bz-pile{transform:scale(.94); transform-origin:50% 100%;}
+  .bz-stage.bz-low .bz-pile{transform:scale(.86); transform-origin:50% 100%; filter:saturate(.85);}
+  .bz-eggs{display:grid; grid-template-columns:repeat(12, 1fr); gap:5px 2px; justify-items:center; max-width:430px; margin:2px auto 4px;}
+  .bz-eggs .bz-egg{width:21px; height:27px; margin:0;}
+  .bz-stage.bz-danger .bz-eggs{grid-template-columns:repeat(10, 1fr);}
+  .bz-stage.bz-danger .bz-egg{width:27px; height:35px; filter:saturate(.72) brightness(.94);}
+  .bz-egg-crack::after{content:""; position:absolute; inset:8% 12%; opacity:.75;
+    background:
+      linear-gradient(112deg, transparent 46%, rgba(70,42,20,.9) 47% 49%, transparent 50%),
+      linear-gradient(38deg, transparent 55%, rgba(70,42,20,.8) 56% 58%, transparent 59%),
+      linear-gradient(160deg, transparent 38%, rgba(70,42,20,.7) 39% 41%, transparent 42%);}
+  .bz-loss-float{position:absolute; z-index:3; right:14px; top:26px; font-weight:900; font-size:1.25rem; color:#c0392b; text-shadow:0 1px 0 rgba(255,255,255,.65); animation:bzLossFloat .85s ease-out forwards; pointer-events:none;}
+  .bz-loss-float.bz-perfect{color:#2f7a3c;}
+  @keyframes bzLossFloat{0%{opacity:0; transform:translateY(8px) scale(.9);} 25%{opacity:1;} 100%{opacity:0; transform:translateY(-24px) scale(1.08);}}
+  .bz-stage.bz-shake{animation:bzShake .45s ease-in-out;}
+  @keyframes bzShake{0%,100%{transform:translateX(0);} 25%{transform:translateX(-4px);} 55%{transform:translateX(4px);} 80%{transform:translateX(-2px);}}
+  .bz-stage.bz-glow{box-shadow:0 0 0 2px rgba(61,158,77,.55), 0 0 22px rgba(61,158,77,.45);}
+  .bz-egg.bz-egg-pop{animation:bzEggPop .55s ease-in-out;}
+  @keyframes bzEggPop{0%{transform:scale(1);} 40%{transform:scale(1.22) translateY(-5px);} 100%{transform:scale(1);}}
+  .bz-pop-loss{margin-top:10px; padding:9px 10px; border-radius:var(--radius-sm); background:rgba(192,57,43,.12); font-weight:800; line-height:1.65;}
+  .bz-pop-loss.bz-perfect{background:rgba(61,158,77,.16); color:#2f7a3c;}
+  .bz-result-big{font-size:1.55rem; font-weight:900; text-align:center; line-height:1.5;}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -3834,7 +3882,7 @@ const Act = {
     if(r.kind === 'card') return r.book + ' カード' + r.questions + '枚';
     if(r.kind === 'flash') return r.book + ' フラッシュ計算' + r.questions + '問（正解' + r.correct + '）';
     if(r.kind === 'prep') return r.book + ' 前置詞穴埋め' + r.questions + '問（正解' + r.correct + '）';
-    if(r.kind === 'bzdate') return "B'z発売日当て " + r.questions + '問（正解' + r.correct + '）';
+    if(r.kind === 'bzdate') return "B'z発売日当て 卵サバイバル " + r.questions + '問耐えた（完全正解' + r.correct + '）';
     if(r.kind === 'diag'){
       let s = '語彙力診断 ' + r.questions + '問（正解' + r.correct;
       if(typeof r.est === 'number' && Number.isFinite(r.est)) s += '・推定約' + r.est.toLocaleString() + '語';
@@ -5857,9 +5905,11 @@ var lc = $('lstClose'); if(lc) lc.addEventListener('click', function(){ listToke
 
 /* ================= B'z発売日当て ================= */
 /* B'z公式サイトのディスコグラフィーから取得したシングル54・アルバム23・
-   ベスト9・ミニ6の計92件（題名・発売年月日）を埋め込み、10問ラウンドで
-   年→月→日の3ステップ数字選択で発売日を当てる。回数は既存3モードと
-   共通プール（結果表示時に1回消費、途中でやめたら消費しない）。 */
+   ベスト9・ミニ6の計92件（題名・発売年月日）を埋め込み、年→月→日の
+   3ステップ数字選択で発売日を当てる恐竜の卵サバイバル。卵1000個から
+   開始し、回答日と発売日の差（日数）だけ卵が消え、尽きたら終了。
+   回数は既存モードと共通プール（ゲームオーバー時に1回消費、
+   途中でやめたら消費しない）。 */
 (function(){
 'use strict';
 function $(id){ return document.getElementById(id); }
@@ -5867,17 +5917,17 @@ function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(
 function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
 
 var BZ_DATA = [{"c":"シングル","t":"だからその手を離して","y":1988,"m":9,"d":21},{"c":"シングル","t":"君の中で踊りたい","y":1989,"m":5,"d":21},{"c":"シングル","t":"LADY-GO-ROUND","y":1990,"m":2,"d":21},{"c":"シングル","t":"BE THERE","y":1990,"m":5,"d":25},{"c":"シングル","t":"太陽のKomachi Angel","y":1990,"m":6,"d":13},{"c":"シングル","t":"Easy Come, Easy Go!","y":1990,"m":10,"d":3},{"c":"シングル","t":"愛しい人よGood Night...","y":1990,"m":10,"d":24},{"c":"シングル","t":"LADY NAVIGATION","y":1991,"m":3,"d":27},{"c":"シングル","t":"ALONE","y":1991,"m":10,"d":30},{"c":"シングル","t":"BLOWIN'","y":1992,"m":5,"d":27},{"c":"シングル","t":"ZERO","y":1992,"m":10,"d":7},{"c":"シングル","t":"愛のままにわがままに 僕は君だけを傷つけない","y":1993,"m":3,"d":17},{"c":"シングル","t":"裸足の女神","y":1993,"m":6,"d":2},{"c":"シングル","t":"Don't Leave Me","y":1994,"m":2,"d":9},{"c":"シングル","t":"MOTEL","y":1994,"m":11,"d":21},{"c":"シングル","t":"ねがい","y":1995,"m":5,"d":31},{"c":"シングル","t":"love me, I love you","y":1995,"m":7,"d":7},{"c":"シングル","t":"LOVE PHANTOM","y":1995,"m":10,"d":11},{"c":"シングル","t":"ミエナイチカラ ～INVISIBLE ONE～ / MOVE","y":1996,"m":3,"d":6},{"c":"シングル","t":"Real Thing Shakes","y":1996,"m":5,"d":15},{"c":"シングル","t":"FIREBALL","y":1997,"m":3,"d":5},{"c":"シングル","t":"Calling","y":1997,"m":7,"d":9},{"c":"シングル","t":"Liar! Liar!","y":1997,"m":10,"d":8},{"c":"シングル","t":"さまよえる蒼い弾丸","y":1998,"m":4,"d":8},{"c":"シングル","t":"HOME","y":1998,"m":7,"d":8},{"c":"シングル","t":"ギリギリchop","y":1999,"m":6,"d":9},{"c":"シングル","t":"今夜月の見える丘に","y":2000,"m":2,"d":9},{"c":"シングル","t":"May","y":2000,"m":5,"d":24},{"c":"シングル","t":"juice","y":2000,"m":7,"d":12},{"c":"シングル","t":"RING","y":2000,"m":10,"d":4},{"c":"シングル","t":"ultra soul","y":2001,"m":3,"d":14},{"c":"シングル","t":"GOLD","y":2001,"m":8,"d":8},{"c":"シングル","t":"熱き鼓動の果て","y":2002,"m":6,"d":5},{"c":"シングル","t":"IT'S SHOWTIME!!","y":2003,"m":3,"d":26},{"c":"シングル","t":"野性のENERGY","y":2003,"m":7,"d":16},{"c":"シングル","t":"BANZAI","y":2004,"m":5,"d":5},{"c":"シングル","t":"ARIGATO","y":2004,"m":9,"d":1},{"c":"シングル","t":"愛のバクダン","y":2005,"m":3,"d":9},{"c":"シングル","t":"OCEAN","y":2005,"m":8,"d":10},{"c":"シングル","t":"衝動","y":2006,"m":1,"d":25},{"c":"シングル","t":"ゆるぎないものひとつ","y":2006,"m":4,"d":12},{"c":"シングル","t":"SPLASH!","y":2006,"m":6,"d":7},{"c":"シングル","t":"永遠の翼","y":2007,"m":5,"d":9},{"c":"シングル","t":"SUPER LOVE SONG","y":2007,"m":10,"d":3},{"c":"シングル","t":"BURN -フメツノフェイス-","y":2008,"m":4,"d":16},{"c":"シングル","t":"イチブトゼンブ / DIVE","y":2009,"m":8,"d":5},{"c":"シングル","t":"MY LONELY TOWN","y":2009,"m":10,"d":14},{"c":"シングル","t":"さよなら傷だらけの日々よ","y":2011,"m":4,"d":13},{"c":"シングル","t":"Don't Wanna Lie","y":2011,"m":6,"d":1},{"c":"シングル","t":"GO FOR IT, BABY -キオクの山脈-","y":2012,"m":4,"d":4},{"c":"シングル","t":"有頂天","y":2015,"m":1,"d":14},{"c":"シングル","t":"RED","y":2015,"m":6,"d":10},{"c":"シングル","t":"声明 / Still Alive","y":2017,"m":6,"d":14},{"c":"シングル","t":"STARS","y":2023,"m":7,"d":12},{"c":"アルバム","t":"B'z","y":1988,"m":9,"d":21},{"c":"アルバム","t":"OFF THE LOCK","y":1989,"m":5,"d":21},{"c":"アルバム","t":"BREAK THROUGH","y":1990,"m":2,"d":21},{"c":"アルバム","t":"RISKY","y":1990,"m":11,"d":7},{"c":"アルバム","t":"IN THE LIFE","y":1991,"m":11,"d":27},{"c":"アルバム","t":"RUN","y":1992,"m":10,"d":28},{"c":"アルバム","t":"The 7th Blues","y":1994,"m":3,"d":2},{"c":"アルバム","t":"LOOSE","y":1995,"m":11,"d":22},{"c":"アルバム","t":"SURVIVE","y":1997,"m":11,"d":19},{"c":"アルバム","t":"Brotherhood","y":1999,"m":7,"d":14},{"c":"アルバム","t":"ELEVEN","y":2000,"m":12,"d":6},{"c":"アルバム","t":"GREEN","y":2002,"m":7,"d":3},{"c":"アルバム","t":"BIG MACHINE","y":2003,"m":9,"d":17},{"c":"アルバム","t":"THE CIRCLE","y":2005,"m":4,"d":6},{"c":"アルバム","t":"MONSTER","y":2006,"m":6,"d":28},{"c":"アルバム","t":"ACTION","y":2007,"m":12,"d":5},{"c":"アルバム","t":"MAGIC","y":2009,"m":11,"d":18},{"c":"アルバム","t":"C'mon","y":2011,"m":7,"d":27},{"c":"アルバム","t":"EPIC DAY","y":2015,"m":3,"d":4},{"c":"アルバム","t":"DINOSAUR","y":2017,"m":11,"d":29},{"c":"アルバム","t":"NEW LOVE","y":2019,"m":5,"d":29},{"c":"アルバム","t":"Highway X","y":2022,"m":8,"d":10},{"c":"アルバム","t":"FYOP","y":2025,"m":11,"d":12},{"c":"ベスト","t":"B'z The Best “Pleasure”","y":1998,"m":5,"d":20},{"c":"ベスト","t":"B'z The Best “Treasure”","y":1998,"m":9,"d":20},{"c":"ベスト","t":"B'z The “Mixture”","y":2000,"m":2,"d":23},{"c":"ベスト","t":"The Ballads ～Love & B'z～","y":2002,"m":12,"d":11},{"c":"ベスト","t":"B'z The Best “Pleasure II”","y":2005,"m":11,"d":30},{"c":"ベスト","t":"B'z The Best “ULTRA Pleasure”","y":2008,"m":6,"d":18},{"c":"ベスト","t":"B'z The Best “ULTRA Treasure”","y":2008,"m":9,"d":17},{"c":"ベスト","t":"B'z The Best XXV 1988-1998","y":2013,"m":6,"d":12},{"c":"ベスト","t":"B'z The Best XXV 1999-2012","y":2013,"m":6,"d":12},{"c":"ミニ","t":"BAD COMMUNICATION","y":1989,"m":10,"d":21},{"c":"ミニ","t":"WICKED BEAT","y":1990,"m":6,"d":21},{"c":"ミニ","t":"MARS","y":1991,"m":5,"d":29},{"c":"ミニ","t":"FRIENDS","y":1992,"m":12,"d":9},{"c":"ミニ","t":"FRIENDS II","y":1996,"m":11,"d":25},{"c":"ミニ","t":"FRIENDS III","y":2021,"m":12,"d":8}];
-var BZ_ROUND_N = 10;
+var BZ_STOCK0 = 1000;
 var BZ_YEARS = []; for(var bzY = 1988; bzY <= 2025; bzY++) BZ_YEARS.push(bzY);
 var BZ_MONTHS = [1,2,3,4,5,6,7,8,9,10,11,12];
 var BZ_DAYS = []; for(var bzD = 1; bzD <= 31; bzD++) BZ_DAYS.push(bzD);
 
-var BZ = null; /* {queue, idx, results:[{item, sel, ok, okY, okM, okD}], counted, step, sel, answered} */
+var BZ = null; /* {pool, pos, cur, last, qnum, stock, results, perfect, totalDiff, counted, step, sel, answered, over, popTimer, countTimer} */
 
 function fmtDate(y, m, d){ return y + '年' + m + '月' + d + '日'; }
-function selText(sel){
-  return (sel.y ? sel.y + '年' : '○年') + (sel.m ? sel.m + '月' : '○月') + (sel.d ? sel.d + '日' : '○日');
-}
+function dayNum(y, m, d){ return Math.round(Date.UTC(y, m - 1, d) / 86400000); }
+function diffDays(a, b){ return Math.abs(dayNum(a.y, a.m, a.d) - dayNum(b.y, b.m, b.d)); }
+function stockShown(){ return BZ ? Math.max(0, BZ.stock) : BZ_STOCK0; }
 
 function openBz(){
   if(Rank.gameRemaining() <= 0){ if(typeof openAd === 'function') openAd('bzdate'); return; }
@@ -5885,16 +5935,100 @@ function openBz(){
   startBzRound();
 }
 function startBzRound(){
-  BZ = { queue: shuffle(BZ_DATA.slice()).slice(0, BZ_ROUND_N), idx: 0, results: [], counted: false, step: 'y', sel: {}, answered: false };
+  BZ = { pool: shuffle(BZ_DATA.slice()), pos: 0, cur: null, last: null, qnum: 1,
+         stock: BZ_STOCK0, results: [], perfect: 0, totalDiff: 0,
+         counted: false, step: 'y', sel: {}, answered: false, over: false,
+         popTimer: null, countTimer: null };
+  BZ.cur = BZ.pool[0];
   renderBzQ();
+}
+function nextItem(){
+  BZ.last = BZ.cur;
+  BZ.pos++;
+  if(BZ.pos >= BZ.pool.length){
+    BZ.pool = shuffle(BZ_DATA.slice());
+    BZ.pos = 0;
+    /* 再シャッフル直後も直前と同作品を避ける */
+    if(BZ.last && BZ.pool[0].t === BZ.last.t){
+      var j = 1 + Math.floor(Math.random() * (BZ.pool.length - 1));
+      var t = BZ.pool[0]; BZ.pool[0] = BZ.pool[j]; BZ.pool[j] = t;
+    }
+  }
+  BZ.cur = BZ.pool[BZ.pos];
+  BZ.qnum++;
+}
+/* 卵の演出：61個以上は山の簡易描写（最大40個）、60以下は1個ずつ、
+   20以下は危険背景＋ヒビ。数字は常時表示。 */
+function eggHtml(n, crack){
+  var h = '';
+  for(var i = 0; i < n; i++) h += '<span class="bz-egg' + (crack ? ' bz-egg-crack' : '') + '"></span>';
+  return h;
+}
+function renderEggs(popN){
+  var stage = $('bzStage'); if(!stage || !BZ) return;
+  var stock = stockShown();
+  var danger = stock <= 20;
+  var cls = 'bz-stage' + (danger ? ' bz-danger' : stock <= 300 ? ' bz-low' : stock <= 600 ? ' bz-mid' : '');
+  stage.className = cls;
+  var scr = $('screen-bzdate');
+  if(scr) scr.classList.toggle('bz-danger', danger);
+  var cap, inner;
+  if(stock > 60){
+    var n = Math.round(14 + 26 * Math.sqrt(stock / BZ_STOCK0));
+    if(n > 40) n = 40;
+    cap = '恐竜の卵の山（発売日との差の日数だけ消えるよ）';
+    inner = '<div class="bz-mound"></div><div class="bz-pile">' + eggHtml(n, false) + '</div>';
+  }else if(stock > 0){
+    cap = danger ? '⚠ 卵があと少し…！' : '卵は残りこれだけ';
+    inner = '<div class="bz-eggs">' + eggHtml(stock, danger) + '</div>';
+  }else{
+    cap = '卵が尽きた…';
+    inner = '<div class="bz-eggs"></div>';
+  }
+  stage.innerHTML = '<div class="bz-stage-cap">' + cap + '</div>' + inner;
+  if(popN > 0){
+    var eggs = stage.querySelectorAll('.bz-egg');
+    var k = Math.min(popN, eggs.length);
+    for(var i = 0; i < k; i++) eggs[eggs.length - 1 - i].classList.add('bz-egg-pop');
+  }
+  var num = $('bzStockNum');
+  if(num) num.innerHTML = stock.toLocaleString() + '<small>個</small>';
+}
+function animateStock(from, to){
+  var num = $('bzStockNum'); if(!num) return;
+  if(BZ && BZ.countTimer){ clearInterval(BZ.countTimer); BZ.countTimer = null; }
+  if(from === to){ num.innerHTML = to.toLocaleString() + '<small>個</small>'; return; }
+  var steps = 18, i = 0;
+  BZ.countTimer = setInterval(function(){
+    i++;
+    var v = Math.round(from + (to - from) * (i / steps));
+    var el = $('bzStockNum');
+    if(el) el.innerHTML = v.toLocaleString() + '<small>個</small>';
+    if(i >= steps){
+      clearInterval(BZ.countTimer); BZ.countTimer = null;
+      var el2 = $('bzStockNum');
+      if(el2) el2.innerHTML = to.toLocaleString() + '<small>個</small>';
+    }
+  }, 32);
+}
+function floatLoss(text, perfect){
+  var stage = $('bzStage'); if(!stage) return;
+  var f = document.createElement('div');
+  f.className = 'bz-loss-float' + (perfect ? ' bz-perfect' : '');
+  f.textContent = text;
+  stage.appendChild(f);
+  setTimeout(function(){ if(f.parentNode) f.parentNode.removeChild(f); }, 900);
 }
 function renderBzQ(){
   closeBzPop();
-  BZ.step = 'y'; BZ.sel = {}; BZ.answered = false;
-  var cur = BZ.queue[BZ.idx];
-  $('bzProg').textContent = '第 ' + (BZ.idx + 1) + ' 問 / 全 ' + BZ.queue.length + ' 問';
+  BZ.step = 'y'; BZ.sel = {}; BZ.answered = false; BZ.over = false;
+  var cur = BZ.cur;
+  $('bzProg').textContent = '第 ' + BZ.qnum + ' 問 ・ 卵残り ' + stockShown().toLocaleString() + ' 個';
   $('bzBody').innerHTML =
-    '<div class="bz-qmeta"><span>🎸 B\'z発売日当て</span><span>' + (BZ.idx + 1) + ' / ' + BZ.queue.length + ' 問目</span></div>'
+    '<div class="bz-qmeta"><span>🦕 B\'z発売日当て 卵サバイバル</span><span>第 ' + BZ.qnum + ' 問</span></div>'
+    + '<div class="bz-stockbar"><span class="bz-stocklabel">🥚 恐竜の卵</span>'
+    + '<span class="bz-stocknum" id="bzStockNum">' + stockShown().toLocaleString() + '<small>個</small></span></div>'
+    + '<div class="bz-stage" id="bzStage"></div>'
     + '<div class="bz-card"><span class="bz-cat">' + esc(cur.c) + '</span>'
     + '<div class="bz-title">' + esc(cur.t) + '</div>'
     + '<div class="bz-ask">発売年月日は？</div></div>'
@@ -5910,6 +6044,7 @@ function renderBzQ(){
     else if(BZ.step === 'm') BZ.step = 'y';
     renderBzStep();
   });
+  renderEggs(0);
   renderBzStep();
 }
 function renderBzStep(){
@@ -5926,7 +6061,8 @@ function renderBzStep(){
       renderBzStep();
     });
   });
-  $('bzStepLabel').textContent = step === 'y' ? '年を選んでね' : step === 'm' ? '月を選んでね' : '日を選んでね';
+  $('bzStepLabel').textContent = BZ.answered ? $('bzStepLabel').textContent
+    : step === 'y' ? '年を選んでね' : step === 'm' ? '月を選んでね' : '日を選んでね';
   var vals = step === 'y' ? BZ_YEARS : step === 'm' ? BZ_MONTHS : BZ_DAYS;
   var opts = vals.map(function(v){
     return '<button type="button" class="bz-opt' + (sel[step] === v ? ' sel' : '') + '" data-bz-val="' + v + '">' + v + '</button>';
@@ -5936,7 +6072,7 @@ function renderBzStep(){
     b.addEventListener('click', function(){ pickBz(parseInt(b.getAttribute('data-bz-val'), 10)); });
   });
   var back = $('bzBack');
-  if(step === 'y'){ back.style.display = 'none'; }
+  if(step === 'y' || BZ.answered){ back.style.display = 'none'; }
   else{
     back.style.display = '';
     back.textContent = step === 'm' ? '← 年を選び直す' : '← 月を選び直す';
@@ -5952,38 +6088,65 @@ function pickBz(v){
 function judgeBz(){
   if(!BZ || BZ.answered) return;
   BZ.answered = true;
-  var cur = BZ.queue[BZ.idx], sel = BZ.sel;
+  var cur = BZ.cur, sel = BZ.sel;
   var okY = sel.y === cur.y, okM = sel.m === cur.m, okD = sel.d === cur.d;
   var ok = okY && okM && okD;
-  BZ.results.push({ item: cur, sel: { y: sel.y, m: sel.m, d: sel.d }, ok: ok, okY: okY, okM: okM, okD: okD });
+  var diff = diffDays(sel, cur);
+  var before = BZ.stock;
+  BZ.stock = before - diff;
+  BZ.over = BZ.stock <= 0;
+  if(ok) BZ.perfect++;
+  BZ.totalDiff += diff;
+  var lost = Math.min(diff, Math.max(0, before));
+  BZ.results.push({ item: cur, sel: { y: sel.y, m: sel.m, d: sel.d }, ok: ok, okY: okY, okM: okM, okD: okD, diff: diff, lost: lost, stockAfter: BZ.stock });
   renderBzStep();
   $('bzGridWrap').querySelectorAll('.bz-opt').forEach(function(b){ b.disabled = true; });
   $('bzBack').style.display = 'none';
-  $('bzStepLabel').textContent = ok ? '○ 完全正解！' : '× 不正解';
-  $('bzNext').style.display = '';
-  showBzPop(cur, sel, ok, okY, okM, okD);
+  $('bzStepLabel').textContent = ok ? '○ 完全正解！卵は減らない' : diff + '日差…卵が' + lost.toLocaleString() + '個消えた';
+  var nextBtn = $('bzNext');
+  nextBtn.textContent = BZ.over ? '結果を見る' : '次へ';
+  nextBtn.style.display = '';
+  $('bzProg').textContent = '第 ' + BZ.qnum + ' 問 ・ 卵残り ' + stockShown().toLocaleString() + ' 個';
+  /* 卵の演出を見せてから判定ポップアップ */
+  renderEggs(Math.min(8, lost));
+  var stage = $('bzStage');
+  if(stage){
+    if(ok){ stage.classList.add('bz-glow'); floatLoss('完全正解！', true); }
+    else if(lost > 0){ stage.classList.add('bz-shake'); floatLoss('-' + lost.toLocaleString() + '個', false); }
+  }
+  animateStock(Math.max(0, before), stockShown());
+  var qAtJudge = BZ.qnum;
+  BZ.popTimer = setTimeout(function(){
+    if(!BZ || !BZ.answered || BZ.qnum !== qAtJudge) return;
+    showBzPop(cur, sel, ok, okY, okM, okD, diff, lost);
+  }, ok ? 450 : 750);
 }
 function goNextBz(){
+  if(!BZ) return;
+  if(BZ.popTimer){ clearTimeout(BZ.popTimer); BZ.popTimer = null; }
   closeBzPop();
-  BZ.idx++;
-  if(BZ.idx >= BZ.queue.length) finishBz();
-  else renderBzQ();
+  if(BZ.over) finishBz();
+  else { nextItem(); renderBzQ(); }
 }
-/* 前置詞ゲーム風の判定ポップアップ：正解/不正解＋正しい発売日＋自分の回答＋年・月・日の○× */
-function showBzPop(cur, sel, ok, okY, okM, okD){
+/* 判定ポップアップ：正解/不正解＋発売日＋回答＋差＋消えた卵＋残り＋年・月・日の○× */
+function showBzPop(cur, sel, ok, okY, okM, okD, diff, lost){
   closeBzPop();
-  var lastQ = BZ.idx >= BZ.queue.length - 1;
   function part(label, good){ return '<div class="bz-part ' + (good ? 'ok' : 'ng') + '">' + label + ' ' + (good ? '○' : '×') + '</div>'; }
   var div = document.createElement('div');
   div.className = 'bz-pop'; div.id = 'bzPop';
   div.innerHTML = '<div class="bz-pop-card">'
-    + '<div class="bz-pop-res ' + (ok ? 'ok' : 'ng') + '">' + (ok ? '○ 完全正解！' : '× 不正解') + '</div>'
+    + '<div class="bz-pop-res ' + (ok ? 'ok' : 'ng') + '">' + (ok ? '○ 完全正解！卵は減らない' : '× ' + diff.toLocaleString() + '日差') + '</div>'
     + '<div class="bz-pop-cat">' + esc(cur.c) + '</div>'
     + '<div class="bz-pop-title">' + esc(cur.t) + '</div>'
     + '<div class="bz-pop-date">正解：<b>' + fmtDate(cur.y, cur.m, cur.d) + '</b><br>あなたの回答：' + fmtDate(sel.y, sel.m, sel.d) + '</div>'
     + '<div class="bz-parts">' + part('年', okY) + part('月', okM) + part('日', okD) + '</div>'
+    + '<div class="bz-pop-loss' + (ok ? ' bz-perfect' : '') + '">'
+    + (ok ? '🥚 卵は減らない！残り ' + stockShown().toLocaleString() + ' 個'
+          : '🥚 卵が ' + lost.toLocaleString() + ' 個消えた（' + diff.toLocaleString() + '日差）<br>残り ' + stockShown().toLocaleString() + ' 個'
+            + (BZ.over ? '<br>卵が尽きた…' : ''))
+    + '</div>'
     + '<div class="bz-pop-btns"><button type="button" class="start-btn" id="bzPopClose">閉じる</button>'
-    + '<button type="button" class="start-btn" id="bzPopNext">' + (lastQ ? '結果を見る' : '次へ') + '</button></div>'
+    + '<button type="button" class="start-btn" id="bzPopNext">' + (BZ.over ? '結果を見る' : '次へ') + '</button></div>'
     + '</div>';
   document.body.appendChild(div);
   $('bzPopClose').addEventListener('click', closeBzPop);
@@ -5993,29 +6156,29 @@ function showBzPop(cur, sel, ok, okY, okM, okD){
 function closeBzPop(){ var p = $('bzPop'); if(p && p.parentNode) p.parentNode.removeChild(p); }
 function finishBz(){
   closeBzPop();
-  if(BZ && !BZ.counted){ Rank.useGame(); BZ.counted = true; updateDiagSummary(); }
+  if(!BZ) return;
+  if(!BZ.counted){ Rank.useGame(); BZ.counted = true; updateDiagSummary(); }
   var res = BZ.results;
-  var correct = 0;
-  res.forEach(function(r){ if(r.ok) correct++; });
-  var acc = res.length ? Math.round(correct / res.length * 100) : 0;
+  var survived = res.filter(function(r){ return r.stockAfter > 0; }).length;
+  var avg = res.length ? Math.round(BZ.totalDiff / res.length * 10) / 10 : 0;
+  var last = res[res.length - 1];
   $('bzProg').textContent = '結果';
-  var wrong = res.filter(function(r){ return !r.ok; });
-  var rows = '';
-  wrong.forEach(function(r){
-    rows += '<div class="bz-rev-row"><div class="bz-rev-cat">' + esc(r.item.c) + '</div>'
-      + '<div class="bz-rev-t">' + esc(r.item.t) + '</div>'
-      + '<div class="bz-rev-pick">正解：' + fmtDate(r.item.y, r.item.m, r.item.d)
-      + '<br>あなたの回答：' + fmtDate(r.sel.y, r.sel.m, r.sel.d)
-      + '（年' + (r.okY ? '○' : '×') + '・月' + (r.okM ? '○' : '×') + '・日' + (r.okD ? '○' : '×') + '）</div></div>';
-  });
+  var scr = $('screen-bzdate');
+  if(scr) scr.classList.remove('bz-danger');
   $('bzBody').innerHTML =
-    '<div class="bz-card"><div class="bz-title">結果</div>'
-    + '<div class="bz-ask">完全正解 ' + correct + ' / ' + res.length + ' 問（正答率 ' + acc + '%）</div></div>'
-    + (wrong.length ? '<div class="bz-rev-title">間違えた問題（復習）</div>' + rows : '<p class="bz-steplabel">全問完全正解！すごい！</p>')
+    '<div class="bz-card"><div class="bz-title">🥚 卵が尽きた…</div>'
+    + '<div class="bz-result-big">' + survived + '問耐えて<br>' + res.length + '問目で全滅</div>'
+    + '<div class="bz-ask">完全正解 ' + BZ.perfect + ' 問 ・ 平均誤差 ' + avg.toLocaleString() + ' 日</div></div>'
+    + (last ? '<div class="bz-rev-title">最後の問題</div>'
+      + '<div class="bz-rev-row"><div class="bz-rev-cat">' + esc(last.item.c) + '</div>'
+      + '<div class="bz-rev-t">' + esc(last.item.t) + '</div>'
+      + '<div class="bz-rev-pick">正解：' + fmtDate(last.item.y, last.item.m, last.item.d)
+      + '<br>あなたの回答：' + fmtDate(last.sel.y, last.sel.m, last.sel.d)
+      + '（' + last.diff.toLocaleString() + '日差）</div></div>' : '')
     + '<div class="bz-pop-btns"><button type="button" class="start-btn" id="bzRetry">もう一度</button>'
     + '<button type="button" class="start-btn" id="bzBackHome">ホームに戻る</button></div>';
   try{
-    if(typeof Act !== 'undefined' && Act.post) Act.post('bzdate', res.length, correct, 'bzdate');
+    if(typeof Act !== 'undefined' && Act.post) Act.post('bzdate', survived, BZ.perfect, 'bzdate');
   }catch(e){}
   BZ = null;
   $('bzRetry').addEventListener('click', function(){ openBz(); });
@@ -6025,9 +6188,16 @@ function finishBz(){
 var bb = $('bzBtn'); if(bb) bb.addEventListener('click', openBz);
 var bc = $('bzClose'); if(bc) bc.addEventListener('click', function(){
   /* 途中でやめたら回数は消費しない */
-  closeBzPop(); BZ = null; showScreen('settings');
+  if(BZ && BZ.popTimer) clearTimeout(BZ.popTimer);
+  if(BZ && BZ.countTimer) clearInterval(BZ.countTimer);
+  closeBzPop(); BZ = null;
+  var scr = $('screen-bzdate');
+  if(scr) scr.classList.remove('bz-danger');
+  showScreen('settings');
 });
-window.__bzdate = { BZ_DATA: BZ_DATA, open: openBz, state: function(){ return BZ; } };
+window.__bzdate = { BZ_DATA: BZ_DATA, open: openBz, state: function(){ return BZ; },
+  setStock: function(n){ if(BZ){ BZ.stock = n; renderEggs(0); } return BZ ? BZ.stock : null; },
+  renderEggs: renderEggs, diffDays: diffDays };
 })();
 
 /* ================= 広告ゲート + ホーム広告 ================= */
