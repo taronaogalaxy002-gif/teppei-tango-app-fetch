@@ -1228,6 +1228,14 @@
   .bz-rev-t{font-weight:800; font-size:1.02rem; overflow-wrap:break-word;}
   .bz-rev-cat{color:var(--text-sub); font-size:.8rem; font-weight:700;}
   .bz-rev-pick{font-size:.9rem; margin-top:4px; line-height:1.6;}
+  .bz-diff-list{display:flex; flex-direction:column; gap:10px; margin-top:4px;}
+  .bz-diff-btn{display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; padding:16px 18px; border:2px solid var(--border); border-radius:var(--radius); background:var(--bg-elevated); color:var(--text-main); cursor:pointer; font-family:var(--font-sans); text-align:left;}
+  .bz-diff-btn:active{transform:scale(.98);}
+  .bz-diff-btn.sel{border-color:var(--accent); box-shadow:0 0 0 2px var(--accent) inset;}
+  .bz-diff-name{font-size:1.15rem; font-weight:900;}
+  .bz-diff-eggs{font-size:1rem; font-weight:800; color:var(--text-sub); white-space:nowrap;}
+  .bz-diff-btn.sel .bz-diff-eggs{color:var(--accent);}
+  .bz-diff-note{text-align:center; color:var(--text-sub); font-size:.88rem; font-weight:700; margin-top:12px; line-height:1.6;}
 
   /* --- B'z発売日当て：恐竜の卵サバイバル演出 --- */
   #screen-bzdate.bz-danger{background:radial-gradient(120% 70% at 50% 0%, rgba(150,25,18,.38), transparent 60%), linear-gradient(180deg, rgba(70,8,8,.28), transparent 55%);}
@@ -3882,7 +3890,7 @@ const Act = {
     if(r.kind === 'card') return r.book + ' カード' + r.questions + '枚';
     if(r.kind === 'flash') return r.book + ' フラッシュ計算' + r.questions + '問（正解' + r.correct + '）';
     if(r.kind === 'prep') return r.book + ' 前置詞穴埋め' + r.questions + '問（正解' + r.correct + '）';
-    if(r.kind === 'bzdate') return "B'z発売日当て 卵サバイバル " + r.questions + '問耐えた（完全正解' + r.correct + '）';
+    if(r.kind === 'bzdate') return (r.book && r.book !== 'bzdate' ? r.book : "B'z発売日当て") + ' 卵サバイバル ' + r.questions + '問耐えた（完全正解' + r.correct + '）';
     if(r.kind === 'diag'){
       let s = '語彙力診断 ' + r.questions + '問（正解' + r.correct;
       if(typeof r.est === 'number' && Number.isFinite(r.est)) s += '・推定約' + r.est.toLocaleString() + '語';
@@ -5906,8 +5914,9 @@ var lc = $('lstClose'); if(lc) lc.addEventListener('click', function(){ listToke
 /* ================= B'z発売日当て ================= */
 /* B'z公式サイトのディスコグラフィーから取得したシングル54・アルバム23・
    ベスト9・ミニ6の計92件（題名・発売年月日）を埋め込み、年→月→日の
-   3ステップ数字選択で発売日を当てる恐竜の卵サバイバル。卵1000個から
-   開始し、回答日と発売日の差（日数）だけ卵が消え、尽きたら終了。
+   3ステップ数字選択で発売日を当てる恐竜の卵サバイバル。難易度は
+   初心者10000個・中級3000個・最難関1000個から選び、回答日と発売日の
+   差（日数）だけ卵が消え、尽きたら終了。
    回数は既存モードと共通プール（ゲームオーバー時に1回消費、
    途中でやめたら消費しない）。 */
 (function(){
@@ -5917,7 +5926,18 @@ function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(
 function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
 
 var BZ_DATA = [{"c":"シングル","t":"だからその手を離して","y":1988,"m":9,"d":21},{"c":"シングル","t":"君の中で踊りたい","y":1989,"m":5,"d":21},{"c":"シングル","t":"LADY-GO-ROUND","y":1990,"m":2,"d":21},{"c":"シングル","t":"BE THERE","y":1990,"m":5,"d":25},{"c":"シングル","t":"太陽のKomachi Angel","y":1990,"m":6,"d":13},{"c":"シングル","t":"Easy Come, Easy Go!","y":1990,"m":10,"d":3},{"c":"シングル","t":"愛しい人よGood Night...","y":1990,"m":10,"d":24},{"c":"シングル","t":"LADY NAVIGATION","y":1991,"m":3,"d":27},{"c":"シングル","t":"ALONE","y":1991,"m":10,"d":30},{"c":"シングル","t":"BLOWIN'","y":1992,"m":5,"d":27},{"c":"シングル","t":"ZERO","y":1992,"m":10,"d":7},{"c":"シングル","t":"愛のままにわがままに 僕は君だけを傷つけない","y":1993,"m":3,"d":17},{"c":"シングル","t":"裸足の女神","y":1993,"m":6,"d":2},{"c":"シングル","t":"Don't Leave Me","y":1994,"m":2,"d":9},{"c":"シングル","t":"MOTEL","y":1994,"m":11,"d":21},{"c":"シングル","t":"ねがい","y":1995,"m":5,"d":31},{"c":"シングル","t":"love me, I love you","y":1995,"m":7,"d":7},{"c":"シングル","t":"LOVE PHANTOM","y":1995,"m":10,"d":11},{"c":"シングル","t":"ミエナイチカラ ～INVISIBLE ONE～ / MOVE","y":1996,"m":3,"d":6},{"c":"シングル","t":"Real Thing Shakes","y":1996,"m":5,"d":15},{"c":"シングル","t":"FIREBALL","y":1997,"m":3,"d":5},{"c":"シングル","t":"Calling","y":1997,"m":7,"d":9},{"c":"シングル","t":"Liar! Liar!","y":1997,"m":10,"d":8},{"c":"シングル","t":"さまよえる蒼い弾丸","y":1998,"m":4,"d":8},{"c":"シングル","t":"HOME","y":1998,"m":7,"d":8},{"c":"シングル","t":"ギリギリchop","y":1999,"m":6,"d":9},{"c":"シングル","t":"今夜月の見える丘に","y":2000,"m":2,"d":9},{"c":"シングル","t":"May","y":2000,"m":5,"d":24},{"c":"シングル","t":"juice","y":2000,"m":7,"d":12},{"c":"シングル","t":"RING","y":2000,"m":10,"d":4},{"c":"シングル","t":"ultra soul","y":2001,"m":3,"d":14},{"c":"シングル","t":"GOLD","y":2001,"m":8,"d":8},{"c":"シングル","t":"熱き鼓動の果て","y":2002,"m":6,"d":5},{"c":"シングル","t":"IT'S SHOWTIME!!","y":2003,"m":3,"d":26},{"c":"シングル","t":"野性のENERGY","y":2003,"m":7,"d":16},{"c":"シングル","t":"BANZAI","y":2004,"m":5,"d":5},{"c":"シングル","t":"ARIGATO","y":2004,"m":9,"d":1},{"c":"シングル","t":"愛のバクダン","y":2005,"m":3,"d":9},{"c":"シングル","t":"OCEAN","y":2005,"m":8,"d":10},{"c":"シングル","t":"衝動","y":2006,"m":1,"d":25},{"c":"シングル","t":"ゆるぎないものひとつ","y":2006,"m":4,"d":12},{"c":"シングル","t":"SPLASH!","y":2006,"m":6,"d":7},{"c":"シングル","t":"永遠の翼","y":2007,"m":5,"d":9},{"c":"シングル","t":"SUPER LOVE SONG","y":2007,"m":10,"d":3},{"c":"シングル","t":"BURN -フメツノフェイス-","y":2008,"m":4,"d":16},{"c":"シングル","t":"イチブトゼンブ / DIVE","y":2009,"m":8,"d":5},{"c":"シングル","t":"MY LONELY TOWN","y":2009,"m":10,"d":14},{"c":"シングル","t":"さよなら傷だらけの日々よ","y":2011,"m":4,"d":13},{"c":"シングル","t":"Don't Wanna Lie","y":2011,"m":6,"d":1},{"c":"シングル","t":"GO FOR IT, BABY -キオクの山脈-","y":2012,"m":4,"d":4},{"c":"シングル","t":"有頂天","y":2015,"m":1,"d":14},{"c":"シングル","t":"RED","y":2015,"m":6,"d":10},{"c":"シングル","t":"声明 / Still Alive","y":2017,"m":6,"d":14},{"c":"シングル","t":"STARS","y":2023,"m":7,"d":12},{"c":"アルバム","t":"B'z","y":1988,"m":9,"d":21},{"c":"アルバム","t":"OFF THE LOCK","y":1989,"m":5,"d":21},{"c":"アルバム","t":"BREAK THROUGH","y":1990,"m":2,"d":21},{"c":"アルバム","t":"RISKY","y":1990,"m":11,"d":7},{"c":"アルバム","t":"IN THE LIFE","y":1991,"m":11,"d":27},{"c":"アルバム","t":"RUN","y":1992,"m":10,"d":28},{"c":"アルバム","t":"The 7th Blues","y":1994,"m":3,"d":2},{"c":"アルバム","t":"LOOSE","y":1995,"m":11,"d":22},{"c":"アルバム","t":"SURVIVE","y":1997,"m":11,"d":19},{"c":"アルバム","t":"Brotherhood","y":1999,"m":7,"d":14},{"c":"アルバム","t":"ELEVEN","y":2000,"m":12,"d":6},{"c":"アルバム","t":"GREEN","y":2002,"m":7,"d":3},{"c":"アルバム","t":"BIG MACHINE","y":2003,"m":9,"d":17},{"c":"アルバム","t":"THE CIRCLE","y":2005,"m":4,"d":6},{"c":"アルバム","t":"MONSTER","y":2006,"m":6,"d":28},{"c":"アルバム","t":"ACTION","y":2007,"m":12,"d":5},{"c":"アルバム","t":"MAGIC","y":2009,"m":11,"d":18},{"c":"アルバム","t":"C'mon","y":2011,"m":7,"d":27},{"c":"アルバム","t":"EPIC DAY","y":2015,"m":3,"d":4},{"c":"アルバム","t":"DINOSAUR","y":2017,"m":11,"d":29},{"c":"アルバム","t":"NEW LOVE","y":2019,"m":5,"d":29},{"c":"アルバム","t":"Highway X","y":2022,"m":8,"d":10},{"c":"アルバム","t":"FYOP","y":2025,"m":11,"d":12},{"c":"ベスト","t":"B'z The Best “Pleasure”","y":1998,"m":5,"d":20},{"c":"ベスト","t":"B'z The Best “Treasure”","y":1998,"m":9,"d":20},{"c":"ベスト","t":"B'z The “Mixture”","y":2000,"m":2,"d":23},{"c":"ベスト","t":"The Ballads ～Love & B'z～","y":2002,"m":12,"d":11},{"c":"ベスト","t":"B'z The Best “Pleasure II”","y":2005,"m":11,"d":30},{"c":"ベスト","t":"B'z The Best “ULTRA Pleasure”","y":2008,"m":6,"d":18},{"c":"ベスト","t":"B'z The Best “ULTRA Treasure”","y":2008,"m":9,"d":17},{"c":"ベスト","t":"B'z The Best XXV 1988-1998","y":2013,"m":6,"d":12},{"c":"ベスト","t":"B'z The Best XXV 1999-2012","y":2013,"m":6,"d":12},{"c":"ミニ","t":"BAD COMMUNICATION","y":1989,"m":10,"d":21},{"c":"ミニ","t":"WICKED BEAT","y":1990,"m":6,"d":21},{"c":"ミニ","t":"MARS","y":1991,"m":5,"d":29},{"c":"ミニ","t":"FRIENDS","y":1992,"m":12,"d":9},{"c":"ミニ","t":"FRIENDS II","y":1996,"m":11,"d":25},{"c":"ミニ","t":"FRIENDS III","y":2021,"m":12,"d":8}];
-var BZ_STOCK0 = 1000;
+var BZ_DIFFS = [
+  { key: 'easy',   name: '初心者', eggs: 10000 },
+  { key: 'normal', name: '中級',   eggs: 3000 },
+  { key: 'hard',   name: '最難関', eggs: 1000 }
+];
+function bzDiffOf(key){
+  for(var i = 0; i < BZ_DIFFS.length; i++) if(BZ_DIFFS[i].key === key) return BZ_DIFFS[i];
+  return BZ_DIFFS[2];
+}
+function bzSavedDiff(){
+  try{ return bzDiffOf(typeof saved !== 'undefined' ? saved.bzDiff : null); }catch(e){ return BZ_DIFFS[2]; }
+}
 var BZ_YEARS = []; for(var bzY = 1988; bzY <= 2025; bzY++) BZ_YEARS.push(bzY);
 var BZ_MONTHS = [1,2,3,4,5,6,7,8,9,10,11,12];
 var BZ_DAYS = []; for(var bzD = 1; bzD <= 31; bzD++) BZ_DAYS.push(bzD);
@@ -5927,16 +5947,43 @@ var BZ = null; /* {pool, pos, cur, last, qnum, stock, results, perfect, totalDif
 function fmtDate(y, m, d){ return y + '年' + m + '月' + d + '日'; }
 function dayNum(y, m, d){ return Math.round(Date.UTC(y, m - 1, d) / 86400000); }
 function diffDays(a, b){ return Math.abs(dayNum(a.y, a.m, a.d) - dayNum(b.y, b.m, b.d)); }
-function stockShown(){ return BZ ? Math.max(0, BZ.stock) : BZ_STOCK0; }
+function stockShown(){ return BZ ? Math.max(0, BZ.stock) : bzSavedDiff().eggs; }
 
 function openBz(){
   if(Rank.gameRemaining() <= 0){ if(typeof openAd === 'function') openAd('bzdate'); return; }
   showScreen('bzdate');
-  startBzRound();
+  renderBzDiff();
 }
-function startBzRound(){
+function renderBzDiff(){
+  closeBzPop();
+  BZ = null;
+  var scr = $('screen-bzdate');
+  if(scr) scr.classList.remove('bz-danger');
+  var cur = bzSavedDiff();
+  $('bzProg').textContent = '難易度選択';
+  $('bzBody').innerHTML =
+    '<div class="bz-card"><span class="bz-cat">🦕 卵サバイバル</span>'
+    + '<div class="bz-title">🎸 B\'z発売日当て</div>'
+    + '<div class="bz-ask">難易度を選んでね</div></div>'
+    + '<div class="bz-diff-list" id="bzDiffList">'
+    + BZ_DIFFS.map(function(df){
+        return '<button type="button" class="bz-diff-btn' + (df.key === cur.key ? ' sel' : '') + '" data-bz-diff="' + df.key + '">'
+          + '<span class="bz-diff-name">' + df.name + '</span>'
+          + '<span class="bz-diff-eggs">🥚 ' + df.eggs.toLocaleString() + '個</span></button>';
+      }).join('')
+    + '</div>'
+    + '<div class="bz-diff-note">答えた日付と発売日の差（日数）の分だけ卵が消えるよ。<br>何問耐えられるかな？</div>';
+  $('bzDiffList').querySelectorAll('.bz-diff-btn').forEach(function(b){
+    b.addEventListener('click', function(){ startBzRound(b.getAttribute('data-bz-diff')); });
+  });
+}
+function startBzRound(diffKey){
+  if(Rank.gameRemaining() <= 0){ if(typeof openAd === 'function') openAd('bzdate'); return; }
+  var df = bzDiffOf(diffKey);
+  try{ saved.bzDiff = df.key; persist(); }catch(e){}
   BZ = { pool: shuffle(BZ_DATA.slice()), pos: 0, cur: null, last: null, qnum: 1,
-         stock: BZ_STOCK0, results: [], perfect: 0, totalDiff: 0,
+         diff: df.key, diffName: df.name, stock0: df.eggs,
+         stock: df.eggs, results: [], perfect: 0, totalDiff: 0,
          counted: false, step: 'y', sel: {}, answered: false, over: false,
          popTimer: null, countTimer: null };
   BZ.cur = BZ.pool[0];
@@ -5968,13 +6015,14 @@ function renderEggs(popN){
   var stage = $('bzStage'); if(!stage || !BZ) return;
   var stock = stockShown();
   var danger = stock <= 20;
-  var cls = 'bz-stage' + (danger ? ' bz-danger' : stock <= 300 ? ' bz-low' : stock <= 600 ? ' bz-mid' : '');
+  var ratio = BZ && BZ.stock0 ? stock / BZ.stock0 : 1;
+  var cls = 'bz-stage' + (danger ? ' bz-danger' : ratio <= 0.3 ? ' bz-low' : ratio <= 0.6 ? ' bz-mid' : '');
   stage.className = cls;
   var scr = $('screen-bzdate');
   if(scr) scr.classList.toggle('bz-danger', danger);
   var cap, inner;
   if(stock > 60){
-    var n = Math.round(14 + 26 * Math.sqrt(stock / BZ_STOCK0));
+    var n = Math.round(14 + 26 * Math.sqrt(Math.min(1, ratio)));
     if(n > 40) n = 40;
     cap = '恐竜の卵の山（発売日との差の日数だけ消えるよ）';
     inner = '<div class="bz-mound"></div><div class="bz-pile">' + eggHtml(n, false) + '</div>';
@@ -6025,7 +6073,7 @@ function renderBzQ(){
   var cur = BZ.cur;
   $('bzProg').textContent = '第 ' + BZ.qnum + ' 問 ・ 卵残り ' + stockShown().toLocaleString() + ' 個';
   $('bzBody').innerHTML =
-    '<div class="bz-qmeta"><span>🦕 B\'z発売日当て 卵サバイバル</span><span>第 ' + BZ.qnum + ' 問</span></div>'
+    '<div class="bz-qmeta"><span>🦕 B\'z発売日当て（' + BZ.diffName + '）</span><span>第 ' + BZ.qnum + ' 問</span></div>'
     + '<div class="bz-stockbar"><span class="bz-stocklabel">🥚 恐竜の卵</span>'
     + '<span class="bz-stocknum" id="bzStockNum">' + stockShown().toLocaleString() + '<small>個</small></span></div>'
     + '<div class="bz-stage" id="bzStage"></div>'
@@ -6165,10 +6213,11 @@ function finishBz(){
   $('bzProg').textContent = '結果';
   var scr = $('screen-bzdate');
   if(scr) scr.classList.remove('bz-danger');
+  var diffKey = BZ.diff, diffName = BZ.diffName;
   $('bzBody').innerHTML =
     '<div class="bz-card"><div class="bz-title">🥚 卵が尽きた…</div>'
     + '<div class="bz-result-big">' + survived + '問耐えて<br>' + res.length + '問目で全滅</div>'
-    + '<div class="bz-ask">完全正解 ' + BZ.perfect + ' 問 ・ 平均誤差 ' + avg.toLocaleString() + ' 日</div></div>'
+    + '<div class="bz-ask">難易度：' + diffName + ' ・ 完全正解 ' + BZ.perfect + ' 問 ・ 平均誤差 ' + avg.toLocaleString() + ' 日</div></div>'
     + (last ? '<div class="bz-rev-title">最後の問題</div>'
       + '<div class="bz-rev-row"><div class="bz-rev-cat">' + esc(last.item.c) + '</div>'
       + '<div class="bz-rev-t">' + esc(last.item.t) + '</div>'
@@ -6176,12 +6225,14 @@ function finishBz(){
       + '<br>あなたの回答：' + fmtDate(last.sel.y, last.sel.m, last.sel.d)
       + '（' + last.diff.toLocaleString() + '日差）</div></div>' : '')
     + '<div class="bz-pop-btns"><button type="button" class="start-btn" id="bzRetry">もう一度</button>'
-    + '<button type="button" class="start-btn" id="bzBackHome">ホームに戻る</button></div>';
+    + '<button type="button" class="start-btn" id="bzChangeDiff">難易度を変える</button></div>'
+    + '<div class="bz-pop-btns"><button type="button" class="start-btn" id="bzBackHome">ホームに戻る</button></div>';
   try{
-    if(typeof Act !== 'undefined' && Act.post) Act.post('bzdate', survived, BZ.perfect, 'bzdate');
+    if(typeof Act !== 'undefined' && Act.post) Act.post('bzdate', survived, BZ.perfect, "B'z発売日当て（" + diffName + '）');
   }catch(e){}
   BZ = null;
-  $('bzRetry').addEventListener('click', function(){ openBz(); });
+  $('bzRetry').addEventListener('click', function(){ startBzRound(diffKey); });
+  $('bzChangeDiff').addEventListener('click', function(){ renderBzDiff(); });
   $('bzBackHome').addEventListener('click', function(){ showScreen('settings'); });
 }
 
@@ -6195,7 +6246,7 @@ var bc = $('bzClose'); if(bc) bc.addEventListener('click', function(){
   if(scr) scr.classList.remove('bz-danger');
   showScreen('settings');
 });
-window.__bzdate = { BZ_DATA: BZ_DATA, open: openBz, state: function(){ return BZ; },
+window.__bzdate = { BZ_DATA: BZ_DATA, BZ_DIFFS: BZ_DIFFS, open: openBz, state: function(){ return BZ; },
   setStock: function(n){ if(BZ){ BZ.stock = n; renderEggs(0); } return BZ ? BZ.stock : null; },
   renderEggs: renderEggs, diffDays: diffDays };
 })();
