@@ -321,12 +321,14 @@
   .bk-en,.tab-en-words{--genre:#e0564b;}
   .tab-en-other{--genre:#e08a3c;}
   .bk-kobun,.tab-kokugo{--genre:#d9a72e;}
-  .bk-math,.tab-math{--genre:#5ea9dd;}
-  .bk-sci,.tab-science{--genre:#3f6fd8;}
+  .bk-math{--genre:#5ea9dd;}
+  .bk-sci{--genre:#3f6fd8;}
+  .tab-math-sci{--genre:#4a8fd0;}
+  .bk-info,.tab-info{--genre:#2e9e8b;}
   .bk-soc,.tab-soc{--genre:#a97c50;}
   .bk-weak,.tab-weak{--genre:#8b5fc0;}
   /* 本ボタンは「背表紙の帯」風: 地はテーマの面色、左の帯だけジャンル色。名前+語数の2段組 */
-  #bookToggle .dir-btn.bk-en, #bookToggle .dir-btn.bk-soc, #bookToggle .dir-btn.bk-kobun, #bookToggle .dir-btn.bk-weak, #bookToggle .dir-btn.bk-math, #bookToggle .dir-btn.bk-sci{
+  #bookToggle .dir-btn.bk-en, #bookToggle .dir-btn.bk-soc, #bookToggle .dir-btn.bk-kobun, #bookToggle .dir-btn.bk-weak, #bookToggle .dir-btn.bk-math, #bookToggle .dir-btn.bk-sci, #bookToggle .dir-btn.bk-info{
     background:var(--bg-elevated);
     color:var(--text-main);
     border:1px solid var(--border);
@@ -340,7 +342,7 @@
   .book-tabs{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;}
   .book-tab{flex:1 1 30%; padding:12px 4px; font-size:1.02rem; font-family:var(--font-heading); font-weight:var(--heading-weight); border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--bg); color:inherit; cursor:pointer;}
   .book-tab::before{content:''; display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--genre, var(--accent)); margin-right:6px; vertical-align:2px;}
-  .book-tab.tab-en-words, .book-tab.tab-en-other, .book-tab.tab-kokugo, .book-tab.tab-math, .book-tab.tab-science, .book-tab.tab-soc, .book-tab.tab-weak{
+  .book-tab.tab-en-words, .book-tab.tab-en-other, .book-tab.tab-kokugo, .book-tab.tab-math-sci, .book-tab.tab-info, .book-tab.tab-soc, .book-tab.tab-weak{
     background:var(--bg-elevated); background:color-mix(in srgb, var(--genre) 18%, var(--bg-elevated));
     color:color-mix(in srgb, var(--genre) 48%, var(--text-main));
   }
@@ -1407,8 +1409,8 @@
         <button type="button" class="book-tab tab-en-words" data-tab="en-words">英語・単語帳</button>
         <button type="button" class="book-tab tab-en-other" data-tab="en-other">英語・その他</button>
         <button type="button" class="book-tab tab-kokugo" data-tab="kokugo">国語</button>
-        <button type="button" class="book-tab tab-math" data-tab="math">数学</button>
-        <button type="button" class="book-tab tab-science" data-tab="science">理科</button>
+        <button type="button" class="book-tab tab-math-sci" data-tab="math-sci">数学・理科</button>
+        <button type="button" class="book-tab tab-info" data-tab="info">情報</button>
         <button type="button" class="book-tab tab-soc" data-tab="soc">社会</button>
         <button type="button" class="book-tab tab-weak" data-tab="weak">苦手</button>
       </div>
@@ -1439,8 +1441,11 @@
         <button type="button" class="dir-btn bk-en" data-book="kaiwa">会話表現</button>
         <button type="button" class="dir-btn bk-sci" data-book="kagaku">化学</button>
         <button type="button" class="dir-btn bk-sci" data-book="seibutsu">生物</button>
-        <button type="button" class="dir-btn bk-sci" data-book="jouhou">情報</button>
-        <button type="button" class="dir-btn bk-sci" data-book="morse">モールス信号</button>
+        <button type="button" class="dir-btn bk-info" data-book="jouhou">情報</button>
+        <button type="button" class="dir-btn bk-info" data-book="morse">モールス信号</button>
+        <button type="button" class="dir-btn bk-info" data-book="python">Python</button>
+        <button type="button" class="dir-btn bk-info" data-book="html">HTML</button>
+        <button type="button" class="dir-btn bk-info" data-book="excel">Excel関数</button>
         <button type="button" class="dir-btn bk-kobun" data-book="kobun2">古文</button>
         <button type="button" class="dir-btn bk-kobun" data-book="kanbun">漢文</button>
         <button type="button" class="dir-btn bk-kobun" data-book="gendai">現代文</button>
@@ -1557,7 +1562,7 @@
       <button type="button" class="test-btn" id="testBtn" disabled>テスト</button>
       <button type="button" class="test-btn" id="listBtn" disabled>📋 一覧表示</button>
     </div>
-      <p class="lv-note">※ パス単1級は単語編2,100語を全収録（Section 2・7・10は別の公開データで補完したため、意味の表記が少し簡潔です）、熟語編は300語のうち69語のみです。単熟語EXは全2,412語を収録しています（ブログ掲載の第2版リストより）。シス単は全2,027語を収録しています（ブログ掲載の5訂版リストより）。リンガメタリカは、公開されているデータが本の一部のみのため、収録が足りていません（497フレーズ）。データは有志の転記をもとに、明らかな誤字を一部修正しています。速読英熟語は熟語875＋構文209の全1,084項目を収録しています（受かる英語の改訂版一覧より）。世界史B用語は、有志の自作クイズの用語問題728語を収録しています。日本史B用語は、有志の自作クイズの用語問題842語を収録しています。ドラゴンイングリッシュは基本英文100文を収録しています。英語のことわざは111選、会話表現は134フレーズを収録しています。化学は、無機化学の暗記項目148と高分子101の計249項目を収録しています。生物は、生物基礎・生物の重要用語390語を10単元（細胞・代謝・遺伝情報・発生・体内環境・免疫・生態・進化など）別に収録しています。国と首都は、Wikipedia「首都の一覧」をもとに195ヶ国を州別に収録し、裏面に有名都市・名物・位置を表示します（★有名国のみ表示で共テ範囲に絞れます）。地理用語は、高校地理の重要用語375語を地理総合・地理探究の単元別に収録しています。コーヒー図鑑は、銘柄・ブレンド・抽出方法・基礎知識の全62項目を収録し、銘柄カードの裏面に原産地・味の特徴・位置、左上に高級度（★）、下部に味の理由を表示します。古文・漢文・現代文・数学は、総合学習カード（Claude製）の内容を分野別に収録しています（古文267・漢文189・現代文297・数学273、重要度★付き）。ゴロゴ古文単語は古文単語600語（A185・B240・C175）を収録し、裏面にオリジナルの語呂合わせ、左上にランクを表示します。百人一首は小倉百人一首の全100首を収録し、表に和歌、裏に作者・全訳と入試ポイント（掛詞・係り結び・助動詞と語彙）、その歌の裏話を表示します。情報は共通テスト情報Iの用語160項目と、HTML・CSS・JavaScriptなどの発展110項目の計270項目を8分野別に収録し、「共テレベルのみ」で情報Iの範囲だけに絞れます。モールス信号は英語・数字・記号の国際モールスと、和文モールス（カナ48字＋濁点・半濁点・長音・句読点）の計107項目を収録しています。</p>
+      <p class="lv-note">※ パス単1級は単語編2,100語を全収録（Section 2・7・10は別の公開データで補完したため、意味の表記が少し簡潔です）、熟語編は300語のうち69語のみです。単熟語EXは全2,412語を収録しています（ブログ掲載の第2版リストより）。シス単は全2,027語を収録しています（ブログ掲載の5訂版リストより）。リンガメタリカは、公開されているデータが本の一部のみのため、収録が足りていません（497フレーズ）。データは有志の転記をもとに、明らかな誤字を一部修正しています。速読英熟語は熟語875＋構文209の全1,084項目を収録しています（受かる英語の改訂版一覧より）。世界史B用語は、有志の自作クイズの用語問題728語を収録しています。日本史B用語は、有志の自作クイズの用語問題842語を収録しています。ドラゴンイングリッシュは基本英文100文を収録しています。英語のことわざは111選、会話表現は134フレーズを収録しています。化学は、無機化学の暗記項目148と高分子101の計249項目を収録しています。生物は、生物基礎・生物の重要用語390語を10単元（細胞・代謝・遺伝情報・発生・体内環境・免疫・生態・進化など）別に収録しています。国と首都は、Wikipedia「首都の一覧」をもとに195ヶ国を州別に収録し、裏面に有名都市・名物・位置を表示します（★有名国のみ表示で共テ範囲に絞れます）。地理用語は、高校地理の重要用語375語を地理総合・地理探究の単元別に収録しています。コーヒー図鑑は、銘柄・ブレンド・抽出方法・基礎知識の全62項目を収録し、銘柄カードの裏面に原産地・味の特徴・位置、左上に高級度（★）、下部に味の理由を表示します。古文・漢文・現代文・数学は、総合学習カード（Claude製）の内容を分野別に収録しています（古文267・漢文189・現代文297・数学273、重要度★付き）。ゴロゴ古文単語は古文単語600語（A185・B240・C175）を収録し、裏面にオリジナルの語呂合わせ、左上にランクを表示します。百人一首は小倉百人一首の全100首を収録し、表に和歌、裏に作者・全訳と入試ポイント（掛詞・係り結び・助動詞と語彙）、その歌の裏話を表示します。情報は共通テスト情報Iの用語160項目と、HTML・CSS・JavaScriptなどの発展110項目の計270項目を8分野別に収録し、「共テレベルのみ」で情報Iの範囲だけに絞れます。モールス信号は英語・数字・記号の国際モールスと、和文モールス（カナ48字＋濁点・半濁点・長音・句読点）の計107項目を収録しています。Pythonは共通テスト情報Iのプログラミング範囲に相当する基礎41項目と、文字列操作・辞書・内包表記などの発展53項目の計94項目を収録し、「共テレベルのみ」で基礎だけに絞れます（randintの両端を含む／含まないなど、境界の注意も明記）。HTMLは主要タグ・属性・セマンティック要素など73項目を収録しています。Excel関数はExcelとGoogleスプレッドシートで共通する関数を中心に、情報Iのデータ活用で使う基本30項目と、VLOOKUP・SUMIFSなどの発展62項目の計92項目を収録し、「共テレベルのみ」で基本だけに絞れます。</p>
   </section>
 
   <section id="screen-card" class="screen">
@@ -1908,8 +1913,20 @@ const JOUHOU_DATA_URLS = [
 const MORSE_DATA_URLS = [
   "https://raw.githubusercontent.com/taronaogalaxy002-gif/tango-data/main/morse_part1.json"
 ];
-const BOOK_URLS = {teppeki: DATA_URLS, target: TARGET_DATA_URLS, target1200: TARGET1200_DATA_URLS, target1000: JUKUGO1000_DATA_URLS, sokudoku: SOKUDOKU_DATA_URLS, kobun: KOBUN601_DATA_URLS, kobun315: KOBUN315_DATA_URLS, gorogo: GOROGO_DATA_URLS, hyakunin: HYAKUNIN_DATA_URLS, jouhou: JOUHOU_DATA_URLS, morse: MORSE_DATA_URLS, leap: LEAP_DATA_URLS, pass1: PASS1_DATA_URLS, lingua: LINGUA_DATA_URLS, ex: EX_DATA_URLS, systan: SYSTAN_DATA_URLS, polysemy: POLYSEMY_DATA_URLS, sekaishi: SEKAISHI_DATA_URLS, nihonshi: NIHONSHI_DATA_URLS, dragon: DRAGON_DATA_URLS, kotowaza: KOTOWAZA_DATA_URLS, kaiwa: KAIWA_DATA_URLS, kagaku: KAGAKU_DATA_URLS, seibutsu: SEIBUTSU_DATA_URLS, capital: CAPITAL_DATA_URLS, chiri: CHIRI_DATA_URLS, coffee: COFFEE_DATA_URLS, kobun2: KOBUN2_DATA_URLS, kanbun: KANBUN_DATA_URLS, gendai: GENDAI_DATA_URLS, math: MATH_DATA_URLS, weak: []};
-const BOOK_EXPECTED = {teppeki: 2176, target: 1900, target1200: 1700, target1000: 1000, sokudoku: 1084, kobun: 601, kobun315: 451, gorogo: 600, hyakunin: 100, jouhou: 270, morse: 107, leap: 2300, pass1: 2169, lingua: 497, ex: 2411, systan: 2027, polysemy: 589, sekaishi: 728, nihonshi: 842, dragon: 100, kotowaza: 111, kaiwa: 134, kagaku: 249, seibutsu: 390, capital: 195, chiri: 375, coffee: 62, kobun2: 267, kanbun: 189, gendai: 297, math: 273, weak: 0};
+/* Python(共テ基礎+発展)のデータ。en=項目名、ja=説明+コード例、level=kyotsu/advanced、field=分野 */
+const PYTHON_DATA_URLS = [
+  "https://raw.githubusercontent.com/taronaogalaxy002-gif/tango-data/main/python_part1.json"
+];
+/* HTML(主要タグ・属性)のデータ。en=タグ・属性・概念名、ja=説明+コード例、field=分野 */
+const HTML_DATA_URLS = [
+  "https://raw.githubusercontent.com/taronaogalaxy002-gif/tango-data/main/html_part1.json"
+];
+/* Excel関数(Excel/Googleスプレッドシート共通中心、共テ基本+発展)のデータ。en=関数名、ja=用途・書式・例、level=kyotsu/advanced、field=分野 */
+const EXCEL_DATA_URLS = [
+  "https://raw.githubusercontent.com/taronaogalaxy002-gif/tango-data/main/excel_part1.json"
+];
+const BOOK_URLS = {teppeki: DATA_URLS, target: TARGET_DATA_URLS, target1200: TARGET1200_DATA_URLS, target1000: JUKUGO1000_DATA_URLS, sokudoku: SOKUDOKU_DATA_URLS, kobun: KOBUN601_DATA_URLS, kobun315: KOBUN315_DATA_URLS, gorogo: GOROGO_DATA_URLS, hyakunin: HYAKUNIN_DATA_URLS, jouhou: JOUHOU_DATA_URLS, morse: MORSE_DATA_URLS, python: PYTHON_DATA_URLS, html: HTML_DATA_URLS, excel: EXCEL_DATA_URLS, leap: LEAP_DATA_URLS, pass1: PASS1_DATA_URLS, lingua: LINGUA_DATA_URLS, ex: EX_DATA_URLS, systan: SYSTAN_DATA_URLS, polysemy: POLYSEMY_DATA_URLS, sekaishi: SEKAISHI_DATA_URLS, nihonshi: NIHONSHI_DATA_URLS, dragon: DRAGON_DATA_URLS, kotowaza: KOTOWAZA_DATA_URLS, kaiwa: KAIWA_DATA_URLS, kagaku: KAGAKU_DATA_URLS, seibutsu: SEIBUTSU_DATA_URLS, capital: CAPITAL_DATA_URLS, chiri: CHIRI_DATA_URLS, coffee: COFFEE_DATA_URLS, kobun2: KOBUN2_DATA_URLS, kanbun: KANBUN_DATA_URLS, gendai: GENDAI_DATA_URLS, math: MATH_DATA_URLS, weak: []};
+const BOOK_EXPECTED = {teppeki: 2176, target: 1900, target1200: 1700, target1000: 1000, sokudoku: 1084, kobun: 601, kobun315: 451, gorogo: 600, hyakunin: 100, jouhou: 270, morse: 107, python: 94, html: 73, excel: 92, leap: 2300, pass1: 2169, lingua: 497, ex: 2411, systan: 2027, polysemy: 589, sekaishi: 728, nihonshi: 842, dragon: 100, kotowaza: 111, kaiwa: 134, kagaku: 249, seibutsu: 390, capital: 195, chiri: 375, coffee: 62, kobun2: 267, kanbun: 189, gendai: 297, math: 273, weak: 0};
 let curBook = 'teppeki';
 const bookCache = {};
 
@@ -2200,6 +2217,15 @@ const JOUHOU_SECTION_STARTS = [1,21,41,76,105,140,199,214];
 const JOUHOU_SECTION_TITLES = ["情報社会","メディアと表現","コンピュータの仕組み","ネットワーク","データの活用","プログラミング","セキュリティ","Web・HTML"];
 const MORSE_SECTION_STARTS = [1,27,37,55];
 const MORSE_SECTION_TITLES = ["英語（国際モールス）","数字","記号","日本語（和文モールス）"];
+/* Python: 分野別セクション（基本→境界・注意） */
+const PYTHON_SECTION_STARTS = [1,15,23,32,49,58,70,77,88];
+const PYTHON_SECTION_TITLES = ["基本","条件分岐","繰り返し","リスト・辞書","関数","文字列","乱数（random）","応用","境界・注意"];
+/* HTML: 分野別セクション */
+const HTML_SECTION_STARTS = [1,12,25,36,46,58,65];
+const HTML_SECTION_TITLES = ["文書の骨組み","テキスト","リンク・画像・メディア","リスト・表","フォーム","セマンティック要素","属性・その他"];
+/* Excel関数: 分野別セクション */
+const EXCEL_SECTION_STARTS = [1,12,31,41,52,66,77];
+const EXCEL_SECTION_TITLES = ["基本操作・参照","集計","条件","検索","文字列","日付・時刻","その他"];
 const BOOK_SECTIONS = {
   teppeki: {starts: SECTION_STARTS, titles: SECTION_TITLES},
   target: {starts: TARGET_SECTION_STARTS, titles: TARGET_SECTION_TITLES},
@@ -2212,6 +2238,9 @@ const BOOK_SECTIONS = {
   hyakunin: {starts: HYAKUNIN_SECTION_STARTS, titles: HYAKUNIN_SECTION_TITLES},
   jouhou: {starts: JOUHOU_SECTION_STARTS, titles: JOUHOU_SECTION_TITLES},
   morse: {starts: MORSE_SECTION_STARTS, titles: MORSE_SECTION_TITLES},
+  python: {starts: PYTHON_SECTION_STARTS, titles: PYTHON_SECTION_TITLES},
+  html: {starts: HTML_SECTION_STARTS, titles: HTML_SECTION_TITLES},
+  excel: {starts: EXCEL_SECTION_STARTS, titles: EXCEL_SECTION_TITLES},
   leap: {starts: LEAP_SECTION_STARTS, titles: LEAP_SECTION_TITLES},
   pass1: {starts: PASS1_SECTION_STARTS, titles: PASS1_SECTION_TITLES, notes: PASS1_SECTION_NOTES},
   lingua: {starts: LINGUA_SECTION_STARTS, titles: LINGUA_SECTION_TITLES, notes: LINGUA_SECTION_NOTES},
@@ -2533,7 +2562,7 @@ function applyBookChrome(list){
   const sfr = document.getElementById('starFilterRow');
   if(sfr){ sfr.style.display = cb === 'capital' ? 'block' : 'none'; document.getElementById('starOnlyChk').checked = !!saved.starOnly; }
   const kfr = document.getElementById('kyotsuFilterRow');
-  if(kfr){ kfr.style.display = cb === 'jouhou' ? 'block' : 'none'; document.getElementById('kyotsuOnlyChk').checked = !!saved.kyotsuOnly; }
+  if(kfr){ kfr.style.display = (cb === 'jouhou' || cb === 'python' || cb === 'excel') ? 'block' : 'none'; document.getElementById('kyotsuOnlyChk').checked = !!saved.kyotsuOnly; }
   if(typeof stopMorse === 'function') stopMorse();
   if(typeof updateMorsePlayBtns === 'function') updateMorsePlayBtns();
   const pr = document.getElementById('priToggleRow');
@@ -2549,6 +2578,9 @@ function applyBookChrome(list){
     else if(cb === 'hyakunin') b.textContent = b.dataset.dir === 'ja-en' ? '全訳・解説 → 和歌' : '和歌 → 全訳・解説';
     else if(cb === 'jouhou') b.textContent = b.dataset.dir === 'ja-en' ? '意味 → 用語' : '用語 → 意味';
     else if(cb === 'morse') b.textContent = b.dataset.dir === 'ja-en' ? '符号 → 文字' : '文字 → 符号';
+    else if(cb === 'python') b.textContent = b.dataset.dir === 'ja-en' ? '使い方 → 項目' : '項目 → 使い方';
+    else if(cb === 'html') b.textContent = b.dataset.dir === 'ja-en' ? '使い方 → タグ' : 'タグ → 使い方';
+    else if(cb === 'excel') b.textContent = b.dataset.dir === 'ja-en' ? '使い方 → 関数' : '関数 → 使い方';
     else if(cb === 'kobun2' || cb === 'kanbun' || cb === 'gendai' || cb === 'math') b.textContent = b.dataset.dir === 'ja-en' ? '解説 → 用語' : '用語 → 解説';
     else b.textContent = b.dataset.dir === 'ja-en' ? '日本語 → 英語' : '英語 → 日本語';
   });
@@ -2611,9 +2643,11 @@ document.querySelectorAll('#bookToggle .dir-btn').forEach(btn=>{
 });
 
 /* ================= Book tabs （教科タブ） ================= */
-window.BOOK_TABS = {teppeki:'en-words', target:'en-words', systan:'en-words', target1200:'en-words', leap:'en-words', pass1:'en-words', ex:'en-words', lingua:'en-words', target1000:'en-other', sokudoku:'en-other', polysemy:'en-other', dragon:'en-other', kotowaza:'en-other', kaiwa:'en-other', kobun:'kokugo', kobun315:'kokugo', gorogo:'kokugo', hyakunin:'kokugo', jouhou:'science', morse:'science', kobun2:'kokugo', kanbun:'kokugo', gendai:'kokugo', math:'math', kagaku:'science', seibutsu:'science', sekaishi:'soc', nihonshi:'soc', capital:'soc', chiri:'soc', coffee:'soc', weak:'weak'};
+window.BOOK_TABS = {teppeki:'en-words', target:'en-words', systan:'en-words', target1200:'en-words', leap:'en-words', pass1:'en-words', ex:'en-words', lingua:'en-words', target1000:'en-other', sokudoku:'en-other', polysemy:'en-other', dragon:'en-other', kotowaza:'en-other', kaiwa:'en-other', kobun:'kokugo', kobun315:'kokugo', gorogo:'kokugo', hyakunin:'kokugo', jouhou:'info', morse:'info', python:'info', html:'info', excel:'info', kobun2:'kokugo', kanbun:'kokugo', gendai:'kokugo', math:'math-sci', kagaku:'math-sci', seibutsu:'math-sci', sekaishi:'soc', nihonshi:'soc', capital:'soc', chiri:'soc', coffee:'soc', weak:'weak'};
 let curBookTab = saved.bookTab || window.BOOK_TABS[curBook] || 'en-words';
 function applyBookTab(tab){
+  if(tab === 'math' || tab === 'science') tab = 'math-sci'; /* 旧タブid（数学/理科）からの移行 */
+  if(!document.querySelector('#bookTabs .book-tab[data-tab="' + tab + '"]')) tab = (window.BOOK_TABS && window.BOOK_TABS[curBook]) || 'en-words';
   curBookTab = tab;
   if(saved.bookTab !== tab){ saved.bookTab = tab; persist(); }
   document.querySelectorAll('#bookTabs .book-tab').forEach(b=>b.classList.toggle('active', b.dataset.tab === tab));
@@ -2715,7 +2749,7 @@ function onSectionChange(e){
 function updateSelectedCount(){
   let total = 0;
   const starOnly = curBook === 'capital' && saved.starOnly;
-  const kyotsuOnly = curBook === 'jouhou' && saved.kyotsuOnly;
+  const kyotsuOnly = (curBook === 'jouhou' || curBook === 'python' || curBook === 'excel') && saved.kyotsuOnly;
   state.selectedSections.forEach(i=>{
     const s = SECTIONS[i];
     if(starOnly){ for(let k=s.startIdx;k<=s.endIdx;k++){ if(wordData[k] && wordData[k].star) total++; } }
@@ -2734,7 +2768,7 @@ function buildPool(){
     pool = pool.concat(wordData.slice(s.startIdx, s.endIdx+1));
   });
   if(curBook === 'capital' && saved.starOnly) pool = pool.filter(w => w.star);
-  if(curBook === 'jouhou' && saved.kyotsuOnly) pool = pool.filter(w => w.level === 'kyotsu');
+  if((curBook === 'jouhou' || curBook === 'python' || curBook === 'excel') && saved.kyotsuOnly) pool = pool.filter(w => w.level === 'kyotsu');
   /* 「覚えた」チェック済みの単語は出題確率を半分にする(半分の確率で間引く) */
   const thinned = pool.filter(w => !learnedSet.has(w.id) || Math.random() < 0.5);
   return thinned.length ? thinned : pool;
@@ -2847,7 +2881,7 @@ function speakEn(text){
     if(!('speechSynthesis' in window) || !text) return;
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(String(text));
-    u.lang = (curBook === 'kobun' || curBook === 'kobun315' || curBook === 'gorogo' || curBook === 'hyakunin' || curBook === 'jouhou' || curBook === 'sekaishi' || curBook === 'nihonshi' || curBook === 'kagaku' || curBook === 'seibutsu' || curBook === 'capital' || curBook === 'chiri' || curBook === 'coffee' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math') ? 'ja-JP' : 'en-US'; u.rate = 0.92;
+    u.lang = (curBook === 'kobun' || curBook === 'kobun315' || curBook === 'gorogo' || curBook === 'hyakunin' || curBook === 'jouhou' || curBook === 'python' || curBook === 'html' || curBook === 'excel' || curBook === 'sekaishi' || curBook === 'nihonshi' || curBook === 'kagaku' || curBook === 'seibutsu' || curBook === 'capital' || curBook === 'chiri' || curBook === 'coffee' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math') ? 'ja-JP' : 'en-US'; u.rate = 0.92;
     speechSynthesis.speak(u);
   }catch(e){}
 }
@@ -2944,6 +2978,7 @@ document.getElementById('tipsCloseBtn').addEventListener('click', ()=>{ document
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
+  {date:'2026-12-10', items:['ジャンルを再編。「数学」と「理科」を「数学・理科」にまとめ、新しく「情報」ジャンルを作って「情報」「モールス信号」を移しました', '新しい本「Python」（共テ基礎41項目＋発展53項目）を情報ジャンルに追加。「共テレベルのみ」で基礎だけに絞れます。randintは両端を含む、rangeは終端を含まないなど、境界の注意も明記しています', '新しい本「HTML」（主要タグ・属性など73項目）を情報ジャンルに追加', '新しい本「Excel関数」（Excel・Googleスプレッドシート共通中心、基本30項目＋発展62項目）を情報ジャンルに追加。「共テレベルのみ」で基本だけに絞れます']},
   {date:'2026-12-09', items:['新しい本「百人一首」（小倉百人一首・全100首）を国語タブに追加。表に和歌、裏に作者・全訳と入試ポイント（掛詞・係り結び・助動詞など）を表示します', '百人一首のカード裏面を見やすく整えた（作者・全訳・入試ポイントを見出し付きで表示）', '百人一首の入試ポイントに語彙項目を追加し、裏面にその歌の裏話を表示するようにした', '新しい本「情報」（共通テスト情報Iの用語160項目＋HTML・CSS・JavaScriptなどの発展110項目）を理系タブに追加。「共テレベルのみ」で情報Iの範囲だけに絞れます', '新しい本「モールス信号」（英語・数字・記号の国際モールス＋和文モールス、計107項目）を理系タブに追加', 'モールス信号に「🔊 音で聞く」ボタンを追加。カード画面とクイズの解答表示で符号をビープ音で再生できます']},
   {date:'2026-12-07', items:['「重要古文単語315」に優先度（高★★★／中★★／低★）を追加。設定で表示・非表示を選べます', '「重要古文単語315」のカード裏面に英語のコアイメージを表示', '類義語・反対語などの「;」区切りを改行して表示するようにした']},
   {date:'2026-12-07', items:['「数学フラッシュ計算」を追加（中学数学〜数学III・Cの7範囲からランダム出題、電卓風キーで即入力。最後に正答率と平均回答時間を表示）', '前置詞穴埋めゲームを追加（熟語ターゲット1000から出題、日本語の意味と空欄付きフレーズ、前置詞をabc順のボタンから選ぶ）', '前置詞穴埋めの選択肢を4列の均等幅にしてスクロールなしで遊べるようにし、回答後にバトル風の解説ポップアップを追加、to を不定詞と前置詞で分けて出題']},
@@ -3007,12 +3042,18 @@ function hyakuninBackHtml(text){
     return line ? '<div class="hy-sec"><p>' + escA(line) + '</p></div>' : '';
   }).join('');
 }
-function setCardText(el, text, structured, capPre, hyMode){
+/* コード系ブック(Python/HTML/Excel関数): 説明中の「;」(HTML文字参照など)を改行に変換せず、改行を保持してそのまま表示する */
+function isCodeBookKey(k){
+  const cb = (typeof k === 'string' && k.indexOf('weak:') === 0) ? k.slice(5) : k;
+  return cb === 'python' || cb === 'html' || cb === 'excel';
+}
+function setCardText(el, text, structured, capPre, hyMode, codeMode){
   el.classList.toggle('structured', !!structured);
   el.classList.toggle('hy-back', hyMode === 'back');
   el.classList.toggle('hy-poem', hyMode === 'poem');
   if(hyMode === 'back'){ el.innerHTML = hyakuninBackHtml(text); el.style.whiteSpace = ''; }
   else if(structured){ el.innerHTML = structuredHtml(text); el.style.whiteSpace = ''; }
+  else if(codeMode){ el.textContent = text; el.style.whiteSpace = 'pre-line'; }
   else if(String(text).indexOf(';') !== -1 || String(text).indexOf('；') !== -1){ el.innerHTML = semiHtml(text); el.style.whiteSpace = capPre; }
   else{ el.textContent = text; el.style.whiteSpace = capPre; }
 }
@@ -3032,12 +3073,13 @@ function renderCard(){
   if(window.__actSeen) window.__actSeen(word);
   const front = state.direction === 'ja-en' ? word.ja : word.en;
   const back  = state.direction === 'ja-en' ? word.en : word.ja;
-  const capPre = (curBook === 'capital' || curBook === 'coffee' || curBook === 'hyakunin' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math') ? 'pre-line' : '';
+  const capPre = (curBook === 'capital' || curBook === 'coffee' || curBook === 'hyakunin' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math' || isCodeBookKey(curBook) || isCodeBookKey(word._src)) ? 'pre-line' : '';
   const structuredBook = (curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai');
   const hyModeFront = curBook === 'hyakunin' ? (state.direction === 'ja-en' ? 'back' : 'poem') : '';
   const hyModeBack = curBook === 'hyakunin' ? (state.direction === 'ja-en' ? 'poem' : 'back') : '';
-  setCardText(document.getElementById('frontText'), front, structuredBook && state.direction === 'ja-en', capPre, hyModeFront);
-  setCardText(document.getElementById('backText'), back, structuredBook && state.direction !== 'ja-en', capPre, hyModeBack);
+  const codeMode = isCodeBookKey(curBook) || isCodeBookKey(word._src);
+  setCardText(document.getElementById('frontText'), front, structuredBook && state.direction === 'ja-en', capPre, hyModeFront, codeMode);
+  setCardText(document.getElementById('backText'), back, structuredBook && state.direction !== 'ja-en', capPre, hyModeBack, codeMode);
 
   const impText = word.imp === '***' ? '★★★' : word.imp === '**' ? '★★' : word.imp === '*' ? '★' : '';
   document.getElementById('impBadgeFront').textContent = impText;
@@ -3059,11 +3101,15 @@ function renderCard(){
     document.getElementById('impBadgeFront').textContent = word.grade;
     document.getElementById('impBadgeBack').textContent = word.grade;
   }
-  /* 情報のみ: 分野とレベル(共テ/発展)を左上に表示(impバッジを流用) */
-  if(curBook === 'jouhou' && word.field){
+  /* 情報・Python・Excel関数のみ: 分野とレベル(共テ/発展)を左上に表示(impバッジを流用)。HTMLは分野のみ */
+  if((curBook === 'jouhou' || curBook === 'python' || curBook === 'excel') && word.field){
     const jt = word.field + '・' + (word.level === 'kyotsu' ? '共テ' : '発展');
     document.getElementById('impBadgeFront').textContent = jt;
     document.getElementById('impBadgeBack').textContent = jt;
+  }
+  if(curBook === 'html' && word.field){
+    document.getElementById('impBadgeFront').textContent = word.field;
+    document.getElementById('impBadgeBack').textContent = word.field;
   }
   const whyEl = document.getElementById('whyText');
   if(whyEl){
@@ -3264,7 +3310,7 @@ function renderQuizQuestion(){
   } else {
     quizQEl.textContent = questionText;
     quizQEl.classList.remove('hy-back');
-    quizQEl.style.whiteSpace = (curBook === 'capital' || curBook === 'coffee' || curBook === 'hyakunin' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math') ? 'pre-line' : '';
+    quizQEl.style.whiteSpace = (curBook === 'capital' || curBook === 'coffee' || curBook === 'hyakunin' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math' || isCodeBookKey(curBook)) ? 'pre-line' : '';
   }
   document.getElementById('quizProgressText').textContent = `${quizState.index+1} / ${quizState.deck.length}`;
 
@@ -3279,7 +3325,7 @@ function renderQuizQuestion(){
   choicesEl.innerHTML = choiceWords.map((w,i)=>`
     <button type="button" class="quiz-choice" data-idx="${i}" data-correct="${w.id===word.id}">
       <span class="qc-num">${i+1}.</span>
-      <span class="qc-text"><span class="qc-main">${(curBook === 'capital' || curBook === 'coffee' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math') && answerField === 'ja' ? String(w.ja).split('\n')[0] : w[answerField]}</span><span class="qc-sub" style="display:none;"></span></span>
+      <span class="qc-text"><span class="qc-main">${isCodeBookKey(curBook) ? escA(answerField === 'ja' ? String(w.ja).split('\n')[0] : w[answerField]) : ((curBook === 'capital' || curBook === 'coffee' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math') && answerField === 'ja' ? String(w.ja).split('\n')[0] : w[answerField])}</span><span class="qc-sub" style="display:none;"></span></span>
     </button>`).join('') +
     `<button type="button" class="quiz-choice" data-idx="none" data-correct="${noneCorrect ? 'true' : 'false'}">
       <span class="qc-num">・</span><span class="qc-text"><span class="qc-main">1〜4に正解なし</span></span>
@@ -3339,8 +3385,8 @@ function finishQuizQuestion(pickedBtn){
     if(idx !== 'none'){
       const w = choiceWords[parseInt(idx,10)];
       const sub = btn.querySelector('.qc-sub');
-      const subVal = (curBook === 'capital' || curBook === 'coffee' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math') && subField === 'ja' ? String(w.ja).split('\n')[0] : w[subField];
-      sub.innerHTML = '(' + semiHtml(subVal) + ')';
+      const subVal = (curBook === 'capital' || curBook === 'coffee' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math' || isCodeBookKey(curBook)) && subField === 'ja' ? String(w.ja).split('\n')[0] : w[subField];
+      sub.innerHTML = '(' + (isCodeBookKey(curBook) ? escA(subVal) : semiHtml(subVal)) + ')';
       sub.style.display = 'block';
     }
   });
@@ -3356,9 +3402,9 @@ function finishQuizQuestion(pickedBtn){
     revealEl.classList.add('hy-back');
     revealEl.style.whiteSpace = '';
   } else {
-    revealEl.innerHTML = semiHtml(word[answerField]);
+    revealEl.innerHTML = isCodeBookKey(curBook) ? escA(word[answerField]) : semiHtml(word[answerField]);
     revealEl.classList.remove('hy-back');
-    revealEl.style.whiteSpace = (curBook === 'capital' || curBook === 'coffee' || curBook === 'hyakunin' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math') ? 'pre-line' : '';
+    revealEl.style.whiteSpace = (curBook === 'capital' || curBook === 'coffee' || curBook === 'hyakunin' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math' || isCodeBookKey(curBook)) ? 'pre-line' : '';
   }
   document.getElementById('quizRevealTime').textContent = `回答時間: ${elapsed}秒`;
 
@@ -3907,7 +3953,7 @@ window.addEventListener('popstate', ()=> Diag.stop());
 /* ================= みんなの勉強記録（Supabase・匿名） ================= */
 const SB_URL = 'https://wwjbmoizsggifehzrvjk.supabase.co';
 const SB_ANON_KEY = 'sb_publishable_QDRHRGX_0IoQcz17413jEg_qyqwZltY';
-const ACT_BOOK_LABELS = {teppeki:'鉄壁', target:'ターゲット1900', target1200:'ターゲット1200', target1000:'熟語ターゲット1000', sokudoku:'速読英熟語', kobun:'古文単語601', kobun315:'重要古文単語315', gorogo:'ゴロゴ古文単語', hyakunin:'百人一首', jouhou:'情報', morse:'モールス信号', leap:'LEAP', pass1:'パス単1級', lingua:'リンガメタリカ', ex:'単熟語EX', systan:'シス単', polysemy:'多義語', sekaishi:'世界史B用語', nihonshi:'日本史B用語', dragon:'ドラゴンイングリッシュ', kotowaza:'英語のことわざ', kaiwa:'会話表現', kagaku:'化学', seibutsu:'生物', capital:'国と首都', chiri:'地理用語', coffee:'コーヒー図鑑', kobun2:'古文', kanbun:'漢文', gendai:'現代文', math:'数学', weak:'苦手単語'};
+const ACT_BOOK_LABELS = {teppeki:'鉄壁', target:'ターゲット1900', target1200:'ターゲット1200', target1000:'熟語ターゲット1000', sokudoku:'速読英熟語', kobun:'古文単語601', kobun315:'重要古文単語315', gorogo:'ゴロゴ古文単語', hyakunin:'百人一首', jouhou:'情報', morse:'モールス信号', python:'Python', html:'HTML', excel:'Excel関数', leap:'LEAP', pass1:'パス単1級', lingua:'リンガメタリカ', ex:'単熟語EX', systan:'シス単', polysemy:'多義語', sekaishi:'世界史B用語', nihonshi:'日本史B用語', dragon:'ドラゴンイングリッシュ', kotowaza:'英語のことわざ', kaiwa:'会話表現', kagaku:'化学', seibutsu:'生物', capital:'国と首都', chiri:'地理用語', coffee:'コーヒー図鑑', kobun2:'古文', kanbun:'漢文', gendai:'現代文', math:'数学', weak:'苦手単語'};
 const escA = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 /* 「;」「；」区切りを改行表示にする(区切り文字自体は表示しない)。全ブック共通。
    先に区切りで分割してから各片をエスケープする(エスケープ後の &lt; 等の「;」を壊さないため) */
@@ -5936,18 +5982,18 @@ function listPool(list){
     pool = pool.concat(list.slice(startIdx, endIdx+1));
   });
   if(curBook === 'capital' && saved.starOnly) pool = pool.filter(function(w){ return w.star; });
-  if(curBook === 'jouhou' && saved.kyotsuOnly) pool = pool.filter(function(w){ return w.level === 'kyotsu'; });
+  if((curBook === 'jouhou' || curBook === 'python' || curBook === 'excel') && saved.kyotsuOnly) pool = pool.filter(function(w){ return w.level === 'kyotsu'; });
   return pool;
 }
 /* 裏面の描画は setCardText と同一：構造化ブックは見出し付き、;／；は改行、資本・コーヒー等は pre-line */
 function backHtml(w){
   var structuredBook = (curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai');
-  var capPre = (curBook === 'capital' || curBook === 'coffee' || curBook === 'hyakunin' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math');
+  var capPre = (curBook === 'capital' || curBook === 'coffee' || curBook === 'hyakunin' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math' || (typeof isCodeBookKey === 'function' && (isCodeBookKey(curBook) || isCodeBookKey(w._src))));
   var t = w.ja;
   var h;
   if(curBook === 'hyakunin') h = hyakuninBackHtml(t);
   else if(structuredBook) h = structuredHtml(t);
-  else if(String(t).indexOf(';') !== -1 || String(t).indexOf('；') !== -1) h = semiHtml(t);
+  else if((String(t).indexOf(';') !== -1 || String(t).indexOf('；') !== -1) && !(typeof isCodeBookKey === 'function' && (isCodeBookKey(curBook) || isCodeBookKey(w._src)))) h = semiHtml(t);
   else h = escA(t);
   return '<div class="lst-back' + (curBook === 'hyakunin' ? ' hy-back' : '') + '"' + (capPre && !structuredBook && curBook !== 'hyakunin' ? ' style="white-space:pre-line"' : '') + '>' + h + '</div>';
 }
@@ -5960,7 +6006,8 @@ function detailHtml(w){
   var badge = impText;
   if(isGorogo && w.rank) badge = 'ランク' + w.rank;
   if(curBook === 'coffee' && w.grade) badge = w.grade;
-  if(curBook === 'jouhou' && w.field) badge = w.field + '・' + (w.level === 'kyotsu' ? '共テ' : '発展');
+  if((curBook === 'jouhou' || curBook === 'python' || curBook === 'excel') && w.field) badge = w.field + '・' + (w.level === 'kyotsu' ? '共テ' : '発展');
+  if(curBook === 'html' && w.field) badge = w.field;
   var priTxt = (isKobun315 && saved.showPri !== false && w.pri) ? ('優先度：' + (w.pri === 1 ? '高 ★★★' : w.pri === 2 ? '中 ★★' : '低 ★')) : '';
   var meta = '#' + w.id;
   if(w._src){
