@@ -543,7 +543,7 @@
   #screen-card .card-text.structured{font-family:var(--font-sans); font-weight:500; font-size:clamp(.95rem,4.3vw,1.12rem); line-height:1.7; text-align:left; width:100%;}
   #screen-card .card-text.structured .cb-h{display:block; font-weight:800; font-size:1.15em; color:var(--accent); line-height:1.4; margin-top:.6em;}
   #screen-card .card-text.structured .cb-sec:first-child .cb-h{margin-top:0;}
-  /* 百人一首: 表の和歌は行間を広げ、裏面(作者/全訳/入試ポイント)は左寄せで構造化 */
+  /* 百人一首: 表の和歌は行間を広げ、裏面(作者/全訳/入試ポイント/裏話)は左寄せで構造化 */
   #screen-card .card-text.hy-poem{line-height:1.95; letter-spacing:.05em;}
   #screen-card .card-text.hy-back{font-family:var(--font-sans); font-weight:500; font-size:clamp(.98rem,4.4vw,1.12rem); line-height:1.75; text-align:left; width:100%;}
   .hy-author{font-size:.85em; font-weight:700; color:var(--text-sub); letter-spacing:.08em;}
@@ -555,6 +555,9 @@
   .lst-back.hy-back{line-height:1.7;}
   .lst-back .hy-sec{margin-top:.7em;}
   .lst-back .hy-point{padding:8px 10px;}
+  .hy-ura{background:color-mix(in srgb, var(--accent-2) 10%, transparent); border:1px solid color-mix(in srgb, var(--accent-2) 35%, transparent); border-radius:12px; padding:10px 12px;}
+  .hy-ura .hy-h{background:var(--accent-2); border-color:transparent; color:var(--btn-text);}
+  .lst-back .hy-ura{padding:8px 10px;}
   #quizRevealAnswer.hy-back, .quiz-question.hy-back{font-family:var(--font-sans); font-weight:500; font-size:1rem; line-height:1.75; text-align:left;}
 
   /* ---- テストモード ---- */
@@ -1547,7 +1550,7 @@
       <button type="button" class="test-btn" id="testBtn" disabled>テスト</button>
       <button type="button" class="test-btn" id="listBtn" disabled>📋 一覧表示</button>
     </div>
-      <p class="lv-note">※ パス単1級は単語編2,100語を全収録（Section 2・7・10は別の公開データで補完したため、意味の表記が少し簡潔です）、熟語編は300語のうち69語のみです。単熟語EXは全2,412語を収録しています（ブログ掲載の第2版リストより）。シス単は全2,027語を収録しています（ブログ掲載の5訂版リストより）。リンガメタリカは、公開されているデータが本の一部のみのため、収録が足りていません（497フレーズ）。データは有志の転記をもとに、明らかな誤字を一部修正しています。速読英熟語は熟語875＋構文209の全1,084項目を収録しています（受かる英語の改訂版一覧より）。世界史B用語は、有志の自作クイズの用語問題728語を収録しています。日本史B用語は、有志の自作クイズの用語問題842語を収録しています。ドラゴンイングリッシュは基本英文100文を収録しています。英語のことわざは111選、会話表現は134フレーズを収録しています。化学は、無機化学の暗記項目148と高分子101の計249項目を収録しています。生物は、生物基礎・生物の重要用語390語を10単元（細胞・代謝・遺伝情報・発生・体内環境・免疫・生態・進化など）別に収録しています。国と首都は、Wikipedia「首都の一覧」をもとに195ヶ国を州別に収録し、裏面に有名都市・名物・位置を表示します（★有名国のみ表示で共テ範囲に絞れます）。地理用語は、高校地理の重要用語375語を地理総合・地理探究の単元別に収録しています。コーヒー図鑑は、銘柄・ブレンド・抽出方法・基礎知識の全62項目を収録し、銘柄カードの裏面に原産地・味の特徴・位置、左上に高級度（★）、下部に味の理由を表示します。古文・漢文・現代文・数学は、総合学習カード（Claude製）の内容を分野別に収録しています（古文267・漢文189・現代文297・数学273、重要度★付き）。ゴロゴ古文単語は古文単語600語（A185・B240・C175）を収録し、裏面にオリジナルの語呂合わせ、左上にランクを表示します。百人一首は小倉百人一首の全100首を収録し、表に和歌、裏に作者・全訳と入試ポイント（掛詞・係り結び・助動詞など）を表示します。</p>
+      <p class="lv-note">※ パス単1級は単語編2,100語を全収録（Section 2・7・10は別の公開データで補完したため、意味の表記が少し簡潔です）、熟語編は300語のうち69語のみです。単熟語EXは全2,412語を収録しています（ブログ掲載の第2版リストより）。シス単は全2,027語を収録しています（ブログ掲載の5訂版リストより）。リンガメタリカは、公開されているデータが本の一部のみのため、収録が足りていません（497フレーズ）。データは有志の転記をもとに、明らかな誤字を一部修正しています。速読英熟語は熟語875＋構文209の全1,084項目を収録しています（受かる英語の改訂版一覧より）。世界史B用語は、有志の自作クイズの用語問題728語を収録しています。日本史B用語は、有志の自作クイズの用語問題842語を収録しています。ドラゴンイングリッシュは基本英文100文を収録しています。英語のことわざは111選、会話表現は134フレーズを収録しています。化学は、無機化学の暗記項目148と高分子101の計249項目を収録しています。生物は、生物基礎・生物の重要用語390語を10単元（細胞・代謝・遺伝情報・発生・体内環境・免疫・生態・進化など）別に収録しています。国と首都は、Wikipedia「首都の一覧」をもとに195ヶ国を州別に収録し、裏面に有名都市・名物・位置を表示します（★有名国のみ表示で共テ範囲に絞れます）。地理用語は、高校地理の重要用語375語を地理総合・地理探究の単元別に収録しています。コーヒー図鑑は、銘柄・ブレンド・抽出方法・基礎知識の全62項目を収録し、銘柄カードの裏面に原産地・味の特徴・位置、左上に高級度（★）、下部に味の理由を表示します。古文・漢文・現代文・数学は、総合学習カード（Claude製）の内容を分野別に収録しています（古文267・漢文189・現代文297・数学273、重要度★付き）。ゴロゴ古文単語は古文単語600語（A185・B240・C175）を収録し、裏面にオリジナルの語呂合わせ、左上にランクを表示します。百人一首は小倉百人一首の全100首を収録し、表に和歌、裏に作者・全訳と入試ポイント（掛詞・係り結び・助動詞と語彙）、その歌の裏話を表示します。</p>
   </section>
 
   <section id="screen-card" class="screen">
@@ -1885,7 +1888,7 @@ const GENDAI_DATA_URLS = [
 const MATH_DATA_URLS = [
   "https://raw.githubusercontent.com/taronaogalaxy002-gif/tango-data/main/math_part1.json"
 ];
-/* 百人一首(小倉百人一首 全100首)のデータ。en=和歌本文(五句改行)、ja=作者+全訳+入試ポイント */
+/* 百人一首(小倉百人一首 全100首)のデータ。en=和歌本文(五句改行)、ja=作者+全訳+入試ポイント+裏話 */
 const HYAKUNIN_DATA_URLS = [
   "https://raw.githubusercontent.com/taronaogalaxy002-gif/tango-data/main/hyakunin_part1.json"
 ];
@@ -2837,7 +2840,7 @@ document.getElementById('tipsCloseBtn').addEventListener('click', ()=>{ document
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
-  {date:'2026-12-09', items:['新しい本「百人一首」（小倉百人一首・全100首）を国語タブに追加。表に和歌、裏に作者・全訳と入試ポイント（掛詞・係り結び・助動詞など）を表示します', '百人一首のカード裏面を見やすく整えた（作者・全訳・入試ポイントを見出し付きで表示）']},
+  {date:'2026-12-09', items:['新しい本「百人一首」（小倉百人一首・全100首）を国語タブに追加。表に和歌、裏に作者・全訳と入試ポイント（掛詞・係り結び・助動詞など）を表示します', '百人一首のカード裏面を見やすく整えた（作者・全訳・入試ポイントを見出し付きで表示）', '百人一首の入試ポイントに語彙項目を追加し、裏面にその歌の裏話を表示するようにした']},
   {date:'2026-12-07', items:['「重要古文単語315」に優先度（高★★★／中★★／低★）を追加。設定で表示・非表示を選べます', '「重要古文単語315」のカード裏面に英語のコアイメージを表示', '類義語・反対語などの「;」区切りを改行して表示するようにした']},
   {date:'2026-12-07', items:['「数学フラッシュ計算」を追加（中学数学〜数学III・Cの7範囲からランダム出題、電卓風キーで即入力。最後に正答率と平均回答時間を表示）', '前置詞穴埋めゲームを追加（熟語ターゲット1000から出題、日本語の意味と空欄付きフレーズ、前置詞をabc順のボタンから選ぶ）', '前置詞穴埋めの選択肢を4列の均等幅にしてスクロールなしで遊べるようにし、回答後にバトル風の解説ポップアップを追加、to を不定詞と前置詞で分けて出題']},
   {date:'2026-12-06', items:['新しい本「生物」（生物基礎・生物の重要用語390語・10単元）を追加']},
@@ -2890,13 +2893,13 @@ function structuredHtml(text){
     return '<div class="cb-sec">' + escA(line) + '</div>';
   }).join('');
 }
-/* 百人一首の裏面: 「作者：○○／【全訳】…／【入試ポイント】…」を見出し付きブロックに整形 */
+/* 百人一首の裏面: 「作者：○○／【全訳】…／【入試ポイント】…／【裏話】…」を見出し付きブロックに整形 */
 function hyakuninBackHtml(text){
   return String(text).split('\n').map(line => {
     let m = line.match(/^作者[：:]\s*(.+)$/);
     if(m) return '<div class="hy-author">作者：' + escA(m[1]) + '</div>';
-    m = line.match(/^【(全訳|入試ポイント)】\s*([\s\S]*)$/);
-    if(m) return '<div class="hy-sec' + (m[1] === '入試ポイント' ? ' hy-point' : '') + '"><span class="hy-h">' + m[1] + '</span><p>' + escA(m[2]) + '</p></div>';
+    m = line.match(/^【(全訳|入試ポイント|裏話)】\s*([\s\S]*)$/);
+    if(m) return '<div class="hy-sec' + (m[1] === '入試ポイント' ? ' hy-point' : m[1] === '裏話' ? ' hy-ura' : '') + '"><span class="hy-h">' + m[1] + '</span><p>' + escA(m[2]) + '</p></div>';
     return line ? '<div class="hy-sec"><p>' + escA(line) + '</p></div>' : '';
   }).join('');
 }
