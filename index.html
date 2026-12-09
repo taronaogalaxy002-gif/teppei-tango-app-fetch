@@ -1575,7 +1575,7 @@
     </header>
 
     <div class="card-actions">
-      <button type="button" class="speak-btn" id="speakBtnCard">🔊 発音</button><button type="button" class="learned-btn" id="learnedBtnCard">✓ 覚えた</button><button type="button" class="learned-btn weak-btn" id="weakBtnCard">⚠ 苦手</button>
+      <button type="button" class="speak-btn" id="speakBtnCard">🔊 発音</button><button type="button" class="speak-btn" id="morsePlayBtnCard" style="display:none;">🔊 音で聞く</button><button type="button" class="learned-btn" id="learnedBtnCard">✓ 覚えた</button><button type="button" class="learned-btn weak-btn" id="weakBtnCard">⚠ 苦手</button>
     </div>
 
     <div id="comboCard" class="combo-badge" hidden></div>
@@ -1633,6 +1633,7 @@
           <div class="related-area" id="quizRelatedArea"></div>
           <div class="quiz-reveal-time" id="quizRevealTime"></div>
         </div>
+        <button type="button" class="speak-btn" id="morsePlayBtnQuiz" style="display:none; margin:10px auto 0;">🔊 音で聞く</button>
         <button type="button" class="start-btn" id="quizNextBtn">次へ →</button>
       </div>
     </div>
@@ -2533,6 +2534,8 @@ function applyBookChrome(list){
   if(sfr){ sfr.style.display = cb === 'capital' ? 'block' : 'none'; document.getElementById('starOnlyChk').checked = !!saved.starOnly; }
   const kfr = document.getElementById('kyotsuFilterRow');
   if(kfr){ kfr.style.display = cb === 'jouhou' ? 'block' : 'none'; document.getElementById('kyotsuOnlyChk').checked = !!saved.kyotsuOnly; }
+  if(typeof stopMorse === 'function') stopMorse();
+  if(typeof updateMorsePlayBtns === 'function') updateMorsePlayBtns();
   const pr = document.getElementById('priToggleRow');
   if(pr){ pr.style.display = cb === 'kobun315' ? 'block' : 'none'; document.getElementById('priShowChk').checked = saved.showPri !== false; }
   document.title = `単語帳 — 全${list.length}語`;
@@ -2803,6 +2806,7 @@ function shuffle(arr){
 
 /* ================= Screen navigation ================= */
 function showScreenRaw(name){
+  if(typeof stopMorse === 'function') stopMorse();
   if(name !== 'card') stopAuto();
   if(name !== 'card' && window.__actFlush) window.__actFlush();
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
@@ -2858,6 +2862,74 @@ function speakCurrentWord(){
 }
 document.getElementById('speakBtnCard').addEventListener('click', speakCurrentWord);
 document.getElementById('speakBtnQuiz').addEventListener('click', speakCurrentWord);
+/* ================= モールス信号の音声再生 =================
+   短点=1単位・長点=3単位・符号内の間隔=1単位（1単位=100ms）、650Hzサイン波。
+   再生中にもう一度押すと止まる。カード切替・画面遷移・本切替でも止まる。 */
+const morseAudio = { ctx:null, nodes:[], timer:null, playing:false };
+function isMorseBook(){ return curBook === 'morse' || curBook === 'weak:morse'; }
+function morseCodeOf(w){
+  if(!w || !w.ja) return '';
+  const code = String(w.ja).trim();
+  return /^[・−-]+$/.test(code) ? code : '';
+}
+function updateMorsePlayBtns(){
+  const b = document.getElementById('morsePlayBtnCard');
+  if(b) b.style.display = isMorseBook() ? '' : 'none';
+  const q = document.getElementById('morsePlayBtnQuiz');
+  if(q && !isMorseBook()) q.style.display = 'none';
+}
+function stopMorse(){
+  if(morseAudio.timer){ clearTimeout(morseAudio.timer); morseAudio.timer = null; }
+  morseAudio.nodes.forEach(n=>{ try{ n.stop(); }catch(e){} try{ n.disconnect(); }catch(e){} });
+  morseAudio.nodes = [];
+  morseAudio.playing = false;
+  ['morsePlayBtnCard','morsePlayBtnQuiz'].forEach(id=>{
+    const b = document.getElementById(id);
+    if(b) b.textContent = '🔊 音で聞く';
+  });
+}
+function playMorseCurrent(){
+  if(morseAudio.playing){ stopMorse(); return; }
+  const code = morseCodeOf(currentWord());
+  if(!code) return;
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    if(!morseAudio.ctx) morseAudio.ctx = new AC();
+    const ctx = morseAudio.ctx;
+    if(ctx.state === 'suspended' && ctx.resume) ctx.resume();
+    const unit = 0.1, freq = 650, vol = 0.15, fade = 0.005;
+    let t = ctx.currentTime + 0.03;
+    for(const ch of code){
+      const dur = (ch === '・') ? unit : unit * 3;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(vol, t + fade);
+      g.gain.setValueAtTime(vol, t + dur - fade);
+      g.gain.linearRampToValueAtTime(0, t + dur);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + dur + 0.02);
+      morseAudio.nodes.push(osc);
+      t += dur + unit;
+    }
+    morseAudio.playing = true;
+    ['morsePlayBtnCard','morsePlayBtnQuiz'].forEach(id=>{
+      const b = document.getElementById(id);
+      if(b) b.textContent = '⏹ 止める';
+    });
+    const totalMs = Math.max(0, (t - unit - ctx.currentTime) * 1000) + 80;
+    morseAudio.timer = setTimeout(stopMorse, totalMs);
+  }catch(e){ stopMorse(); }
+}
+document.getElementById('morsePlayBtnCard').addEventListener('click', playMorseCurrent);
+document.getElementById('morsePlayBtnQuiz').addEventListener('click', playMorseCurrent);
+window.__morseAudio = morseAudio;
+
 document.getElementById('learnedBtnCard').addEventListener('click', ()=>{
   const w = state.deck && state.deck[state.index];
   const was = isLearned(w);
@@ -2872,7 +2944,7 @@ document.getElementById('tipsCloseBtn').addEventListener('click', ()=>{ document
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
-  {date:'2026-12-09', items:['新しい本「百人一首」（小倉百人一首・全100首）を国語タブに追加。表に和歌、裏に作者・全訳と入試ポイント（掛詞・係り結び・助動詞など）を表示します', '百人一首のカード裏面を見やすく整えた（作者・全訳・入試ポイントを見出し付きで表示）', '百人一首の入試ポイントに語彙項目を追加し、裏面にその歌の裏話を表示するようにした', '新しい本「情報」（共通テスト情報Iの用語160項目＋HTML・CSS・JavaScriptなどの発展110項目）を理系タブに追加。「共テレベルのみ」で情報Iの範囲だけに絞れます', '新しい本「モールス信号」（英語・数字・記号の国際モールス＋和文モールス、計107項目）を理系タブに追加']},
+  {date:'2026-12-09', items:['新しい本「百人一首」（小倉百人一首・全100首）を国語タブに追加。表に和歌、裏に作者・全訳と入試ポイント（掛詞・係り結び・助動詞など）を表示します', '百人一首のカード裏面を見やすく整えた（作者・全訳・入試ポイントを見出し付きで表示）', '百人一首の入試ポイントに語彙項目を追加し、裏面にその歌の裏話を表示するようにした', '新しい本「情報」（共通テスト情報Iの用語160項目＋HTML・CSS・JavaScriptなどの発展110項目）を理系タブに追加。「共テレベルのみ」で情報Iの範囲だけに絞れます', '新しい本「モールス信号」（英語・数字・記号の国際モールス＋和文モールス、計107項目）を理系タブに追加', 'モールス信号に「🔊 音で聞く」ボタンを追加。カード画面とクイズの解答表示で符号をビープ音で再生できます']},
   {date:'2026-12-07', items:['「重要古文単語315」に優先度（高★★★／中★★／低★）を追加。設定で表示・非表示を選べます', '「重要古文単語315」のカード裏面に英語のコアイメージを表示', '類義語・反対語などの「;」区切りを改行して表示するようにした']},
   {date:'2026-12-07', items:['「数学フラッシュ計算」を追加（中学数学〜数学III・Cの7範囲からランダム出題、電卓風キーで即入力。最後に正答率と平均回答時間を表示）', '前置詞穴埋めゲームを追加（熟語ターゲット1000から出題、日本語の意味と空欄付きフレーズ、前置詞をabc順のボタンから選ぶ）', '前置詞穴埋めの選択肢を4列の均等幅にしてスクロールなしで遊べるようにし、回答後にバトル風の解説ポップアップを追加、to を不定詞と前置詞で分けて出題']},
   {date:'2026-12-06', items:['新しい本「生物」（生物基礎・生物の重要用語390語・10単元）を追加']},
@@ -2945,6 +3017,8 @@ function setCardText(el, text, structured, capPre, hyMode){
   else{ el.textContent = text; el.style.whiteSpace = capPre; }
 }
 function renderCard(){
+  stopMorse();
+  updateMorsePlayBtns();
   const card = document.getElementById('card');
   if(state.flipped){
     card.style.transition = 'none';
@@ -3170,6 +3244,9 @@ function pickDistractors(correctWord, count){
 }
 
 function renderQuizQuestion(){
+  stopMorse();
+  const mqHide = document.getElementById('morsePlayBtnQuiz');
+  if(mqHide) mqHide.style.display = 'none';
   clearInterval(quizState.timerInterval);
   quizState.locked = false;
   const word = quizState.deck[quizState.index];
@@ -3297,6 +3374,8 @@ function finishQuizQuestion(pickedBtn){
 
   updateQuizRing();
   updateWeakBtns();
+  const mqShow = document.getElementById('morsePlayBtnQuiz');
+  if(mqShow) mqShow.style.display = isMorseBook() ? '' : 'none';
   document.getElementById('quizReveal').classList.add('show');
 }
 
