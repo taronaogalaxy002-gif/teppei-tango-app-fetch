@@ -561,6 +561,21 @@
   .hy-ura .hy-h{background:var(--accent-2); border-color:transparent; color:var(--btn-text);}
   .lst-back .hy-ura{padding:8px 10px;}
   #quizRevealAnswer.hy-back, .quiz-question.hy-back{font-family:var(--font-sans); font-weight:500; font-size:1rem; line-height:1.75; text-align:left;}
+  /* 情報系(情報/Python/HTML/Excel/モールス)の裏面: 百人一首式に左寄せ・行間広め、コードは帯で分ける */
+  #screen-card .card-text.code-back, #screen-card .card-text.info-back{font-family:var(--font-sans); font-weight:500; font-size:clamp(.98rem,4.4vw,1.1rem); line-height:1.75; text-align:left; width:100%;}
+  .cd-lead{margin:0; font-weight:600;}
+  .cd-sec{margin-top:.95em;}
+  .cd-h{display:inline-block; font-weight:800; font-size:.78em; line-height:1.5; color:var(--accent); border:1.3px solid var(--accent); border-radius:20px; padding:0 10px; margin-bottom:.45em; letter-spacing:.08em;}
+  .cd-sec p{margin:0;}
+  .cd-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.86em; line-height:1.65; white-space:pre-wrap; overflow-wrap:anywhere; text-align:left; background:color-mix(in srgb, var(--accent) 7%, transparent); border:1px solid color-mix(in srgb, var(--accent) 28%, transparent); border-radius:12px; padding:10px 12px;}
+  .cd-out{margin-top:.5em; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.9em; font-weight:700; line-height:1.6; color:var(--accent-2); overflow-wrap:anywhere;}
+  #screen-card .card-text.morse-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-weight:700; font-size:clamp(1.7rem,8vw,2.5rem); letter-spacing:.16em; line-height:1.5;}
+  #quizRevealAnswer.code-back, #quizRevealAnswer.info-back, .quiz-question.code-back, .quiz-question.info-back{font-family:var(--font-sans); font-weight:500; font-size:1rem; line-height:1.75; text-align:left;}
+  #quizRevealAnswer.morse-code, .quiz-question.morse-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-weight:700; letter-spacing:.16em;}
+  .lst-back.code-back, .lst-back.info-back{line-height:1.65;}
+  .lst-back .cd-sec{margin-top:.7em;}
+  .lst-back .cd-code{padding:8px 10px;}
+  .lst-back.morse-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-weight:700; font-size:1.05rem; letter-spacing:.14em;}
 
   /* ---- テストモード ---- */
   .quiz-header{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;}
@@ -2978,7 +2993,7 @@ document.getElementById('tipsCloseBtn').addEventListener('click', ()=>{ document
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
-  {date:'2026-12-10', items:['ジャンルを再編。「数学」と「理科」を「数学・理科」にまとめ、新しく「情報」ジャンルを作って「情報」「モールス信号」を移しました', '新しい本「Python」（共テ基礎41項目＋発展53項目）を情報ジャンルに追加。「共テレベルのみ」で基礎だけに絞れます。randintは両端を含む、rangeは終端を含まないなど、境界の注意も明記しています', '新しい本「HTML」（主要タグ・属性など73項目）を情報ジャンルに追加', '新しい本「Excel関数」（Excel・Googleスプレッドシート共通中心、基本30項目＋発展62項目）を情報ジャンルに追加。「共テレベルのみ」で基本だけに絞れます']},
+  {date:'2026-12-10', items:['情報系の本（情報・Python・HTML・Excel関数・モールス信号）のカード裏面を見やすく整えた（説明は左寄せ、書式・例は見出し付き、コードは色帯、出力は→で表示。クイズの解答と一覧にも反映）','ジャンルを再編。「数学」と「理科」を「数学・理科」にまとめ、新しく「情報」ジャンルを作って「情報」「モールス信号」を移しました', '新しい本「Python」（共テ基礎41項目＋発展53項目）を情報ジャンルに追加。「共テレベルのみ」で基礎だけに絞れます。randintは両端を含む、rangeは終端を含まないなど、境界の注意も明記しています', '新しい本「HTML」（主要タグ・属性など73項目）を情報ジャンルに追加', '新しい本「Excel関数」（Excel・Googleスプレッドシート共通中心、基本30項目＋発展62項目）を情報ジャンルに追加。「共テレベルのみ」で基本だけに絞れます']},
   {date:'2026-12-09', items:['新しい本「百人一首」（小倉百人一首・全100首）を国語タブに追加。表に和歌、裏に作者・全訳と入試ポイント（掛詞・係り結び・助動詞など）を表示します', '百人一首のカード裏面を見やすく整えた（作者・全訳・入試ポイントを見出し付きで表示）', '百人一首の入試ポイントに語彙項目を追加し、裏面にその歌の裏話を表示するようにした', '新しい本「情報」（共通テスト情報Iの用語160項目＋HTML・CSS・JavaScriptなどの発展110項目）を理系タブに追加。「共テレベルのみ」で情報Iの範囲だけに絞れます', '新しい本「モールス信号」（英語・数字・記号の国際モールス＋和文モールス、計107項目）を理系タブに追加', 'モールス信号に「🔊 音で聞く」ボタンを追加。カード画面とクイズの解答表示で符号をビープ音で再生できます']},
   {date:'2026-12-07', items:['「重要古文単語315」に優先度（高★★★／中★★／低★）を追加。設定で表示・非表示を選べます', '「重要古文単語315」のカード裏面に英語のコアイメージを表示', '類義語・反対語などの「;」区切りを改行して表示するようにした']},
   {date:'2026-12-07', items:['「数学フラッシュ計算」を追加（中学数学〜数学III・Cの7範囲からランダム出題、電卓風キーで即入力。最後に正答率と平均回答時間を表示）', '前置詞穴埋めゲームを追加（熟語ターゲット1000から出題、日本語の意味と空欄付きフレーズ、前置詞をabc順のボタンから選ぶ）', '前置詞穴埋めの選択肢を4列の均等幅にしてスクロールなしで遊べるようにし、回答後にバトル風の解説ポップアップを追加、to を不定詞と前置詞で分けて出題']},
@@ -3042,18 +3057,78 @@ function hyakuninBackHtml(text){
     return line ? '<div class="hy-sec"><p>' + escA(line) + '</p></div>' : '';
   }).join('');
 }
-/* コード系ブック(Python/HTML/Excel関数): 説明中の「;」(HTML文字参照など)を改行に変換せず、改行を保持してそのまま表示する */
+/* コード系ブック(Python/HTML/Excel関数): 説明中の「;」(HTML文字参照など)を改行に変換せず、
+   「説明／書式：…／例：コード／→ 出力」を見出し＋コード帯に整えて表示する */
+function baseBookKey(k){
+  return (typeof k === 'string' && k.indexOf('weak:') === 0) ? k.slice(5) : k;
+}
 function isCodeBookKey(k){
-  const cb = (typeof k === 'string' && k.indexOf('weak:') === 0) ? k.slice(5) : k;
+  const cb = baseBookKey(k);
   return cb === 'python' || cb === 'html' || cb === 'excel';
 }
-function setCardText(el, text, structured, capPre, hyMode, codeMode){
+/* ja面の表示モード: code=Python/HTML/Excel, info=情報, morse=モールス符号 */
+function jaBackMode(bookKey){
+  const cb = baseBookKey(bookKey);
+  if(cb === 'python' || cb === 'html' || cb === 'excel') return 'code';
+  if(cb === 'jouhou') return 'info';
+  if(cb === 'morse') return 'morse';
+  return '';
+}
+function codeBackHtml(text){
+  const lines = String(text).split('\n');
+  let html = '', sec = '', codeBuf = [];
+  const flushCode = () => {
+    if(codeBuf.length){ html += '<div class="cd-code">' + escA(codeBuf.join('\n')) + '</div>'; codeBuf = []; }
+  };
+  lines.forEach(line => {
+    const m = line.match(/^(例|書式|注意|ポイント)[：:]\s*([\s\S]*)$/);
+    if(m){
+      flushCode();
+      if(sec) html += '</div>';
+      sec = m[1];
+      html += '<div class="cd-sec"><span class="cd-h">' + sec + '</span>';
+      if(m[2]){
+        if(sec === '例' || sec === '書式') codeBuf.push(m[2]);
+        else html += '<p>' + escA(m[2]) + '</p>';
+      }
+      return;
+    }
+    if(sec === '例' || sec === '書式'){
+      if(/^→/.test(line)){ flushCode(); html += '<div class="cd-out">' + escA(line) + '</div>'; }
+      else if(line !== '') codeBuf.push(line);
+    } else if(sec){
+      if(line !== '') html += '<p>' + escA(line) + '</p>';
+    } else if(line !== ''){
+      html += '<p class="cd-lead">' + escA(line) + '</p>';
+    }
+  });
+  flushCode();
+  if(sec) html += '</div>';
+  return html;
+}
+/* 情報系のja面を要素へ描画したらtrue。クイズ・解答表示でも共用 */
+function applyJaBack(el, text, bookKey){
+  const mode = jaBackMode(bookKey);
+  el.classList.toggle('code-back', mode === 'code');
+  el.classList.toggle('info-back', mode === 'info');
+  el.classList.toggle('morse-code', mode === 'morse');
+  if(!mode) return false;
+  if(mode === 'code') el.innerHTML = codeBackHtml(text);
+  else el.textContent = text;
+  el.style.whiteSpace = '';
+  return true;
+}
+function setCardText(el, text, structured, capPre, hyMode, jaMode){
   el.classList.toggle('structured', !!structured);
   el.classList.toggle('hy-back', hyMode === 'back');
   el.classList.toggle('hy-poem', hyMode === 'poem');
+  el.classList.toggle('code-back', jaMode === 'code');
+  el.classList.toggle('info-back', jaMode === 'info');
+  el.classList.toggle('morse-code', jaMode === 'morse');
   if(hyMode === 'back'){ el.innerHTML = hyakuninBackHtml(text); el.style.whiteSpace = ''; }
   else if(structured){ el.innerHTML = structuredHtml(text); el.style.whiteSpace = ''; }
-  else if(codeMode){ el.textContent = text; el.style.whiteSpace = 'pre-line'; }
+  else if(jaMode === 'code'){ el.innerHTML = codeBackHtml(text); el.style.whiteSpace = ''; }
+  else if(jaMode){ el.textContent = text; el.style.whiteSpace = ''; }
   else if(String(text).indexOf(';') !== -1 || String(text).indexOf('；') !== -1){ el.innerHTML = semiHtml(text); el.style.whiteSpace = capPre; }
   else{ el.textContent = text; el.style.whiteSpace = capPre; }
 }
@@ -3077,9 +3152,9 @@ function renderCard(){
   const structuredBook = (curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai');
   const hyModeFront = curBook === 'hyakunin' ? (state.direction === 'ja-en' ? 'back' : 'poem') : '';
   const hyModeBack = curBook === 'hyakunin' ? (state.direction === 'ja-en' ? 'poem' : 'back') : '';
-  const codeMode = isCodeBookKey(curBook) || isCodeBookKey(word._src);
-  setCardText(document.getElementById('frontText'), front, structuredBook && state.direction === 'ja-en', capPre, hyModeFront, codeMode);
-  setCardText(document.getElementById('backText'), back, structuredBook && state.direction !== 'ja-en', capPre, hyModeBack, codeMode);
+  const jaMode = jaBackMode(word._src || curBook);
+  setCardText(document.getElementById('frontText'), front, structuredBook && state.direction === 'ja-en', capPre, hyModeFront, state.direction === 'ja-en' ? jaMode : '');
+  setCardText(document.getElementById('backText'), back, structuredBook && state.direction !== 'ja-en', capPre, hyModeBack, state.direction === 'ja-en' ? '' : jaMode);
 
   const impText = word.imp === '***' ? '★★★' : word.imp === '**' ? '★★' : word.imp === '*' ? '★' : '';
   document.getElementById('impBadgeFront').textContent = impText;
@@ -3306,10 +3381,13 @@ function renderQuizQuestion(){
   if(curBook === 'hyakunin' && subField === 'ja'){
     quizQEl.innerHTML = hyakuninBackHtml(questionText);
     quizQEl.classList.add('hy-back');
+    quizQEl.classList.remove('code-back','info-back','morse-code');
     quizQEl.style.whiteSpace = '';
+  } else if(subField === 'ja' && applyJaBack(quizQEl, questionText, word._src || curBook)){
+    quizQEl.classList.remove('hy-back');
   } else {
     quizQEl.textContent = questionText;
-    quizQEl.classList.remove('hy-back');
+    quizQEl.classList.remove('hy-back','code-back','info-back','morse-code');
     quizQEl.style.whiteSpace = (curBook === 'capital' || curBook === 'coffee' || curBook === 'hyakunin' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math' || isCodeBookKey(curBook)) ? 'pre-line' : '';
   }
   document.getElementById('quizProgressText').textContent = `${quizState.index+1} / ${quizState.deck.length}`;
@@ -3400,10 +3478,13 @@ function finishQuizQuestion(pickedBtn){
   if(curBook === 'hyakunin' && answerField === 'ja'){
     revealEl.innerHTML = hyakuninBackHtml(word.ja);
     revealEl.classList.add('hy-back');
+    revealEl.classList.remove('code-back','info-back','morse-code');
     revealEl.style.whiteSpace = '';
+  } else if(answerField === 'ja' && applyJaBack(revealEl, word.ja, word._src || curBook)){
+    revealEl.classList.remove('hy-back');
   } else {
     revealEl.innerHTML = isCodeBookKey(curBook) ? escA(word[answerField]) : semiHtml(word[answerField]);
-    revealEl.classList.remove('hy-back');
+    revealEl.classList.remove('hy-back','code-back','info-back','morse-code');
     revealEl.style.whiteSpace = (curBook === 'capital' || curBook === 'coffee' || curBook === 'hyakunin' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math' || isCodeBookKey(curBook)) ? 'pre-line' : '';
   }
   document.getElementById('quizRevealTime').textContent = `回答時間: ${elapsed}秒`;
@@ -5991,11 +6072,14 @@ function backHtml(w){
   var capPre = (curBook === 'capital' || curBook === 'coffee' || curBook === 'hyakunin' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math' || (typeof isCodeBookKey === 'function' && (isCodeBookKey(curBook) || isCodeBookKey(w._src))));
   var t = w.ja;
   var h;
+  var jaMode = (typeof jaBackMode === 'function') ? jaBackMode(w._src || curBook) : '';
   if(curBook === 'hyakunin') h = hyakuninBackHtml(t);
   else if(structuredBook) h = structuredHtml(t);
+  else if(jaMode === 'code') h = codeBackHtml(t);
   else if((String(t).indexOf(';') !== -1 || String(t).indexOf('；') !== -1) && !(typeof isCodeBookKey === 'function' && (isCodeBookKey(curBook) || isCodeBookKey(w._src)))) h = semiHtml(t);
   else h = escA(t);
-  return '<div class="lst-back' + (curBook === 'hyakunin' ? ' hy-back' : '') + '"' + (capPre && !structuredBook && curBook !== 'hyakunin' ? ' style="white-space:pre-line"' : '') + '>' + h + '</div>';
+  var cls = curBook === 'hyakunin' ? ' hy-back' : jaMode === 'code' ? ' code-back' : jaMode === 'info' ? ' info-back' : jaMode === 'morse' ? ' morse-code' : '';
+  return '<div class="lst-back' + cls + '"' + (capPre && !structuredBook && curBook !== 'hyakunin' && !jaMode ? ' style="white-space:pre-line"' : '') + '>' + h + '</div>';
 }
 /* タップで開く詳細部分（例文・成り立ち・語呂・コア・類義語/反対語・#id等）。
    初期表示では作らず、初めて開くときにだけ生成する（軽量化のため） */
