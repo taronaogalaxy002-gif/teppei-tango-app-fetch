@@ -1562,7 +1562,7 @@
       </div>
       <div id="kyotsuFilterRow" style="display:none; margin:2px 0 8px;">
         <label style="display:flex; align-items:center; gap:8px; font-size:.85rem; font-weight:600; cursor:pointer;">
-          <input type="checkbox" id="kyotsuOnlyChk" style="width:18px; height:18px;"> 共テレベルのみ表示（情報Iの範囲）
+          <input type="checkbox" id="kyotsuOnlyChk" style="width:18px; height:18px;"> <span id="kyotsuOnlyLabel">共テレベルのみ表示（情報Iの範囲）</span>
         </label>
       </div>
       <div id="priToggleRow" style="display:none; margin:2px 0 8px;">
@@ -2580,13 +2580,16 @@ function applySections(){
   });
   updateSelectedCount();
 }
+/* 共テレベル判定: 情報・Python・Excelはlevel='kyotsu'、重要古文単語315は優先度高(pri=1、112語)を共テレベルとする */
+function isKyotsuBook(cb){ return cb === 'jouhou' || cb === 'python' || cb === 'excel' || cb === 'kobun315'; }
+function isKyotsuWord(cb, w){ return cb === 'kobun315' ? w.pri === 1 : w.level === 'kyotsu'; }
 function applyBookChrome(list){
   const cb = (typeof curBook === 'string' && curBook.indexOf('weak:') === 0) ? curBook.slice(5) : curBook;
   document.getElementById('appSubtitle').textContent = `全${list.length}語 収録`;
   const sfr = document.getElementById('starFilterRow');
   if(sfr){ sfr.style.display = cb === 'capital' ? 'block' : 'none'; document.getElementById('starOnlyChk').checked = !!saved.starOnly; }
   const kfr = document.getElementById('kyotsuFilterRow');
-  if(kfr){ kfr.style.display = (cb === 'jouhou' || cb === 'python' || cb === 'excel') ? 'block' : 'none'; document.getElementById('kyotsuOnlyChk').checked = !!saved.kyotsuOnly; }
+  if(kfr){ kfr.style.display = isKyotsuBook(cb) ? 'block' : 'none'; document.getElementById('kyotsuOnlyChk').checked = !!saved.kyotsuOnly; const kl = document.getElementById('kyotsuOnlyLabel'); if(kl) kl.textContent = cb === 'kobun315' ? '共テレベルのみ表示（優先度：高 ★★★の112語）' : cb === 'jouhou' ? '共テレベルのみ表示（情報Iの範囲）' : '共テレベルのみ表示'; }
   if(typeof stopMorse === 'function') stopMorse();
   if(typeof updateMorsePlayBtns === 'function') updateMorsePlayBtns();
   const pr = document.getElementById('priToggleRow');
@@ -2774,11 +2777,11 @@ function onSectionChange(e){
 function updateSelectedCount(){
   let total = 0;
   const starOnly = curBook === 'capital' && saved.starOnly;
-  const kyotsuOnly = (curBook === 'jouhou' || curBook === 'python' || curBook === 'excel') && saved.kyotsuOnly;
+  const kyotsuOnly = isKyotsuBook(curBook) && saved.kyotsuOnly;
   state.selectedSections.forEach(i=>{
     const s = SECTIONS[i];
     if(starOnly){ for(let k=s.startIdx;k<=s.endIdx;k++){ if(wordData[k] && wordData[k].star) total++; } }
-    else if(kyotsuOnly){ for(let k=s.startIdx;k<=s.endIdx;k++){ if(wordData[k] && wordData[k].level === 'kyotsu') total++; } }
+    else if(kyotsuOnly){ for(let k=s.startIdx;k<=s.endIdx;k++){ if(wordData[k] && isKyotsuWord(curBook, wordData[k])) total++; } }
     else total += (s.endIdx - s.startIdx + 1);
   });
   document.getElementById('selectedCount').textContent = `${total}語選択中`;
@@ -2793,7 +2796,7 @@ function buildPool(){
     pool = pool.concat(wordData.slice(s.startIdx, s.endIdx+1));
   });
   if(curBook === 'capital' && saved.starOnly) pool = pool.filter(w => w.star);
-  if((curBook === 'jouhou' || curBook === 'python' || curBook === 'excel') && saved.kyotsuOnly) pool = pool.filter(w => w.level === 'kyotsu');
+  if(isKyotsuBook(curBook) && saved.kyotsuOnly) pool = pool.filter(w => isKyotsuWord(curBook, w));
   /* 「覚えた」チェック済みの単語は出題確率を半分にする(半分の確率で間引く) */
   const thinned = pool.filter(w => !learnedSet.has(w.id) || Math.random() < 0.5);
   return thinned.length ? thinned : pool;
@@ -3003,7 +3006,7 @@ document.getElementById('tipsCloseBtn').addEventListener('click', ()=>{ document
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
-  {date:'2026-12-10', items:['新しい本「LaTeX関数」（文書構造・数式記号・行列・表と図・参照・マクロなど主要コマンド106項目）を情報ジャンルに追加','情報系の本（情報・Python・HTML・Excel関数・モールス信号）のカード裏面を見やすく整えた（説明は左寄せ、書式・例は見出し付き、コードは色帯、出力は→で表示。クイズの解答と一覧にも反映）','ジャンルを再編。「数学」と「理科」を「数学・理科」にまとめ、新しく「情報」ジャンルを作って「情報」「モールス信号」を移しました', '新しい本「Python」（共テ基礎41項目＋発展53項目）を情報ジャンルに追加。「共テレベルのみ」で基礎だけに絞れます。randintは両端を含む、rangeは終端を含まないなど、境界の注意も明記しています', '新しい本「HTML」（主要タグ・属性など73項目）を情報ジャンルに追加', '新しい本「Excel関数」（Excel・Googleスプレッドシート共通中心、基本30項目＋発展62項目）を情報ジャンルに追加。「共テレベルのみ」で基本だけに絞れます']},
+  {date:'2026-12-10', items:['「重要古文単語315」に「共テレベルのみ表示」を追加。優先度：高★★★の112語だけに絞れます（カード・テスト・一覧に反映）','新しい本「LaTeX関数」（文書構造・数式記号・行列・表と図・参照・マクロなど主要コマンド106項目）を情報ジャンルに追加','情報系の本（情報・Python・HTML・Excel関数・モールス信号）のカード裏面を見やすく整えた（説明は左寄せ、書式・例は見出し付き、コードは色帯、出力は→で表示。クイズの解答と一覧にも反映）','ジャンルを再編。「数学」と「理科」を「数学・理科」にまとめ、新しく「情報」ジャンルを作って「情報」「モールス信号」を移しました', '新しい本「Python」（共テ基礎41項目＋発展53項目）を情報ジャンルに追加。「共テレベルのみ」で基礎だけに絞れます。randintは両端を含む、rangeは終端を含まないなど、境界の注意も明記しています', '新しい本「HTML」（主要タグ・属性など73項目）を情報ジャンルに追加', '新しい本「Excel関数」（Excel・Googleスプレッドシート共通中心、基本30項目＋発展62項目）を情報ジャンルに追加。「共テレベルのみ」で基本だけに絞れます']},
   {date:'2026-12-09', items:['新しい本「百人一首」（小倉百人一首・全100首）を国語タブに追加。表に和歌、裏に作者・全訳と入試ポイント（掛詞・係り結び・助動詞など）を表示します', '百人一首のカード裏面を見やすく整えた（作者・全訳・入試ポイントを見出し付きで表示）', '百人一首の入試ポイントに語彙項目を追加し、裏面にその歌の裏話を表示するようにした', '新しい本「情報」（共通テスト情報Iの用語160項目＋HTML・CSS・JavaScriptなどの発展110項目）を理系タブに追加。「共テレベルのみ」で情報Iの範囲だけに絞れます', '新しい本「モールス信号」（英語・数字・記号の国際モールス＋和文モールス、計107項目）を理系タブに追加', 'モールス信号に「🔊 音で聞く」ボタンを追加。カード画面とクイズの解答表示で符号をビープ音で再生できます']},
   {date:'2026-12-07', items:['「重要古文単語315」に優先度（高★★★／中★★／低★）を追加。設定で表示・非表示を選べます', '「重要古文単語315」のカード裏面に英語のコアイメージを表示', '類義語・反対語などの「;」区切りを改行して表示するようにした']},
   {date:'2026-12-07', items:['「数学フラッシュ計算」を追加（中学数学〜数学III・Cの7範囲からランダム出題、電卓風キーで即入力。最後に正答率と平均回答時間を表示）', '前置詞穴埋めゲームを追加（熟語ターゲット1000から出題、日本語の意味と空欄付きフレーズ、前置詞をabc順のボタンから選ぶ）', '前置詞穴埋めの選択肢を4列の均等幅にしてスクロールなしで遊べるようにし、回答後にバトル風の解説ポップアップを追加、to を不定詞と前置詞で分けて出題']},
@@ -3171,7 +3174,7 @@ function renderCard(){
   document.getElementById('impBadgeBack').textContent = impText;
   /* 重要古文単語315のみ: 優先度(pri)を表・裏の左上に表示(設定で非表示可) */
   const isKobun315 = curBook === 'kobun315' || word._src === 'kobun315';
-  const priTxt = (isKobun315 && saved.showPri !== false && word.pri) ? ('優先度：' + (word.pri === 1 ? '高 ★★★' : word.pri === 2 ? '中 ★★' : '低 ★')) : '';
+  const priTxt = (isKobun315 && saved.showPri !== false && word.pri) ? ('優先度：' + (word.pri === 1 ? '高 ★★★・共テレベル' : word.pri === 2 ? '中 ★★' : '低 ★')) : '';
   ['priBadgeFront','priBadgeBack'].forEach(id=>{
     const b = document.getElementById(id);
     if(b){ b.textContent = priTxt; b.style.display = priTxt ? '' : 'none'; }
@@ -6073,7 +6076,7 @@ function listPool(list){
     pool = pool.concat(list.slice(startIdx, endIdx+1));
   });
   if(curBook === 'capital' && saved.starOnly) pool = pool.filter(function(w){ return w.star; });
-  if((curBook === 'jouhou' || curBook === 'python' || curBook === 'excel') && saved.kyotsuOnly) pool = pool.filter(function(w){ return w.level === 'kyotsu'; });
+  if(isKyotsuBook(curBook) && saved.kyotsuOnly) pool = pool.filter(function(w){ return isKyotsuWord(curBook, w); });
   return pool;
 }
 /* 裏面の描画は setCardText と同一：構造化ブックは見出し付き、;／；は改行、資本・コーヒー等は pre-line */
@@ -6102,7 +6105,7 @@ function detailHtml(w){
   if(curBook === 'coffee' && w.grade) badge = w.grade;
   if((curBook === 'jouhou' || curBook === 'python' || curBook === 'excel') && w.field) badge = w.field + '・' + (w.level === 'kyotsu' ? '共テ' : '発展');
   if((curBook === 'html' || curBook === 'latex') && w.field) badge = w.field;
-  var priTxt = (isKobun315 && saved.showPri !== false && w.pri) ? ('優先度：' + (w.pri === 1 ? '高 ★★★' : w.pri === 2 ? '中 ★★' : '低 ★')) : '';
+  var priTxt = (isKobun315 && saved.showPri !== false && w.pri) ? ('優先度：' + (w.pri === 1 ? '高 ★★★・共テレベル' : w.pri === 2 ? '中 ★★' : '低 ★')) : '';
   var meta = '#' + w.id;
   if(w._src){
     meta += '（' + ((typeof ACT_BOOK_LABELS !== 'undefined' && ACT_BOOK_LABELS[w._src]) || w._src) + ' #' + w._sid + '）';
