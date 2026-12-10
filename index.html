@@ -617,6 +617,7 @@
   .act-note{font-size:.78rem; color:var(--text-sub); margin-top:10px;}
   .act-head-btns{display:flex; gap:6px;}
   #actNameBtn{border:1px solid var(--accent); background:var(--bg-elevated); color:var(--accent); border-radius:8px; padding:4px 10px; cursor:pointer; font-weight:700;}
+  #helpBtn{border:1px solid var(--border); background:var(--bg-elevated); color:var(--text-sub); border-radius:50%; width:26px; height:26px; padding:0; cursor:pointer; font-weight:800; line-height:1; flex:0 0 auto;}
   #actNameOverlay{position:fixed; inset:0; z-index:990; background:rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center; padding:16px;}
   #actNameOverlay[hidden]{display:none;}
   .np-card{background:var(--bg); border:1px solid var(--border); border-radius:14px; width:100%; max-width:520px; max-height:88vh; overflow-y:auto; padding:18px;}
@@ -1330,7 +1331,7 @@
   <div id="actToast" hidden></div>
   <div id="actPanel" hidden>
     <div class="act-box">
-      <div class="act-head"><b>みんなの勉強記録</b><span class="act-head-btns"><button type="button" id="actNameBtn">名前を変える</button><button type="button" id="actClose">✕ 閉じる</button></span></div>
+      <div class="act-head"><b>みんなの勉強記録</b><span class="act-head-btns"><button type="button" id="actNameBtn">名前を変える</button><button type="button" id="helpBtn" aria-label="ユーザー設定の解説" title="ユーザー設定の解説">？</button><button type="button" id="actClose">✕ 閉じる</button></span></div>
       <div id="actBody"></div>
     </div>
   </div>
@@ -1789,6 +1790,62 @@
       <button type="button" class="tips-close-btn" id="updCloseBtn">閉じる</button>
     </div>
   </div>
+
+  <div id="helpOverlay" class="tips-overlay hide">
+    <div class="tips-card">
+      <h3>？ ユーザー設定とランクの解説</h3>
+      <div class="tips-body">
+        <h4>名前</h4>
+        <ul>
+          <li>「名前を変える」で動物＋イニシャル（英字2文字）を選べるよ。「みんなの勉強記録」にはこの名前で表示される。</li>
+          <li>名前の色は週間ランクの色になる（自分で色は選べない）。</li>
+        </ul>
+        <h4>週間ランク</h4>
+        <ul>
+          <li>月曜はじまりの1週間の学習量（テストの問題数＋カードの枚数）で判定して、翌週のランクになるよ。昇格は一気に何段階でもOK、降格は1段階まで。</li>
+          <li><b>ブロンズ</b>：週0〜 ／ ゲーム週5回 ／ 木の成長×1</li>
+          <li><b>シルバー</b>：週350〜 ／ ゲーム週10回 ／ 木の成長×1.2</li>
+          <li><b>ゴールド</b>：週700〜 ／ ゲーム週20回 ／ 木の成長×1.5</li>
+          <li><b>プラチナ</b>：週1,400〜 ／ ゲーム週40回 ／ 木の成長×2</li>
+          <li><b>マスター</b>：週2,100〜 ／ ゲーム週80回 ／ 木の成長×3</li>
+        </ul>
+        <h4>ゲームの回数と広告</h4>
+        <ul>
+          <li>語彙力診断・数学フラッシュ計算・前置詞穴埋め・B'z発売日当ては、ランクで決まる週の回数を共通で使うよ。回数が減るのは結果画面まで行ったときだけ（途中でやめたら減らない）。</li>
+          <li>回数を使い切ったら、広告を15秒見ると5回追加される。追加分は週が変わっても、使い切るまで残るよ。</li>
+          <li>カード・テスト・一覧表示・コーヒードリップメーカー・外部リンク（英文法ブロック工房など）は回数制限なし。</li>
+        </ul>
+        <h4>育成の木</h4>
+        <ul>
+          <li>学習するとポイントが貯まって、種→発芽→苗→…→満開の桜（9,000ptで完成）と育つよ。ランクが高いほど成長が早い。</li>
+          <li>5日間学習しないと枯れて、ポイントは0に戻る。勉強すると新しい種から始まるよ。</li>
+        </ul>
+        <h4>連続日数（🔥）</h4>
+        <ul>
+          <li>アプリを開いた日が続くと増えるよ。24時間あくと途切れて、次に開いた日から1日目に戻る。</li>
+        </ul>
+        <h4>覚えた・苦手</h4>
+        <ul>
+          <li>「✓ 覚えた」を付けた語は、出題のときに半分くらいの確率で間引かれる（完全には消えない）。</li>
+          <li>「⚠ 苦手」を付けた語は少し出やすくなって、「苦手」タブに全部の本から集まるよ。本ごとの「○○の苦手」もある。</li>
+        </ul>
+        <h4>絞り込み設定</h4>
+        <ul>
+          <li><b>共テレベルのみ表示</b>：情報・Python・Excel関数・重要古文単語315で使える。ONにすると共テ範囲の項目だけ出題される（カード・テスト・一覧に反映）。設定はこの4冊で共通だよ。</li>
+          <li><b>優先度を表示する</b>：重要古文単語315の優先度（高★★★／中★★／低★）バッジの表示・非表示。</li>
+          <li><b>★有名国のみ表示</b>：国と首都を共テ範囲の国だけに絞る。</li>
+        </ul>
+        <h4>その他の設定</h4>
+        <ul>
+          <li><b>テーマ</b>：ホームの「テーマ」で見た目の配色を変えられる（鉄壁・Target・パス単・シス単・LEAP）。</li>
+          <li><b>出題方向・並び順</b>：日本語→英語／英語→日本語と、シャッフル／昇順／逆順を選べる。</li>
+          <li>設定や記録はこの端末のブラウザに保存されるよ。ブラウザのデータを消すと設定・覚えた・苦手・ランク・木も消えるので注意。</li>
+        </ul>
+      </div>
+      <button type="button" class="tips-close-btn" id="helpCloseBtn">閉じる</button>
+    </div>
+  </div>
+
 
 </div>
 
@@ -3005,10 +3062,13 @@ document.getElementById('weakBtnCard').addEventListener('click', ()=>{ toggleWea
 document.getElementById('weakBtnQuiz').addEventListener('click', ()=> toggleWeak(quizState.deck && quizState.deck[quizState.index]));
 document.getElementById('tipsOpenBtn').addEventListener('click', ()=>{ document.getElementById('tipsOverlay').classList.remove('hide'); });
 document.getElementById('tipsCloseBtn').addEventListener('click', ()=>{ document.getElementById('tipsOverlay').classList.add('hide'); });
+document.getElementById('helpBtn').addEventListener('click', ()=>{ document.getElementById('helpOverlay').classList.remove('hide'); });
+document.getElementById('helpCloseBtn').addEventListener('click', ()=>{ document.getElementById('helpOverlay').classList.add('hide'); });
+document.getElementById('helpOverlay').addEventListener('click', (e)=>{ if(e.target.id === 'helpOverlay') e.target.classList.add('hide'); });
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
-  {date:'2026-12-10', items:['ホームのゲーム欄に「英文法ブロック工房」への外部リンク（↗）を追加。新しいタブで開きます','「重要古文単語315」に「共テレベルのみ表示」を追加。優先度：高★★★の112語だけに絞れます（カード・テスト・一覧に反映）','新しい本「LaTeX関数」（文書構造・数式記号・行列・表と図・参照・マクロなど主要コマンド106項目）を情報ジャンルに追加','情報系の本（情報・Python・HTML・Excel関数・モールス信号）のカード裏面を見やすく整えた（説明は左寄せ、書式・例は見出し付き、コードは色帯、出力は→で表示。クイズの解答と一覧にも反映）','ジャンルを再編。「数学」と「理科」を「数学・理科」にまとめ、新しく「情報」ジャンルを作って「情報」「モールス信号」を移しました', '新しい本「Python」（共テ基礎41項目＋発展53項目）を情報ジャンルに追加。「共テレベルのみ」で基礎だけに絞れます。randintは両端を含む、rangeは終端を含まないなど、境界の注意も明記しています', '新しい本「HTML」（主要タグ・属性など73項目）を情報ジャンルに追加', '新しい本「Excel関数」（Excel・Googleスプレッドシート共通中心、基本30項目＋発展62項目）を情報ジャンルに追加。「共テレベルのみ」で基本だけに絞れます']},
+  {date:'2026-12-10', items:['みんなの勉強記録の「名前を変える」の横に「？」ボタンを追加。押すとランク・ゲーム回数・育成の木などユーザー設定の解説が表示されます','ホームのゲーム欄に「英文法ブロック工房」への外部リンク（↗）を追加。新しいタブで開きます','「重要古文単語315」に「共テレベルのみ表示」を追加。優先度：高★★★の112語だけに絞れます（カード・テスト・一覧に反映）','新しい本「LaTeX関数」（文書構造・数式記号・行列・表と図・参照・マクロなど主要コマンド106項目）を情報ジャンルに追加','情報系の本（情報・Python・HTML・Excel関数・モールス信号）のカード裏面を見やすく整えた（説明は左寄せ、書式・例は見出し付き、コードは色帯、出力は→で表示。クイズの解答と一覧にも反映）','ジャンルを再編。「数学」と「理科」を「数学・理科」にまとめ、新しく「情報」ジャンルを作って「情報」「モールス信号」を移しました', '新しい本「Python」（共テ基礎41項目＋発展53項目）を情報ジャンルに追加。「共テレベルのみ」で基礎だけに絞れます。randintは両端を含む、rangeは終端を含まないなど、境界の注意も明記しています', '新しい本「HTML」（主要タグ・属性など73項目）を情報ジャンルに追加', '新しい本「Excel関数」（Excel・Googleスプレッドシート共通中心、基本30項目＋発展62項目）を情報ジャンルに追加。「共テレベルのみ」で基本だけに絞れます']},
   {date:'2026-12-09', items:['新しい本「百人一首」（小倉百人一首・全100首）を国語タブに追加。表に和歌、裏に作者・全訳と入試ポイント（掛詞・係り結び・助動詞など）を表示します', '百人一首のカード裏面を見やすく整えた（作者・全訳・入試ポイントを見出し付きで表示）', '百人一首の入試ポイントに語彙項目を追加し、裏面にその歌の裏話を表示するようにした', '新しい本「情報」（共通テスト情報Iの用語160項目＋HTML・CSS・JavaScriptなどの発展110項目）を理系タブに追加。「共テレベルのみ」で情報Iの範囲だけに絞れます', '新しい本「モールス信号」（英語・数字・記号の国際モールス＋和文モールス、計107項目）を理系タブに追加', 'モールス信号に「🔊 音で聞く」ボタンを追加。カード画面とクイズの解答表示で符号をビープ音で再生できます']},
   {date:'2026-12-07', items:['「重要古文単語315」に優先度（高★★★／中★★／低★）を追加。設定で表示・非表示を選べます', '「重要古文単語315」のカード裏面に英語のコアイメージを表示', '類義語・反対語などの「;」区切りを改行して表示するようにした']},
   {date:'2026-12-07', items:['「数学フラッシュ計算」を追加（中学数学〜数学III・Cの7範囲からランダム出題、電卓風キーで即入力。最後に正答率と平均回答時間を表示）', '前置詞穴埋めゲームを追加（熟語ターゲット1000から出題、日本語の意味と空欄付きフレーズ、前置詞をabc順のボタンから選ぶ）', '前置詞穴埋めの選択肢を4列の均等幅にしてスクロールなしで遊べるようにし、回答後にバトル風の解説ポップアップを追加、to を不定詞と前置詞で分けて出題']},
