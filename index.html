@@ -1391,13 +1391,14 @@
     <p class="hint" id="diagSummary" style="text-align:center; margin:6px 0 2px;"></p>
 
     <div class="panel">
-      <h2 class="panel-title">🌳 育成の木</h2>
+      <h2 class="panel-title" id="treeTitle">🌳 育成の木</h2>
       <div class="tree-row">
         <div id="treeEmoji" class="tree-emoji">🌰</div>
         <div class="tree-info">
           <div id="treeStage" class="tree-stage">種</div>
           <div id="treeProg" class="tree-prog"></div>
           <div class="tree-bar"><div id="treeBarFill" class="tree-bar-fill"></div></div>
+          <div id="treeDone" class="tree-prog" style="margin:6px 0 0;"></div>
         </div>
       </div>
     </div>
@@ -1815,10 +1816,11 @@
           <li>回数を使い切ったら、広告を15秒見ると5回追加される。追加分は週が変わっても、使い切るまで残るよ。</li>
           <li>カード・テスト・一覧表示・コーヒードリップメーカー・外部リンク（英文法ブロック工房など）は回数制限なし。</li>
         </ul>
-        <h4>育成の木</h4>
+        <h4>育成の木とサンゴ</h4>
         <ul>
           <li>学習するとポイントが貯まって、種→発芽→苗→…→満開の桜（9,000ptで完成）と育つよ。ランクが高いほど成長が早い。</li>
-          <li>5日間学習しないと枯れて、ポイントは0に戻る。勉強すると新しい種から始まるよ。</li>
+          <li>木が完成したら「完成した木」として1本カウントされて、完成した木は枯れないよ。次はサンゴを同じように育てて、サンゴが完成したらまた新しい木、と交互に育てていく。</li>
+          <li>育てている途中の木・サンゴは、5日間学習しないと枯れてポイントは0に戻る。勉強すると最初から始まるよ（完成済みの分は減らない）。</li>
         </ul>
         <h4>連続日数（🔥）</h4>
         <ul>
@@ -2473,7 +2475,8 @@ function rankLine(){
   const R = Rank.ensure();
   return 'ランク：' + RANKS[R.idx].name + '（今週のゲーム あと' + Rank.diagRemaining() + '回）';
 }
-/* 育成の木: 学習量でポイントが貯まる。9000pt=毎日100問×約3ヶ月で満開の桜（完成） */
+/* 育成の木＆サンゴ: 学習量でポイントが貯まる。9000ptで完成し1本/1つカウント（完成済みは枯れない）。
+   木が完成したら次はサンゴ、サンゴが完成したらまた木、と交互に育てる。育成中のものだけ5日無学習で枯れる。 */
 const TREE_STAGES = [
   {name:'種', emoji:'🌰', size:30, at:0},
   {name:'発芽', emoji:'🌱', size:34, at:50},
@@ -2486,13 +2489,49 @@ const TREE_STAGES = [
   {name:'見事な大樹', emoji:'🌳', size:68, at:7500},
   {name:'満開の桜（完成）', emoji:'🌸', size:72, at:9000},
 ];
+const CORAL_STAGES = [
+  {name:'サンゴの卵', emoji:'🫧', size:30, at:0},
+  {name:'ポリプ', emoji:'🪸', size:34, at:50},
+  {name:'サンゴの芽', emoji:'🪸', size:38, at:200},
+  {name:'小さなサンゴ', emoji:'🪸', size:42, at:500},
+  {name:'サンゴ', emoji:'🪸', size:46, at:1000},
+  {name:'立派なサンゴ', emoji:'🪸', size:52, at:2000},
+  {name:'大きなサンゴ', emoji:'🪸', size:56, at:3500},
+  {name:'サンゴの群生', emoji:'🪸', size:62, at:5500},
+  {name:'見事なサンゴ礁', emoji:'🪸', size:68, at:7500},
+  {name:'満開のサンゴ礁（完成）', emoji:'🪸', size:72, at:9000},
+];
+const TREE_GOAL = 9000;
 const TREE_WITHER_MS = 5 * 24 * 3600 * 1000;
 const Tree = {
-  points(){ return (saved.tree && Number.isFinite(saved.tree.points)) ? saved.tree.points : 0; },
-  checkWither(){
+  ensure(){
+    if(!saved.tree || typeof saved.tree !== 'object') saved.tree = {points: 0};
     const t = saved.tree;
-    if(!t || typeof t !== 'object' || t.withered) return;
-    if(t.last && Tree.points() > 0 && Date.now() - t.last >= TREE_WITHER_MS){
+    if(t.kind !== 'coral') t.kind = 'tree';
+    if(!Number.isFinite(t.doneTrees)) t.doneTrees = 0;
+    if(!Number.isFinite(t.doneCorals)) t.doneCorals = 0;
+    if(!Number.isFinite(t.points)) t.points = 0;
+    return t;
+  },
+  kind(){ return Tree.ensure().kind; },
+  stages(){ return Tree.kind() === 'coral' ? CORAL_STAGES : TREE_STAGES; },
+  points(){ return Tree.ensure().points; },
+  /* 9000pt到達で完成カウントし、余りを持ち越して次の育成（木⇄サンゴ）へ。旧データで既に9000pt以上の場合もここで完成扱いになる */
+  settle(){
+    const t = Tree.ensure();
+    let completed = null;
+    while(t.points >= TREE_GOAL){
+      t.points -= TREE_GOAL;
+      if(t.kind === 'coral'){ t.doneCorals++; completed = 'coral'; t.kind = 'tree'; }
+      else { t.doneTrees++; completed = 'tree'; t.kind = 'coral'; }
+      t.withered = false;
+    }
+    return completed;
+  },
+  checkWither(){
+    const t = Tree.ensure();
+    if(t.withered) return;
+    if(t.last && t.points > 0 && Date.now() - t.last >= TREE_WITHER_MS){
       t.points = 0;
       t.withered = true;
       persist();
@@ -2500,52 +2539,70 @@ const Tree = {
   },
   add(n){
     if(!(n > 0)) return;
-    if(!saved.tree || typeof saved.tree !== 'object') saved.tree = {points: 0};
-    const wasWithered = !!saved.tree.withered;
-    saved.tree.withered = false;
-    saved.tree.points = Tree.points() + n * RANKS[Rank.idx()].grow;
-    saved.tree.last = Date.now();
+    const t = Tree.ensure();
+    const wasWithered = !!t.withered;
+    const kindBefore = t.kind;
+    t.withered = false;
+    t.points = t.points + n * RANKS[Rank.idx()].grow;
+    t.last = Date.now();
+    const completed = Tree.settle();
     persist();
     Tree.render();
-    if(wasWithered){ try{ Act.toast('新しい種を植えたよ。また育てよう🌰'); }catch(e){} }
+    try{
+      if(completed === 'tree') Act.toast('満開の桜が完成！🌸 完成した木 ×' + t.doneTrees + '。次はサンゴを育てよう🪸');
+      else if(completed === 'coral') Act.toast('サンゴ礁が完成！🪸 完成したサンゴ ×' + t.doneCorals + '。次は新しい木を育てよう🌰');
+      else if(wasWithered) Act.toast(kindBefore === 'coral' ? '新しいサンゴの卵を置いたよ。また育てよう🪸' : '新しい種を植えたよ。また育てよう🌰');
+    }catch(e){}
   },
   stage(){
     const p = Tree.points();
+    const stages = Tree.stages();
     let i = 0;
-    TREE_STAGES.forEach((st, j)=>{ if(p >= st.at) i = j; });
+    stages.forEach((st, j)=>{ if(p >= st.at) i = j; });
     return i;
   },
   render(){
     const em = document.getElementById('treeEmoji');
     if(!em) return;
+    const t = Tree.ensure();
+    Tree.settle();
     Tree.checkWither();
+    const coral = t.kind === 'coral';
+    const title = document.getElementById('treeTitle');
+    if(title) title.textContent = coral ? '🪸 育成のサンゴ' : '🌳 育成の木';
+    const done = document.getElementById('treeDone');
+    if(done){
+      const parts = [];
+      if(t.doneTrees > 0) parts.push('🌸完成した木 ×' + t.doneTrees);
+      if(t.doneCorals > 0) parts.push('🪸完成したサンゴ ×' + t.doneCorals);
+      done.textContent = parts.join('　');
+    }
     const prog = document.getElementById('treeProg');
     const bar = document.getElementById('treeBarFill');
-    if(saved.tree && saved.tree.withered){
-      em.textContent = '🍂';
+    bar.style.background = coral ? 'linear-gradient(90deg,#ff9e7d,#e05a7a)' : '';
+    if(t.withered){
+      em.textContent = coral ? '🪸' : '🍂';
       em.style.fontSize = '52px';
       em.style.filter = 'grayscale(1)';
-      document.getElementById('treeStage').textContent = '枯れてしまった…';
-      prog.textContent = '5日間学習がなかったので枯れちゃった。勉強すると新しい種から始まるよ';
+      document.getElementById('treeStage').textContent = coral ? 'サンゴが弱ってしまった…' : '枯れてしまった…';
+      prog.textContent = coral
+        ? '5日間学習がなかったので弱っちゃった。勉強すると新しいサンゴの卵から始まるよ'
+        : '5日間学習がなかったので枯れちゃった。勉強すると新しい種から始まるよ';
       bar.style.width = '0%';
       return;
     }
     em.style.filter = '';
-    const p = Tree.points();
+    const p = t.points;
+    const stages = Tree.stages();
     const i = Tree.stage();
-    const st = TREE_STAGES[i];
+    const st = stages[i];
     em.textContent = st.emoji;
     em.style.fontSize = st.size + 'px';
     document.getElementById('treeStage').textContent = st.name;
     const grow = RANKS[Rank.idx()].grow;
-    if(i >= TREE_STAGES.length - 1){
-      prog.textContent = '完成！ 累計 ' + Math.floor(p).toLocaleString() + '問・枚';
-      bar.style.width = '100%';
-    } else {
-      const nx = TREE_STAGES[i + 1];
-      prog.textContent = '累計 ' + Math.floor(p).toLocaleString() + '問・枚 ／ 次は「' + nx.name + '」まで あと' + Math.ceil(nx.at - p).toLocaleString() + (grow > 1 ? ' ／ 成長×' + grow : '');
-      bar.style.width = Math.min(100, Math.round((p - st.at) / (nx.at - st.at) * 100)) + '%';
-    }
+    const nx = stages[i + 1];
+    prog.textContent = '累計 ' + Math.floor(p).toLocaleString() + '問・枚 ／ ' + (nx ? '次は「' + nx.name + '」まで あと' + Math.ceil(nx.at - p).toLocaleString() : '完成まで あと少し') + (grow > 1 ? ' ／ 成長×' + grow : '');
+    bar.style.width = nx ? Math.min(100, Math.round((p - st.at) / (nx.at - st.at) * 100)) + '%' : '100%';
   },
 };
 function studyGrow(n){ Rank.addStudy(n); Tree.add(n); }
@@ -3068,7 +3125,7 @@ document.getElementById('helpOverlay').addEventListener('click', (e)=>{ if(e.tar
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
-  {date:'2026-12-10', items:['みんなの勉強記録の「名前を変える」の横に「？」ボタンを追加。押すとランク・ゲーム回数・育成の木などユーザー設定の解説が表示されます','ホームのゲーム欄に「英文法ブロック工房」への外部リンク（↗）を追加。新しいタブで開きます','「重要古文単語315」に「共テレベルのみ表示」を追加。優先度：高★★★の112語だけに絞れます（カード・テスト・一覧に反映）','新しい本「LaTeX関数」（文書構造・数式記号・行列・表と図・参照・マクロなど主要コマンド106項目）を情報ジャンルに追加','情報系の本（情報・Python・HTML・Excel関数・モールス信号）のカード裏面を見やすく整えた（説明は左寄せ、書式・例は見出し付き、コードは色帯、出力は→で表示。クイズの解答と一覧にも反映）','ジャンルを再編。「数学」と「理科」を「数学・理科」にまとめ、新しく「情報」ジャンルを作って「情報」「モールス信号」を移しました', '新しい本「Python」（共テ基礎41項目＋発展53項目）を情報ジャンルに追加。「共テレベルのみ」で基礎だけに絞れます。randintは両端を含む、rangeは終端を含まないなど、境界の注意も明記しています', '新しい本「HTML」（主要タグ・属性など73項目）を情報ジャンルに追加', '新しい本「Excel関数」（Excel・Googleスプレッドシート共通中心、基本30項目＋発展62項目）を情報ジャンルに追加。「共テレベルのみ」で基本だけに絞れます']},
+  {date:'2026-12-10', items:['育成の木が完成したら1本としてカウントされ、完成した木は枯れなくなった。次はサンゴを育てて、完成したらまた木、と交互に育てられます','みんなの勉強記録の「名前を変える」の横に「？」ボタンを追加。押すとランク・ゲーム回数・育成の木などユーザー設定の解説が表示されます','ホームのゲーム欄に「英文法ブロック工房」への外部リンク（↗）を追加。新しいタブで開きます','「重要古文単語315」に「共テレベルのみ表示」を追加。優先度：高★★★の112語だけに絞れます（カード・テスト・一覧に反映）','新しい本「LaTeX関数」（文書構造・数式記号・行列・表と図・参照・マクロなど主要コマンド106項目）を情報ジャンルに追加','情報系の本（情報・Python・HTML・Excel関数・モールス信号）のカード裏面を見やすく整えた（説明は左寄せ、書式・例は見出し付き、コードは色帯、出力は→で表示。クイズの解答と一覧にも反映）','ジャンルを再編。「数学」と「理科」を「数学・理科」にまとめ、新しく「情報」ジャンルを作って「情報」「モールス信号」を移しました', '新しい本「Python」（共テ基礎41項目＋発展53項目）を情報ジャンルに追加。「共テレベルのみ」で基礎だけに絞れます。randintは両端を含む、rangeは終端を含まないなど、境界の注意も明記しています', '新しい本「HTML」（主要タグ・属性など73項目）を情報ジャンルに追加', '新しい本「Excel関数」（Excel・Googleスプレッドシート共通中心、基本30項目＋発展62項目）を情報ジャンルに追加。「共テレベルのみ」で基本だけに絞れます']},
   {date:'2026-12-09', items:['新しい本「百人一首」（小倉百人一首・全100首）を国語タブに追加。表に和歌、裏に作者・全訳と入試ポイント（掛詞・係り結び・助動詞など）を表示します', '百人一首のカード裏面を見やすく整えた（作者・全訳・入試ポイントを見出し付きで表示）', '百人一首の入試ポイントに語彙項目を追加し、裏面にその歌の裏話を表示するようにした', '新しい本「情報」（共通テスト情報Iの用語160項目＋HTML・CSS・JavaScriptなどの発展110項目）を理系タブに追加。「共テレベルのみ」で情報Iの範囲だけに絞れます', '新しい本「モールス信号」（英語・数字・記号の国際モールス＋和文モールス、計107項目）を理系タブに追加', 'モールス信号に「🔊 音で聞く」ボタンを追加。カード画面とクイズの解答表示で符号をビープ音で再生できます']},
   {date:'2026-12-07', items:['「重要古文単語315」に優先度（高★★★／中★★／低★）を追加。設定で表示・非表示を選べます', '「重要古文単語315」のカード裏面に英語のコアイメージを表示', '類義語・反対語などの「;」区切りを改行して表示するようにした']},
   {date:'2026-12-07', items:['「数学フラッシュ計算」を追加（中学数学〜数学III・Cの7範囲からランダム出題、電卓風キーで即入力。最後に正答率と平均回答時間を表示）', '前置詞穴埋めゲームを追加（熟語ターゲット1000から出題、日本語の意味と空欄付きフレーズ、前置詞をabc順のボタンから選ぶ）', '前置詞穴埋めの選択肢を4列の均等幅にしてスクロールなしで遊べるようにし、回答後にバトル風の解説ポップアップを追加、to を不定詞と前置詞で分けて出題']},
