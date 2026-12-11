@@ -481,6 +481,8 @@
   .prep-schema{font-size:.66rem; font-weight:700; letter-spacing:.05em; opacity:.75; white-space:nowrap;}
   .prep-vec{margin-top:3px; font-size:.78rem; line-height:1.55;}
   .prep-note{margin-top:2px; font-size:.76rem; line-height:1.5;}
+  .prep-vec-cur{font-weight:800; color:var(--accent); border:1.5px solid var(--accent); border-radius:999px; padding:0 7px; white-space:nowrap;}
+  .prep-cur{margin-top:4px; font-size:.82rem; font-weight:800; color:var(--text);}
   .pp-pop .prep-term{margin-top:10px;}
   .pp-rev-row .prep-term{margin-top:8px;}
   .pri-badge{
@@ -3139,7 +3141,7 @@ document.getElementById('helpOverlay').addEventListener('click', (e)=>{ if(e.tar
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
-  {date:'2026-12-12', items:['前置詞穴埋めゲームの解説と「熟語ターゲット1000」カード裏面・一覧に、前置詞のコアイメージ（日本語名＋英語スキーマ名）と用法ベクトルを表示するようにした']},
+  {date:'2026-12-12', items:['前置詞穴埋めゲームの解説・結果復習と「熟語ターゲット1000」カード裏面・一覧で、その句の前置詞が何の用法かをマークするようにした（用法ベクトルの番号に丸＋「今回の用法」表示、全695問分類済み。固定表現はその旨を表示）','前置詞穴埋めゲームの解説と「熟語ターゲット1000」カード裏面・一覧に、前置詞のコアイメージ（日本語名＋英語スキーマ名）と用法ベクトルを表示するようにした']},
   {date:'2026-12-10', items:['育成の木が「木」段階（2,000pt）まで育ったら、枯れるまでの猶予が5日から10日に延びるようになった（サンゴも同じ段階から10日）','育成の木が完成したら1本としてカウントされ、完成した木は枯れなくなった。次はサンゴを育てて、完成したらまた木、と交互に育てられます','みんなの勉強記録の「名前を変える」の横に「？」ボタンを追加。押すとランク・ゲーム回数・育成の木などユーザー設定の解説が表示されます','ホームのゲーム欄に「英文法ブロック工房」への外部リンク（↗）を追加。新しいタブで開きます','「重要古文単語315」に「共テレベルのみ表示」を追加。優先度：高★★★の112語だけに絞れます（カード・テスト・一覧に反映）','新しい本「LaTeX関数」（文書構造・数式記号・行列・表と図・参照・マクロなど主要コマンド106項目）を情報ジャンルに追加','情報系の本（情報・Python・HTML・Excel関数・モールス信号）のカード裏面を見やすく整えた（説明は左寄せ、書式・例は見出し付き、コードは色帯、出力は→で表示。クイズの解答と一覧にも反映）','ジャンルを再編。「数学」と「理科」を「数学・理科」にまとめ、新しく「情報」ジャンルを作って「情報」「モールス信号」を移しました', '新しい本「Python」（共テ基礎41項目＋発展53項目）を情報ジャンルに追加。「共テレベルのみ」で基礎だけに絞れます。randintは両端を含む、rangeは終端を含まないなど、境界の注意も明記しています', '新しい本「HTML」（主要タグ・属性など73項目）を情報ジャンルに追加', '新しい本「Excel関数」（Excel・Googleスプレッドシート共通中心、基本30項目＋発展62項目）を情報ジャンルに追加。「共テレベルのみ」で基本だけに絞れます']},
   {date:'2026-12-09', items:['新しい本「百人一首」（小倉百人一首・全100首）を国語タブに追加。表に和歌、裏に作者・全訳と入試ポイント（掛詞・係り結び・助動詞など）を表示します', '百人一首のカード裏面を見やすく整えた（作者・全訳・入試ポイントを見出し付きで表示）', '百人一首の入試ポイントに語彙項目を追加し、裏面にその歌の裏話を表示するようにした', '新しい本「情報」（共通テスト情報Iの用語160項目＋HTML・CSS・JavaScriptなどの発展110項目）を理系タブに追加。「共テレベルのみ」で情報Iの範囲だけに絞れます', '新しい本「モールス信号」（英語・数字・記号の国際モールス＋和文モールス、計107項目）を理系タブに追加', 'モールス信号に「🔊 音で聞く」ボタンを追加。カード画面とクイズの解答表示で符号をビープ音で再生できます']},
   {date:'2026-12-07', items:['「重要古文単語315」に優先度（高★★★／中★★／低★）を追加。設定で表示・非表示を選べます', '「重要古文単語315」のカード裏面に英語のコアイメージを表示', '類義語・反対語などの「;」区切りを改行して表示するようにした']},
@@ -4042,20 +4044,211 @@ const PREP_TERMS = {
   "note": "out＝外への出現、of＝部分—全体"
  }
 };
+/* 前置詞穴埋め695問の用法分類：句 -> [答えの前置詞, 用法ベクトル番号(1始まり) / null=固定表現（to不定詞はベクトルなし）] */
+const PREP_USAGE = {
+ "a piece of ～":["of", 2], "a couple of ～":["of", 2], "a number of ～":["of", 2], "dozens of ～":["of", 2],
+ "plenty of ～":["of", 2], "a great/good deal (of ～)":["of", 2], "at home":["at", 1], "in time":["in", 2],
+ "in fashion":["in", 4], "on time":["on", 2], "on duty":["on", 4], "on schedule":["on", 2],
+ "up to date":["to（前置詞）", 5], "be aware of ～":["of", 3], "be made of ～":["of", 4], "be capable of ～":["of", 3],
+ "be afraid of ～":["of", 7], "be composed of ～":["of", 2], "be different from ～":["from", 2], "be absent from ～":["from", 2],
+ "be engaged in ～":["in", 3], "be responsible for ～":["for", 2], "be married (to ～)":["to（前置詞）", 3], "be satisfied with ～":["with", 6],
+ "be curious about ～":["about", 1], "be likely to do":["to（不定詞）", null], "be willing to do":["to（不定詞）", null], "be about to do":["to（不定詞）", null],
+ "lead to ～":["to（前置詞）", 2], "refer to ～":["to（前置詞）", 1], "contribute to ～":["to（前置詞）", 1], "amount to ～":["to（前置詞）", 2],
+ "focus on ～":["on", 8], "get on (～)":["on", 1], "concentrate on ～":["on", 8], "look for ～":["for", 2],
+ "search for ～":["for", 2], "prepare for ～":["for", 2], "think of ～":["of", 6], "consist of ～":["of", 2],
+ "suffer from ～":["from", 3], "result from ～":["from", 3], "graduate from ～":["from", 2], "differ from ～":["from", 2],
+ "recover from ～":["from", 2], "hear from ～":["from", 1], "believe in ～":["in", 3], "succeed in ～":["in", 5],
+ "major in ～":["in", 6], "care about ～":["about", 1], "bring about ～":["about", null], "deal with ～":["with", 5],
+ "go through ～":["through", 1], "brush up (on) ～":["on", 8], "put on ～":["on", 1], "work on (～)":["on", 8],
+ "try on ～":["on", 1], "turn on (～)":["on", 4], "get along":["along", 2], "think over ～":["over", 3],
+ "play a role/part (in ～)":["in", 6], "pay attention to ～":["to（前置詞）", 1], "take care of ～":["of", 6], "look forward to ～":["to（前置詞）", 1],
+ "ask for ～":["for", 2], "get rid of ～":["of", 5], "fall in love with ～":["with", 6], "used to do/be":["to（不定詞）", null],
+ "help A with B":["with", 3], "prefer A to B":["to（前置詞）", 3], "turn A into B":["into", 2], "prevent A from B":["from", 5],
+ "regard A as B":["as", 2], "associate A with B":["with", 1], "after all":["after", 1], "as ～ as possible/one can":["as", 3],
+ "as a result (of ～)":["of", 7], "as a whole":["as", 2], "as usual":["as", 3], "at best":["at", 4],
+ "at least":["at", 4], "at (the) most":["at", 4], "at a time":["at", 2], "at once":["at", 2],
+ "at all":["at", 4], "at any rate":["at", null], "at random":["at", null], "at times":["at", 2],
+ "between you and me":["between", 2], "by hand":["by", 2], "by mistake":["by", 2], "by no means":["by", 2],
+ "by the way":["by", null], "far from ～":["from", 2], "for a while":["for", 1], "for example/instance":["for", 2],
+ "for one thing":["for", 4], "in a hurry":["in", 3], "in addition (to ～)":["to（前置詞）", 3], "in any case/event":["in", 5],
+ "in detail":["in", 6], "in fact":["in", 5], "in general":["in", 5], "in other words":["in", 6],
+ "in public":["in", 4], "in reality":["in", 5], "in the end":["in", 2], "in the future":["in", 2],
+ "in the long run":["in", 2], "on earth":["on", 1], "on the other hand":["on", null], "according to ～":["according to", 1],
+ "owing/due to ～":["to（前置詞）", 1], "thanks to ～":["to（前置詞）", 1], "in spite of ～":["in spite of", 1], "all over (～)":["over", 3],
+ "apart from ～":["from", 2], "aside from ～":["from", 2], "ahead of ～":["of", 5], "in search of ～":["in search of", 1],
+ "in preparation":["in", 3], "A as well as B":["as", null], "as if/though …":["as", 3], "as soon as …":["as", 4],
+ "Something is wrong with ～.":["with", 2], "carry on (～)":["on", 4], "come about":["about", null], "come by ～":["by", null],
+ "come up with ～":["with", null], "do away with ～":["with", null], "find fault with ～":["with", 5], "get over":["over", 2],
+ "hand in ～":["in", 1], "learn ～ by heart":["by", 2], "look into ～":["into", 3], "look over ～":["over", 3],
+ "put up with ～":["with", null], "set about ～":["about", null], "set in":["in", 3], "take after ～":["after", 3],
+ "of importance":["of", 3], "along with ～":["with", 1], "in connection with ～":["with", 1], "on board (～)":["on", 1],
+ "prior to ～":["to（前置詞）", 1], "(every) once in a while":["in", 2], "above all (else)":["above", 2], "all of a sudden":["of", null],
+ "as a (general) rule":["as", 2], "as well":["as", null], "before long":["before", 1], "by degrees":["by", 5],
+ "for good":["for", 1], "for the most part":["for", 6], "from time to time":["to（前置詞）", 1], "in advance":["in", 2],
+ "in all":["in", 5], "in particular":["in", 5], "on occasion(s)":["on", 2], "on purpose":["on", null],
+ "over and over (again)":["over", 4], "agree to ～":["to（前置詞）", 4], "agree with ～":["with", 5], "apply for ～":["for", 2],
+ "apply to ～":["to（前置詞）", 4], "remember to do":["to（不定詞）", null], "keep pace with ～":["with", 5], "keep up with ～":["with", 5],
+ "correspond to ～":["to（前置詞）", 4], "correspond with ～":["with", 1], "occur to ～":["to（前置詞）", 1], "dawn on ～":["on", 8],
+ "make the best of ～":["of", 2], "make the most of ～":["of", 2], "be free to do":["to（不定詞）", null], "be familiar to ～":["to（前置詞）", 1],
+ "be familiar with ～":["with", 1], "be true of ～":["of", 3], "be true to ～":["to（前置詞）", 3], "be tired of ～":["of", 7],
+ "be bound for ～":["for", 6], "be bound to do":["to（不定詞）", null], "be anxious about ～":["about", 1], "be anxious to do":["to（不定詞）", null],
+ "～ to come":["to（不定詞）", null], "～ to go":["to（不定詞）", null], "at first":["at", 2], "for the first time":["for", 6],
+ "in the way (of ～)":["of", 1], "on the way (to ～)":["to（前置詞）", 1], "by now":["by", 3], "for now":["for", 1],
+ "on the contrary":["on", null], "to the contrary":["to（前置詞）", 3], "in the air":["in", 1], "on the air":["on", 5],
+ "by chance":["by", 2], "by any chance":["by", 2], "as a matter of course":["of", 3], "as a matter of fact":["of", 3],
+ "at a distance":["at", 1], "in the distance":["in", 1], "inside out":["inside", 1], "provide A with B":["with", 2],
+ "supply A with B":["with", 2], "mistake A for B":["for", 6], "take A for B":["for", 6], "think of A as B":["as", 2],
+ "distinguish A from B":["from", 4], "tell A from B":["from", 4], "participate in ～":["in", 6], "take part in ～":["in", 6],
+ "compensate for ～":["for", 3], "care for ～":["for", 5], "look after ～":["after", 3], "consist in ～":["in", 1],
+ "lie in ～":["in", 1], "give in (～)":["in", 1], "give way (to ～)":["to（前置詞）", 3], "cling to ～":["to（前置詞）", 3],
+ "stick to ～":["to（前置詞）", 3], "look out for ～":["for", 2], "watch out for ～":["for", 2], "hand over ～":["over", 2],
+ "turn over ～":["over", 2], "date back to ～":["to（前置詞）", 1], "date from ～":["from", 1], "feel sorry for ～":["for", 2],
+ "take/have pity on ～":["on", 8], "sympathize with ～":["with", 6], "take pride in ～":["in", 3], "pride oneself on ～":["on", 3],
+ "surrender to ～":["to（前置詞）", 3], "yield to ～":["to（前置詞）", 3], "be essential to ～":["to（前置詞）", 4], "be equal to ～":["to（前置詞）", 4],
+ "be equivalent to ～":["to（前置詞）", 4], "be apt to do":["to（不定詞）", null], "be inclined to do":["to（不定詞）", null], "in a sense":["in", 5],
+ "in a way":["in", 5], "first of all":["of", 2], "in the first place":["in", 6], "at present":["at", 2],
+ "at the moment":["at", 2], "in a word":["in", 6], "in short":["in", 6], "on the whole":["on", null],
+ "all in all":["in", 5], "in principle":["in", 5], "in theory":["in", 5], "at all cost(s)/any cost":["at", 4],
+ "by all means":["by", 2], "as it were":["as", 3], "so to speak":["to（不定詞）", null], "for one's (own) part":["for", 6],
+ "on one's part":["on", null], "for the present":["for", 1], "for the time being":["for", 1], "(just) around the corner":["around", 1],
+ "for all ～":["for", 6], "with all ～":["with", 4], "as for ～":["for", 6], "as to ～":["to（前置詞）", 1],
+ "not to mention ～":["to（不定詞）", null], "to say nothing of ～":["of", 6], "be independent of ～":["of", 5], "in order":["in", 3],
+ "out of order":["out of", 2], "look up to ～":["to（前置詞）", 1], "do with ～":["with", null], "do without ～":["without", 1],
+ "out of sight":["out of", 2], "at one's ease":["at", 4], "ill at ease":["at", 4], "break in ～":["in", 1],
+ "call for ～":["for", 2], "come across ～":["across", 1], "come to ～":["to（前置詞）", 1], "go by ～":["by", 1],
+ "go on ～":["on", 4], "go over ～":["over", 3], "go with ～":["with", 1], "live on ～":["on", 3],
+ "look to ～":["to（前置詞）", 1], "stand by ～":["by", 1], "stand for ～":["for", 2], "take in ～":["in", 1],
+ "take on ～":["on", 1], "take to ～":["to（前置詞）", 2], "turn in ～":["in", 1], "make for ～":["for", 6],
+ "meet with ～":["with", 1], "provide for ～":["for", 5], "run over ～":["over", 1], "be due to do":["to（不定詞）", null],
+ "up to ～":["to（前置詞）", 5], "at large":["at", null], "in effect":["in", 3], "at length":["at", 4],
+ "next to ～":["next to", 1], "on end":["on", 4], "by way of ～":["of", 1], "add to ～":["to（前置詞）", 3],
+ "adapt to ～":["to（前置詞）", 4], "object to ～":["to（前置詞）", 4], "admit to ～":["to（前置詞）", 4], "resort to ～":["to（前置詞）", 1],
+ "keep to ～":["to（前置詞）", 3], "get to ～":["to（前置詞）", 1], "adhere to ～":["to（前置詞）", 3], "feed on ～":["on", 3],
+ "run into ～":["into", 3], "break into ～":["into", 1], "enter into ～":["into", 1], "burst into ～":["into", 2],
+ "dispose of ～":["of", 5], "approve of ～":["of", 6], "become of ～":["of", null], "derive from ～":["from", 1],
+ "aim at ～":["at", 3], "interfere with ～":["with", 5], "part with ～":["with", 2], "long for ～":["for", 2],
+ "send for ～":["for", 2], "go about ～":["about", null], "run across ～":["across", 1], "cut down/back (on) ～":["on", 8],
+ "take over ～":["over", 3], "put in ～":["in", 1], "drop in":["in", 1], "cut in":["in", 1],
+ "pass on ～":["on", 4], "adjust (A) to B":["to（前置詞）", 4], "expose A to B":["to（前置詞）", 3], "leave A (up) to B":["to（前置詞）", 1],
+ "attach A to B":["to（前置詞）", 3], "attribute A to B":["to（前置詞）", 1], "owe A to B":["to（前置詞）", 1], "confine A to B":["to（前置詞）", 5],
+ "liken A to B":["to（前置詞）", 3], "keep A from B":["from", 5], "discourage A from B":["from", 5], "forbid A from B":["from", 5],
+ "prohibit A from B":["from", 5], "order A from B":["from", 1], "substitute A for B":["for", 3], "exchange A for B":["for", 3],
+ "blame A for B":["for", 4], "punish A for B":["for", 4], "forgive A for B":["for", 4], "deprive A of B":["of", 5],
+ "rob A of B":["of", 5], "cure A of B":["of", 5], "accuse A of B":["of", 3], "suspect A of B":["of", 3],
+ "assure A of B":["of", 3], "talk A into B":["into", 2], "present A with B":["with", 2], "diagnose A as B":["as", 2],
+ "strike A as B":["as", 2], "name A after B":["after", 3], "have a say (in ～)":["in", 6], "take advantage of ～":["of", 6],
+ "take control of ～":["of", 6], "make use of ～":["of", 6], "make fun of ～":["of", 6], "make friends with ～":["with", 1],
+ "make much of ～":["of", 2], "have difficulty (in) doing":["in", 5], "have access to ～":["to（前置詞）", 1], "have an influence/effect on ～":["on", 8],
+ "have a liking for ～":["for", 2], "give rise to ～":["to（前置詞）", 2], "give birth to ～":["to（前置詞）", 2], "find one's way to ～":["to（前置詞）", 1],
+ "keep an eye on ～":["on", 8], "fall victim to ～":["to（前置詞）", 3], "catch sight of ～":["of", 6], "be related to ～":["to（前置詞）", 3],
+ "be similar to ～":["to（前置詞）", 3], "be subject to ～":["to（前置詞）", 4], "be superior to ～":["to（前置詞）", 3], "be sensitive to ～":["to（前置詞）", 4],
+ "be accustomed to ～":["to（前置詞）", 4], "be contrary to ～":["to（前置詞）", 3], "be preferable to ～":["to（前置詞）", 3], "be dedicated to ～":["to（前置詞）", 3],
+ "be peculiar to ～":["to（前置詞）", 3], "be prone to ～":["to（前置詞）", 4], "be involved in ～":["in", 3], "be absorbed in ～":["in", 3],
+ "be lacking in ～":["in", 5], "be versed in ～":["in", 5], "be abundant in ～":["in", 5], "be busy with ～":["with", 5],
+ "be equipped with ～":["with", 2], "be content/contented with ～":["with", 6], "be acquainted with ～":["with", 1], "be characteristic of ～":["of", 3],
+ "be worthy of ～":["of", 3], "be ignorant of ～":["of", 3], "be guilty of ～":["of", 3], "be convinced of ～":["of", 3],
+ "be tolerant of ～":["of", 3], "be wary of ～":["of", 7], "be suitable for/ to ～":["to（前置詞）", 4], "be grateful (to A) for B":["for", 4],
+ "come down with ～":["with", 2], "come into being/existence":["into", 2], "get in touch (with ～)":["with", 1], "have A in common (with B)":["with", 1],
+ "keep/bear ～ in mind":["in", 1], "put into practice/operation":["into", 2], "sign up for ～":["for", 2], "take ～ by surprise":["by", 2],
+ "in terms of ～":["in terms of", 1], "in danger of ～":["of", 3], "in need of ～":["in need of", 1], "in response to ～":["to（前置詞）", 4],
+ "in favor of ～":["in favor of", 1], "in (the) face of ～":["of", 1], "in charge of ～":["in charge of", 1], "in relation to ～":["to（前置詞）", 3],
+ "in place of ～":["in place of", 1], "in the presence of ～":["of", 6], "in honor of ～":["of", 6], "in (the) light of ～":["of", 7],
+ "in harmony with ～":["with", 5], "in exchange for ～":["for", 3], "for the sake of ～":["of", 1], "for fear of ～":["of", 6],
+ "for lack/want of ～":["of", 5], "at the expense of ～":["of", 5], "at (the) sight of ～":["of", 6], "at the mercy of ～":["of", 1],
+ "as opposed to ～":["to（前置詞）", 3], "by means of ～":["of", 7], "on a/the charge of ～":["of", 3], "in part":["in", 5],
+ "in turn":["in", 6], "in place":["in", 1], "in practice":["in", 5], "in demand":["in", 3],
+ "in the meantime/meanwhile":["in", 2], "in all likelihood":["in", 5], "at work":["at", 4], "at risk":["at", 4],
+ "at a loss":["at", 4], "at first sight":["at", 2], "at heart":["at", 1], "at intervals":["at", 2],
+ "on the/an average":["on", 3], "on a ～ basis":["on", 3], "on a ～ scale":["on", 3], "on display":["on", 1],
+ "on the increase":["on", 4], "on (one's) guard":["on", 4], "to ～ extent/degree":["to（前置詞）", 5], "to one's surprise":["to（前置詞）", 1],
+ "to the point":["to（前置詞）", 4], "to make matters/things worse":["to（不定詞）", null], "to one's advantage":["to（前置詞）", 1], "from ～ point of view":["of", 1],
+ "for sure/certain":["for", 6], "under way":["under", null], "under construction":["under", 3], "of late":["of", null],
+ "of one's own accord/free will":["of", 1], "without fail":["without", 1], "behind the times":["behind", 1], "beyond description":["beyond", 2],
+ "out of breath":["out of", 2], "out of character":["out of", 2], "might (just) as well do":["as", null], "the last ～ to do":["to（不定詞）", null],
+ "have A to do with B":["with", 1], "to tell (you) the truth":["to（不定詞）", null], "needless to say":["to（不定詞）", null], "feel like doing":["like", 1],
+ "be used to doing":["to（前置詞）", 4], "with a view to doing":["to（前置詞）", 1], "speaking/talking of ～":["of", 6], "that is (to say)":["to（不定詞）", null],
+ "in itself":["in", 5], "to oneself":["to（前置詞）", 1], "one after another":["after", 2], "none other than ～":["than", 1],
+ "would/had rather do (than ～)":["than", 1], "as many/much as ～":["as", 3], "as good as ～":["as", 3], "as ～ as any":["as", 3],
+ "know better (than to do)":["to（不定詞）", null], "to the best of one's knowledge":["of", 2], "not ～ (in) the least":["in", 5], "to the full/fullest":["to（前置詞）", 5],
+ "by far":["by", 5], "when it comes to ～":["to（前置詞）", 1], "as it is":["as", 3], "as follows":["as", 3],
+ "as is often the case (with～)":["with", 1], "as ～ go":["as", 2], "if it were not for ～":["for", 4], "(in) the way …":["in", 6],
+ "～ to death":["to（前置詞）", 5], "with ease":["with", 3], "(Just) As ～, so …":["as", 3], "not so much A as B":["as", 3],
+ "never do without ～":["without", 2], "It goes without saying that …":["without", 1], "It is not long before …":["before", 1], "no sooner ～ than …":["than", 1],
+ "It is not until ～ that …":["until", 2], "A is to B what C is to D":["to（前置詞）", 3], "not so much as do":["as", null], "Nothing is more A than B.":["than", 1],
+ "All one has to do is (to) do":["to（不定詞）", null], "Suffice (it) to say that …":["to（不定詞）", null], "be to do":["to（不定詞）", null], "be forced to do":["to（不定詞）", null],
+ "be supposed to do":["to（不定詞）", null], "be to blame (for ～)":["for", 4], "be entitled to ～":["to（前置詞）", 1], "tend to do":["to（不定詞）", null],
+ "happen to do":["to（不定詞）", null], "manage to do":["to（不定詞）", null], "can afford to do":["to（不定詞）", null], "bother to do":["to（不定詞）", null],
+ "come to an end/a close":["to（前置詞）", 2], "go so far as to do":["to（不定詞）", null], "have no (other) choice but to do":["to（不定詞）", null], "spend ～ (in) doing":["in", 2],
+ "make a point of doing":["of", 3], "remain to be seen":["to（不定詞）", null], "bring oneself to do":["to（不定詞）", null], "take the trouble to do":["to（不定詞）", null],
+ "leave nothing to be desired":["to（不定詞）", null], "in order/so as to do":["to（不定詞）", null], "in that …":["in", 5], "see (to it) that …":["to（前置詞）", 1],
+ "by the time …":["by", 3], "in case …":["in", 5], "even as …":["as", 4], "on (the) condition (that) …":["on", 3],
+ "what with A and B":["with", 5], "A, and B at that":["at", null], "just about":["about", 2], "hold on":["on", 4],
+ "from scratch":["from", 1], "on the dot":["on", 2], "drive at ～":["at", 3], "before one knows it":["before", 1],
+ "have (a) good command of ～":["of", 6], "pay a visit (to ～）":["to（前置詞）", 1], "go to the polls":["to（前置詞）", 1], "turn a blind eye to ～":["to（前置詞）", 3],
+ "know ～ by sight":["by", 2], "have/take a look (at ～)":["at", 3], "What ～ like?":["like", 1], "What ～ for?":["for", 2],
+ "see much of ～":["of", 2], "help oneself to ～":["to（前置詞）", 1], "treat A to B":["to（前置詞）", 1], "be fed up with ～":["with", 6],
+ "come to think of it":["of", 6], "think much/highly of ～":["of", 6], "hit it off (with～)":["with", 1], "give one's regard to ～":["to（前置詞）", 1],
+ "be susceptible to ～":["to（前置詞）", 4], "be at odds (with ～)":["with", 5], "be committed to ～":["to（前置詞）", 3], "be here to stay":["to（不定詞）", null],
+ "be no match for ～":["for", 6], "be vulnerable to ～":["to（前置詞）", 4], "be eligible for ～":["for", 6], "be out to do":["to（不定詞）", null],
+ "be beside oneself (with ～)":["with", 5], "be cut out to be ～":["to（不定詞）", null], "account for ～":["for", 4], "allow for ～":["for", 6],
+ "settle for ～":["for", 6], "yearn for ～":["for", 2], "count for ～":["for", 6], "cope with ～":["with", 5],
+ "coincide with ～":["with", 5], "comply with ～":["with", 5], "dispense with ～":["with", null], "attend to ～":["to（前置詞）", 1],
+ "aspire to ～":["to（前置詞）", 1], "submit to ～":["to（前置詞）", 3], "consent to ～":["to（前置詞）", 4], "deal in ～":["in", 6],
+ "persist in ～":["in", 3], "indulge in ～":["in", 3], "refrain from ～":["from", 5], "discriminate against ～":["against", 1],
+ "abide by ～":["by", 5], "miss out on ～":["on", 8], "catch on":["on", null], "get away with ～":["with", null],
+ "shy away (from ～)":["from", 2], "get down to ～":["to（前置詞）", 1], "make do (with～)":["with", 3], "take ～ for granted":["for", 6],
+ "take ～ into account":["into", 1], "take hold of ^":["of", 6], "take notice (of～)":["of", 6], "keep track of ～":["of", 1],
+ "let go of ～":["of", 5], "live up to ～":["to（前置詞）", 4], "look ～ in the eye(s)":["in", 1], "come to terms with ～":["with", 5],
+ "come to light":["to（前置詞）", 2], "come of age":["of", null], "come in handy":["in", null], "fall short of ～":["of", 5],
+ "go a long way to do":["to（不定詞）", null], "put ～ to use":["to（前置詞）", 1], "stand to reason":["to（前置詞）", 4], "see/do the sights (of～)":["of", 1],
+ "read between the line":["between", 1], "play a joke on ～":["on", 8], "get on ～'s nerves":["on", 8], "get/have the better of ～":["of", 2],
+ "get/be even with ～":["with", 5], "hold/keep ～ in check":["in", 3], "have an eye for ～":["for", 6], "have ～ on one's mind":["on", 6],
+ "have yet to do":["to（不定詞）", null], "dare to do":["to（不定詞）", null], "ascribe A to B":["to（前置詞）", 1], "bring A home to B":["to（前置詞）", 1],
+ "a variety of ～":["of", 2], "a handful of ～":["of", 2], "a host of ～":["of", 2], "scores of ～":["of", 2],
+ "all manner of ～":["of", 3], "(all) on one's own":["on", 3], "at issue":["at", 4], "at ～'s disposal":["at", 4],
+ "at stake":["at", 4], "(enough) ～ to go around":["around", 2], "for a rainy day":["for", 2], "in earnest":["in", 6],
+ "in (good) shape":["in", 3], "in store (for～)":["for", 2], "in the works":["in", 3], "nothing short of ～":["of", 5],
+ "～ of one's own":["of", 1], "of one's (own) doing":["of", 6], "on the move":["on", 4], "on the ～ side":["on", null],
+ "out of hand":["out of", 2], "out of the question":["out of", 2], "per capita":["per", 1], "right as rain":["as", 3],
+ "second to none":["to（前置詞）", 3], "something of a ～":["of", 2], "upward(s) of ～":["of", 2], "regardless of ～":["of", 5],
+ "in accordance with ～":["in accordance with", 1], "in proportion to ～":["to（前置詞）", 4], "in the wake of ～":["of", 1], "as of ～":["of", null],
+ "but for ～":["for", 4], "on ～ terms with …":["with", 1], "on the verge of ～":["of", 2], "within walking distance of ～":["of", 5],
+ "to the effect that …":["to（前置詞）", 5], "a case in point":["in", 5], "the elephant in the room":["in", 1], "part and parcel (of ～)":["of", 2],
+ "all along":["along", 2], "as such":["as", 2], "(at) first hand":["at", 1], "at ～'s convenience":["at", 2],
+ "at will":["at", null], "by and large":["by", null], "early on":["on", 2], "for a change":["for", 2],
+ "for all I know":["for", 6], "for nothing":["for", 3], "in a row":["in", 6], "in person":["in", 6],
+ "in retrospect":["in", 5], "more often than not":["than", 1], "on second thought":["on", 2], "on the face of it":["of", 1],
+ "on the spot":["on", 1], "once (and) for all":["for", 1], "one of these days":["of", 2], "once upon a time":["upon", null],
+ "sort/kind of ～":["of", 3], "such as it is":["as", 3], "to date":["to（前置詞）", 5]
+};
 const PREP_COMPOUNDS = ['in accordance with','in addition to','with regard to','in front of','in spite of','because of','in terms of','in case of','according to','instead of','in place of','in favor of','in charge of','in search of','in view of','in light of','in need of','apart from','thanks to','next to','out of','due to'];
 const PREP_SINGLES = ['about','above','across','after','against','along','among','around','as','at','before','behind','below','beneath','beside','besides','between','beyond','by','concerning','despite','down','during','except','for','from','in','including','inside','into','like','near','of','off','on','onto','opposite','out','outside','over','past','per','regarding','since','than','through','throughout','to','toward','towards','under','underneath','until','up','upon','via','with','within','without'];
 const PREP_CIRCLE = ['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩'];
 function prepEsc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); }
-/* 1つの前置詞（答えキー）の用語ブロックHTML。辞書に無ければ空文字 */
-function prepTermHtml(ans){
+/* 句と答えの前置詞から今回の用法マークを引く。{vec:番号} / {fixed:true} / null（対応なし・to不定詞） */
+function prepUsageMark(en, ans){
+  const u = PREP_USAGE[en];
+  if(!u || u[0] !== ans) return null;
+  if(ans === 'to（不定詞）') return null;
+  return u[1] ? {vec: u[1]} : {fixed: true};
+}
+/* 1つの前置詞（答えキー）の用語ブロックHTML。mark があれば今回の用法に丸（ハイライト）＋明示行。辞書に無ければ空文字 */
+function prepTermHtml(ans, mark){
   const t = PREP_TERMS[ans];
   if(!t) return '';
+  const cur = (mark && mark.vec) ? mark.vec : 0;
   const vec = (t.vec && t.vec.length)
-    ? '<div class="prep-vec">' + t.vec.map(function(v, i){ return (PREP_CIRCLE[i] || (i + 1) + '.') + prepEsc(v); }).join('　') + '</div>'
+    ? '<div class="prep-vec">' + t.vec.map(function(v, i){
+        const label = (PREP_CIRCLE[i] || (i + 1) + '.') + prepEsc(v);
+        return (i + 1 === cur) ? '<span class="prep-vec-cur">' + label + '</span>' : label;
+      }).join('　') + '</div>'
     : '';
+  let curLine = '';
+  if(cur && t.vec && t.vec[cur - 1]) curLine = '<div class="prep-cur">今回の用法：' + (PREP_CIRCLE[cur - 1] || cur + '.') + prepEsc(t.vec[cur - 1]) + '</div>';
+  else if(mark && mark.fixed) curLine = '<div class="prep-cur">今回の用法：固定表現（ベクトルに当てはめず、句ごと覚える）</div>';
   const note = t.note ? '<div class="prep-note">' + prepEsc(t.note) + '</div>' : '';
   return '<div class="ex-core prep-term"><span class="ex-tag">前置詞</span><b>' + prepEsc(ans) + '</b>＝' + prepEsc(t.core)
-    + ' <span class="prep-schema">' + prepEsc(t.schema) + '</span>' + vec + note + '</div>';
+    + ' <span class="prep-schema">' + prepEsc(t.schema) + '</span>' + vec + curLine + note + '</div>';
 }
 /* 句中の前置詞を抽出（複合優先・重複除去・最大3つ）。to は直後の語で不定詞／前置詞を分ける */
 function prepKeysInPhrase(en){
@@ -4096,7 +4289,7 @@ function prepKeysInPhrase(en){
   return keys;
 }
 function prepTermsHtmlForPhrase(en){
-  return prepKeysInPhrase(en).map(prepTermHtml).join('');
+  return prepKeysInPhrase(en).map(function(k){ return prepTermHtml(k, prepUsageMark(en, k)); }).join('');
 }
 
 function renderCard(){
@@ -5932,7 +6125,7 @@ function showPrepPop(cur, ok){
     + '<div class="pp-pop-res ' + (ok ? 'ok' : 'ng') + '">' + (ok ? '○ 正解！' : '× 不正解') + '</div>'
     + '<div class="pp-pop-en">' + filled + '</div>'
     + '<div class="pp-pop-ja">' + semiHtml(cur.ja) + '</div>'
-    + syn + note + prepTermHtml(cur.ans)
+    + syn + note + prepTermHtml(cur.ans, prepUsageMark(cur.en, cur.ans))
     + '<div class="pp-pop-btns"><button type="button" class="start-btn" id="ppPopClose">閉じる</button>'
     + '<button type="button" class="start-btn" id="ppPopNext">' + (lastQ ? '結果を見る' : '次へ') + '</button></div>'
     + '</div>';
@@ -5954,7 +6147,7 @@ function finishPrep(){
   var rows = '';
   wrong.forEach(function(r){
     var filled = esc(r.item.disp).replace('___', '<b class="pp-ans">' + esc(r.item.ans) + '</b>');
-    rows += '<div class="pp-rev-row"><div class="pp-rev-ph">' + filled + '</div><div class="pp-rev-ja">' + semiHtml(r.item.ja) + '</div><div class="pp-rev-pick">あなたの答え: ' + esc(r.picked) + ' → 正解: ' + esc(r.item.ans) + '</div>' + prepTermHtml(r.item.ans) + '</div>';
+    rows += '<div class="pp-rev-row"><div class="pp-rev-ph">' + filled + '</div><div class="pp-rev-ja">' + semiHtml(r.item.ja) + '</div><div class="pp-rev-pick">あなたの答え: ' + esc(r.picked) + ' → 正解: ' + esc(r.item.ans) + '</div>' + prepTermHtml(r.item.ans, prepUsageMark(r.item.en, r.item.ans)) + '</div>';
   });
   $('ppBody').innerHTML =
     '<div class="fl-title">結果</div>'
