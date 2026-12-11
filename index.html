@@ -475,6 +475,14 @@
   .ex-tag{display:inline-block; font-size:.68rem; font-weight:800; color:var(--accent); border:1.3px solid var(--accent); border-radius:20px; padding:1px 8px; margin-right:8px; vertical-align:2px;}
   .ex-trans{display:block; margin-top:4px; font-size:.78rem; color:var(--text-sub); font-weight:500;}
   .ex-etym,.ex-core{font-size:.82rem; color:var(--text-sub); font-weight:500;}
+  .prep-term{text-align:left; margin-top:8px;}
+  .card-ex .prep-term,.lst-ex.prep-term{margin-top:0;}
+  .prep-term b{color:var(--text); font-weight:800;}
+  .prep-schema{font-size:.66rem; font-weight:700; letter-spacing:.05em; opacity:.75; white-space:nowrap;}
+  .prep-vec{margin-top:3px; font-size:.78rem; line-height:1.55;}
+  .prep-note{margin-top:2px; font-size:.76rem; line-height:1.5;}
+  .pp-pop .prep-term{margin-top:10px;}
+  .pp-rev-row .prep-term{margin-top:8px;}
   .pri-badge{
     position:absolute; top:14px; left:16px; font-size:.95rem; font-weight:800;
     color:var(--accent-2); letter-spacing:.06em; line-height:1;
@@ -3131,6 +3139,7 @@ document.getElementById('helpOverlay').addEventListener('click', (e)=>{ if(e.tar
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
+  {date:'2026-12-12', items:['前置詞穴埋めゲームの解説と「熟語ターゲット1000」カード裏面・一覧に、前置詞のコアイメージ（日本語名＋英語スキーマ名）と用法ベクトルを表示するようにした']},
   {date:'2026-12-10', items:['育成の木が「木」段階（2,000pt）まで育ったら、枯れるまでの猶予が5日から10日に延びるようになった（サンゴも同じ段階から10日）','育成の木が完成したら1本としてカウントされ、完成した木は枯れなくなった。次はサンゴを育てて、完成したらまた木、と交互に育てられます','みんなの勉強記録の「名前を変える」の横に「？」ボタンを追加。押すとランク・ゲーム回数・育成の木などユーザー設定の解説が表示されます','ホームのゲーム欄に「英文法ブロック工房」への外部リンク（↗）を追加。新しいタブで開きます','「重要古文単語315」に「共テレベルのみ表示」を追加。優先度：高★★★の112語だけに絞れます（カード・テスト・一覧に反映）','新しい本「LaTeX関数」（文書構造・数式記号・行列・表と図・参照・マクロなど主要コマンド106項目）を情報ジャンルに追加','情報系の本（情報・Python・HTML・Excel関数・モールス信号）のカード裏面を見やすく整えた（説明は左寄せ、書式・例は見出し付き、コードは色帯、出力は→で表示。クイズの解答と一覧にも反映）','ジャンルを再編。「数学」と「理科」を「数学・理科」にまとめ、新しく「情報」ジャンルを作って「情報」「モールス信号」を移しました', '新しい本「Python」（共テ基礎41項目＋発展53項目）を情報ジャンルに追加。「共テレベルのみ」で基礎だけに絞れます。randintは両端を含む、rangeは終端を含まないなど、境界の注意も明記しています', '新しい本「HTML」（主要タグ・属性など73項目）を情報ジャンルに追加', '新しい本「Excel関数」（Excel・Googleスプレッドシート共通中心、基本30項目＋発展62項目）を情報ジャンルに追加。「共テレベルのみ」で基本だけに絞れます']},
   {date:'2026-12-09', items:['新しい本「百人一首」（小倉百人一首・全100首）を国語タブに追加。表に和歌、裏に作者・全訳と入試ポイント（掛詞・係り結び・助動詞など）を表示します', '百人一首のカード裏面を見やすく整えた（作者・全訳・入試ポイントを見出し付きで表示）', '百人一首の入試ポイントに語彙項目を追加し、裏面にその歌の裏話を表示するようにした', '新しい本「情報」（共通テスト情報Iの用語160項目＋HTML・CSS・JavaScriptなどの発展110項目）を理系タブに追加。「共テレベルのみ」で情報Iの範囲だけに絞れます', '新しい本「モールス信号」（英語・数字・記号の国際モールス＋和文モールス、計107項目）を理系タブに追加', 'モールス信号に「🔊 音で聞く」ボタンを追加。カード画面とクイズの解答表示で符号をビープ音で再生できます']},
   {date:'2026-12-07', items:['「重要古文単語315」に優先度（高★★★／中★★／低★）を追加。設定で表示・非表示を選べます', '「重要古文単語315」のカード裏面に英語のコアイメージを表示', '類義語・反対語などの「;」区切りを改行して表示するようにした']},
@@ -3270,6 +3279,826 @@ function setCardText(el, text, structured, capPre, hyMode, jaMode){
   else if(String(text).indexOf(';') !== -1 || String(text).indexOf('；') !== -1){ el.innerHTML = semiHtml(text); el.style.whiteSpace = capPre; }
   else{ el.textContent = text; el.style.whiteSpace = capPre; }
 }
+
+/* ================= 前置詞の文法用語（前置詞まとめスペースの体系） =================
+   コアイメージ（日本語名＋英語スキーマ名）と用法ベクトル（番号付き）。
+   前置詞穴埋めゲームの解説と、熟語ターゲット1000カード／一覧の裏面で共通利用する。 */
+const PREP_TERMS = {
+ "in": {
+  "core": "容器の中への没入",
+  "schema": "CONTAINER SCHEMA",
+  "vec": [
+   "空間的内包",
+   "時間の枠内",
+   "状態への没入",
+   "着用・環境",
+   "観点・限定",
+   "所属・様態"
+  ],
+  "note": ""
+ },
+ "on": {
+  "core": "面への接触・支持",
+  "schema": "CONTACT & SUPPORT",
+  "vec": [
+   "表面接触",
+   "時間の面",
+   "依存・土台",
+   "継続・作動",
+   "媒体",
+   "携帯",
+   "即時性 on ~ing",
+   "主題・攻撃対象"
+  ],
+  "note": ""
+ },
+ "at": {
+  "core": "一点へのピンポイント",
+  "schema": "POINT",
+  "vec": [
+   "地点",
+   "時刻",
+   "対象への指向",
+   "状態・速度・価格の点"
+  ],
+  "note": ""
+ },
+ "to（前置詞）": {
+  "core": "到達点への方向づけ",
+  "schema": "GOAL ORIENTATION",
+  "vec": [
+   "方向・到達",
+   "変化の到達点",
+   "付着・対向",
+   "適合・反応",
+   "程度・範囲"
+  ],
+  "note": "to + 名詞・~ing"
+ },
+ "to（不定詞）": {
+  "core": "不定詞（前置詞ではない）",
+  "schema": "TO-INFINITIVE",
+  "vec": [],
+  "note": "to + 動詞の原形。方向・目的のイメージは残るが、品詞は前置詞ではない"
+ },
+ "from": {
+  "core": "起点からの分離",
+  "schema": "SOURCE & SEPARATION",
+  "vec": [
+   "起点",
+   "分離・距離",
+   "原料・原因",
+   "識別・判断の根拠",
+   "禁止・保護"
+  ],
+  "note": ""
+ },
+ "for": {
+  "core": "志向・目的への前のめり",
+  "schema": "FORWARD ORIENTATION",
+  "vec": [
+   "期間・距離",
+   "目的・対象",
+   "交換・価格",
+   "理由・原因",
+   "賛成・支持",
+   "制限・評価・出発"
+  ],
+  "note": ""
+ },
+ "with": {
+  "core": "随伴・同伴",
+  "schema": "ACCOMPANIMENT",
+  "vec": [
+   "同伴",
+   "特徴・所持",
+   "道具・手段",
+   "付帯状況 with+名詞+分詞",
+   "対抗・比較・原因",
+   "感情の対象"
+  ],
+  "note": ""
+ },
+ "by": {
+  "core": "そばを通過・近接",
+  "schema": "PROXIMITY & PASSING BY",
+  "vec": [
+   "近接",
+   "手段・方法",
+   "期限",
+   "行為者（受動態）",
+   "基準・単位・差分"
+  ],
+  "note": ""
+ },
+ "of": {
+  "core": "分離しつつ結びつく部分—全体",
+  "schema": "PART-WHOLE",
+  "vec": [
+   "所属・所有",
+   "部分・数量",
+   "性質・内容",
+   "素材（made of/from対比）",
+   "分離・剥奪",
+   "主格・目的格",
+   "同格・原因"
+  ],
+  "note": ""
+ },
+ "up": {
+  "core": "上方向へのベクトル",
+  "schema": "UPWARD VECTOR",
+  "vec": [
+   "物理的上昇",
+   "完結・限界到達",
+   "出現・設置・拠点化",
+   "維持・保持・下支え"
+  ],
+  "note": "句動詞の粒子として働くことが多い"
+ },
+ "down": {
+  "core": "下方向＋減少・鎮静",
+  "schema": "DOWNWARD VECTOR",
+  "vec": [
+   "物理的下降",
+   "減少・鎮静化",
+   "記録・固定化",
+   "抑圧・無力化"
+  ],
+  "note": "句動詞の粒子として働くことが多い"
+ },
+ "off": {
+  "core": "接触面からの分離",
+  "schema": "SEPARATION FROM A SURFACE",
+  "vec": [
+   "分離・取り外し",
+   "中断・休止",
+   "完了・逸脱"
+  ],
+  "note": "句動詞の粒子として働くことが多い"
+ },
+ "out": {
+  "core": "容器の外への出現",
+  "schema": "OUT OF CONTAINER",
+  "vec": [
+   "外へ",
+   "枯渇・消滅",
+   "解明",
+   "公表・分配",
+   "動機・感情の出どころ",
+   "欠乏・範囲外"
+  ],
+  "note": "句動詞の粒子として働くことが多い"
+ },
+ "about": {
+  "core": "周囲を取り巻く",
+  "schema": "SURROUNDING",
+  "vec": [
+   "主題",
+   "概数",
+   "周囲の遍在"
+  ],
+  "note": ""
+ },
+ "over": {
+  "core": "上を覆って越える弧",
+  "schema": "ARC OVER",
+  "vec": [
+   "上方",
+   "越える",
+   "覆う・支配",
+   "超過・繰り返し・終了"
+  ],
+  "note": ""
+ },
+ "under": {
+  "core": "下位での被覆・圧力",
+  "schema": "BELOW UNDER PRESSURE",
+  "vec": [
+   "下方",
+   "未満・以下",
+   "支配・条件・圧力下"
+  ],
+  "note": ""
+ },
+ "above": {
+  "core": "基準線より上",
+  "schema": "VERTICAL SCALE",
+  "vec": [
+   "位置の上下",
+   "水準・格の上下"
+  ],
+  "note": ""
+ },
+ "below": {
+  "core": "基準線より下",
+  "schema": "VERTICAL SCALE",
+  "vec": [
+   "位置の上下",
+   "水準・格の上下"
+  ],
+  "note": ""
+ },
+ "through": {
+  "core": "貫通して向こう側へ",
+  "schema": "PENETRATION",
+  "vec": [
+   "通過・貫通",
+   "経験・経由",
+   "手段・原因"
+  ],
+  "note": ""
+ },
+ "across": {
+  "core": "表面を横切って向こう側",
+  "schema": "CROSSING A SURFACE",
+  "vec": [
+   "横断",
+   "向かい側",
+   "伝達の横断"
+  ],
+  "note": ""
+ },
+ "along": {
+  "core": "線に沿って並行",
+  "schema": "ALONG A LINE",
+  "vec": [
+   "〜に沿って",
+   "随伴・進行"
+  ],
+  "note": ""
+ },
+ "around": {
+  "core": "周囲をぐるりと回る",
+  "schema": "CIRCULAR SURROUNDING",
+  "vec": [
+   "周囲・周回",
+   "あちこち・およそ",
+   "転回・回避"
+  ],
+  "note": ""
+ },
+ "between": {
+  "core": "2者の間",
+  "schema": "BETWEEN",
+  "vec": [
+   "基本の使い分け（2者）",
+   "関係・分配"
+  ],
+  "note": ""
+ },
+ "among": {
+  "core": "多者の中",
+  "schema": "AMONG",
+  "vec": [
+   "基本の使い分け（多者）",
+   "関係・分配"
+  ],
+  "note": ""
+ },
+ "behind": {
+  "core": "背後・隠れた側",
+  "schema": "AT THE BACK",
+  "vec": [
+   "後方",
+   "隠れた原因・支持"
+  ],
+  "note": ""
+ },
+ "into": {
+  "core": "外から内への突入",
+  "schema": "ENTRY INTO CONTAINER",
+  "vec": [
+   "内部への移動",
+   "変化の突入",
+   "没頭・調査・衝突"
+  ],
+  "note": ""
+ },
+ "onto": {
+  "core": "面の上への到達",
+  "schema": "MOVEMENT ONTO A SURFACE",
+  "vec": [
+   "〜の上へ",
+   "気づき・追跡"
+  ],
+  "note": ""
+ },
+ "toward": {
+  "core": "目標の方へ顔を向ける（未到達）",
+  "schema": "FACING THE GOAL",
+  "vec": [
+   "方向",
+   "態度・寄与",
+   "傾向"
+  ],
+  "note": ""
+ },
+ "towards": {
+  "core": "目標の方へ顔を向ける（未到達）",
+  "schema": "FACING THE GOAL",
+  "vec": [
+   "方向",
+   "態度・寄与",
+   "傾向"
+  ],
+  "note": ""
+ },
+ "before": {
+  "core": "前後の序列（前）",
+  "schema": "SEQUENCE",
+  "vec": [
+   "時間の前後",
+   "順序・面前"
+  ],
+  "note": ""
+ },
+ "after": {
+  "core": "前後の序列（後）",
+  "schema": "SEQUENCE",
+  "vec": [
+   "時間の前後",
+   "順序・面前",
+   "追跡・模倣"
+  ],
+  "note": ""
+ },
+ "during": {
+  "core": "出来事で満たされた期間の内部",
+  "schema": "INSIDE A FILLED DURATION",
+  "vec": [
+   "期間の内部"
+  ],
+  "note": "後ろは出来事を表す名詞"
+ },
+ "since": {
+  "core": "起点から現在へ伸びる矢印",
+  "schema": "FROM A POINT TO NOW",
+  "vec": [
+   "〜以来",
+   "理由"
+  ],
+  "note": ""
+ },
+ "until": {
+  "core": "終点まで切れずに続く線",
+  "schema": "CONTINUATION TO AN ENDPOINT",
+  "vec": [
+   "〜まで継続",
+   "not ... until"
+  ],
+  "note": ""
+ },
+ "against": {
+  "core": "正面から押し合う対抗",
+  "schema": "OPPOSITION",
+  "vec": [
+   "反対・対抗",
+   "もたれ・背景",
+   "備え・対比"
+  ],
+  "note": ""
+ },
+ "without": {
+  "core": "外側に置いてくる（不在）",
+  "schema": "ABSENCE",
+  "vec": [
+   "〜なしで",
+   "条件の裏返し"
+  ],
+  "note": ""
+ },
+ "within": {
+  "core": "境界線の内側",
+  "schema": "INSIDE A BOUNDARY",
+  "vec": [
+   "境界・期間・範囲の内側"
+  ],
+  "note": ""
+ },
+ "beyond": {
+  "core": "境界を越えた向こう側",
+  "schema": "FAR SIDE OF A BOUNDARY",
+  "vec": [
+   "境界の向こう",
+   "〜を超えて"
+  ],
+  "note": ""
+ },
+ "despite": {
+  "core": "障害を正面に置いてなお進む（譲歩）",
+  "schema": "CONCESSION",
+  "vec": [
+   "譲歩"
+  ],
+  "note": "後ろは名詞・動名詞。although は節を取る"
+ },
+ "except": {
+  "core": "集合から1つを取り除く（除外）",
+  "schema": "EXCLUSION",
+  "vec": [
+   "除外"
+  ],
+  "note": ""
+ },
+ "besides": {
+  "core": "集合へ加える（追加）",
+  "schema": "ADDITION",
+  "vec": [
+   "追加"
+  ],
+  "note": "beside（脇）と混同注意"
+ },
+ "beside": {
+  "core": "すぐ脇に並ぶ",
+  "schema": "AT THE SIDE OF",
+  "vec": [
+   "すぐそば"
+  ],
+  "note": "besides（追加）と混同注意"
+ },
+ "like": {
+  "core": "似た姿を重ね合わせる",
+  "schema": "RESEMBLANCE",
+  "vec": [
+   "類似"
+  ],
+  "note": "like＝似ているだけ、as＝実際にその役割"
+ },
+ "as": {
+  "core": "役割・姿として重なる",
+  "schema": "ROLE",
+  "vec": [
+   "役割・資格",
+   "〜として",
+   "〜のように",
+   "理由・時（接続詞）"
+  ],
+  "note": "as＝実際にその役割、like＝似ているだけ"
+ },
+ "than": {
+  "core": "比較の基準点",
+  "schema": "STANDARD OF COMPARISON",
+  "vec": [
+   "比較の基準"
+  ],
+  "note": ""
+ },
+ "near": {
+  "core": "距離が小さい",
+  "schema": "NEARNESS",
+  "vec": [
+   "近接"
+  ],
+  "note": ""
+ },
+ "past": {
+  "core": "そばを通過して向こうへ",
+  "schema": "PASSING BY AND BEYOND",
+  "vec": [
+   "通過",
+   "〜を過ぎて"
+  ],
+  "note": ""
+ },
+ "via": {
+  "core": "経由する道筋",
+  "schema": "BY WAY OF",
+  "vec": [
+   "経由",
+   "手段"
+  ],
+  "note": ""
+ },
+ "throughout": {
+  "core": "隅々まで貫き尽くす",
+  "schema": "ALL THE WAY THROUGH",
+  "vec": [
+   "全体を通じて",
+   "期間中ずっと"
+  ],
+  "note": ""
+ },
+ "inside": {
+  "core": "境界を意識した内側",
+  "schema": "BOUNDED INTERIOR",
+  "vec": [
+   "内側"
+  ],
+  "note": ""
+ },
+ "outside": {
+  "core": "境界を意識した外側",
+  "schema": "BOUNDED EXTERIOR",
+  "vec": [
+   "外側",
+   "範囲外"
+  ],
+  "note": ""
+ },
+ "beneath": {
+  "core": "underの硬い形",
+  "schema": "FORMAL UNDER",
+  "vec": [
+   "下方",
+   "〜に値しない"
+  ],
+  "note": ""
+ },
+ "underneath": {
+  "core": "真下に隠れて",
+  "schema": "UNDERNEATH",
+  "vec": [
+   "真下",
+   "表面の下"
+  ],
+  "note": ""
+ },
+ "upon": {
+  "core": "onの格式形",
+  "schema": "FORMAL ON",
+  "vec": [
+   "接触・到達（格式）"
+  ],
+  "note": "on の硬い言い方"
+ },
+ "per": {
+  "core": "〜ごとに割り当てる",
+  "schema": "PER UNIT",
+  "vec": [
+   "〜につき",
+   "〜ごとに"
+  ],
+  "note": ""
+ },
+ "regarding": {
+  "core": "視線の対象（主題）",
+  "schema": "TOPIC",
+  "vec": [
+   "〜に関して"
+  ],
+  "note": "分詞由来の前置詞"
+ },
+ "concerning": {
+  "core": "関わりの対象（主題）",
+  "schema": "TOPIC",
+  "vec": [
+   "〜に関して"
+  ],
+  "note": "分詞由来の前置詞"
+ },
+ "including": {
+  "core": "分詞由来前置詞",
+  "schema": "PARTICIPLE PREPOSITION",
+  "vec": [
+   "〜を含めて"
+  ],
+  "note": ""
+ },
+ "opposite": {
+  "core": "向かい合う反対側",
+  "schema": "OPPOSITE SIDE",
+  "vec": [
+   "向かい側",
+   "反対"
+  ],
+  "note": ""
+ },
+ "according to": {
+  "core": "群前置詞：〜によると",
+  "schema": "COMPLEX PREPOSITION",
+  "vec": [
+   "情報源への到達"
+  ],
+  "note": "to＝到達点（情報源に到達して引く）"
+ },
+ "because of": {
+  "core": "群前置詞：〜のために（理由）",
+  "schema": "COMPLEX PREPOSITION",
+  "vec": [
+   "原因"
+  ],
+  "note": "of＝部分—全体（理由に結びつく）"
+ },
+ "instead of": {
+  "core": "群前置詞：〜の代わりに",
+  "schema": "COMPLEX PREPOSITION",
+  "vec": [
+   "代替"
+  ],
+  "note": "of＝部分—全体"
+ },
+ "in front of": {
+  "core": "群前置詞：〜の前に",
+  "schema": "COMPLEX PREPOSITION",
+  "vec": [
+   "前方"
+  ],
+  "note": "in＝容器内、of＝部分—全体"
+ },
+ "in spite of": {
+  "core": "群前置詞：〜にもかかわらず",
+  "schema": "COMPLEX PREPOSITION",
+  "vec": [
+   "譲歩"
+  ],
+  "note": "despite と同義。of＝部分—全体"
+ },
+ "due to": {
+  "core": "群前置詞：〜が原因で",
+  "schema": "COMPLEX PREPOSITION",
+  "vec": [
+   "原因"
+  ],
+  "note": "to＝到達点（原因に帰着する）"
+ },
+ "thanks to": {
+  "core": "群前置詞：〜のおかげで",
+  "schema": "COMPLEX PREPOSITION",
+  "vec": [
+   "原因（好意的）"
+  ],
+  "note": "to＝到達点"
+ },
+ "apart from": {
+  "core": "群前置詞：〜は別として／〜を除いて",
+  "schema": "COMPLEX PREPOSITION",
+  "vec": [
+   "分離・除外"
+  ],
+  "note": "from＝起点からの分離"
+ },
+ "in addition to": {
+  "core": "群前置詞：〜に加えて",
+  "schema": "COMPLEX PREPOSITION",
+  "vec": [
+   "追加"
+  ],
+  "note": "in＝容器内、to＝到達点"
+ },
+ "in case of": {
+  "core": "群前置詞：〜の場合に備えて",
+  "schema": "COMPLEX PREPOSITION",
+  "vec": [
+   "場合・備え"
+  ],
+  "note": "in＝容器内、of＝部分—全体"
+ },
+ "with regard to": {
+  "core": "群前置詞：〜に関して",
+  "schema": "COMPLEX PREPOSITION",
+  "vec": [
+   "主題"
+  ],
+  "note": "with＝随伴、to＝到達点"
+ },
+ "in accordance with": {
+  "core": "群前置詞：〜に従って",
+  "schema": "COMPLEX PREPOSITION",
+  "vec": [
+   "一致・適合"
+  ],
+  "note": "in＝容器内、with＝随伴"
+ },
+ "in charge of": {
+  "core": "群前置詞：〜を担当して",
+  "schema": "COMPLEX PREPOSITION",
+  "vec": [
+   "担当・責任"
+  ],
+  "note": "in＝容器内（役割の中）、of＝部分—全体"
+ },
+ "in favor of": {
+  "core": "群前置詞：〜に賛成して",
+  "schema": "COMPLEX PREPOSITION",
+  "vec": [
+   "賛成・支持"
+  ],
+  "note": "in＝容器内、of＝部分—全体"
+ },
+ "in need of": {
+  "core": "群前置詞：〜を必要として",
+  "schema": "COMPLEX PREPOSITION",
+  "vec": [
+   "必要"
+  ],
+  "note": "in＝容器内（不足の状態）、of＝部分—全体"
+ },
+ "in place of": {
+  "core": "群前置詞：〜の代わりに",
+  "schema": "COMPLEX PREPOSITION",
+  "vec": [
+   "代替"
+  ],
+  "note": "in＝容器内、of＝部分—全体"
+ },
+ "in search of": {
+  "core": "群前置詞：〜を探して",
+  "schema": "COMPLEX PREPOSITION",
+  "vec": [
+   "探索の対象"
+  ],
+  "note": "in＝容器内、of＝部分—全体"
+ },
+ "in terms of": {
+  "core": "群前置詞：〜の観点から",
+  "schema": "COMPLEX PREPOSITION",
+  "vec": [
+   "観点・限定"
+  ],
+  "note": "in＝容器内（枠の中）、of＝部分—全体"
+ },
+ "in view of": {
+  "core": "群前置詞：〜を考慮して",
+  "schema": "COMPLEX PREPOSITION",
+  "vec": [
+   "考慮・理由"
+  ],
+  "note": "in＝容器内、of＝部分—全体"
+ },
+ "in light of": {
+  "core": "群前置詞：〜に照らして",
+  "schema": "COMPLEX PREPOSITION",
+  "vec": [
+   "考慮・理由"
+  ],
+  "note": "in＝容器内、of＝部分—全体"
+ },
+ "next to": {
+  "core": "群前置詞：〜の隣に",
+  "schema": "COMPLEX PREPOSITION",
+  "vec": [
+   "隣接"
+  ],
+  "note": "to＝到達点（すぐそばに寄る）"
+ },
+ "out of": {
+  "core": "群前置詞：〜の外へ／〜から",
+  "schema": "COMPLEX PREPOSITION",
+  "vec": [
+   "容器の外への出現",
+   "欠乏・範囲外"
+  ],
+  "note": "out＝外への出現、of＝部分—全体"
+ }
+};
+const PREP_COMPOUNDS = ['in accordance with','in addition to','with regard to','in front of','in spite of','because of','in terms of','in case of','according to','instead of','in place of','in favor of','in charge of','in search of','in view of','in light of','in need of','apart from','thanks to','next to','out of','due to'];
+const PREP_SINGLES = ['about','above','across','after','against','along','among','around','as','at','before','behind','below','beneath','beside','besides','between','beyond','by','concerning','despite','down','during','except','for','from','in','including','inside','into','like','near','of','off','on','onto','opposite','out','outside','over','past','per','regarding','since','than','through','throughout','to','toward','towards','under','underneath','until','up','upon','via','with','within','without'];
+const PREP_CIRCLE = ['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩'];
+function prepEsc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); }
+/* 1つの前置詞（答えキー）の用語ブロックHTML。辞書に無ければ空文字 */
+function prepTermHtml(ans){
+  const t = PREP_TERMS[ans];
+  if(!t) return '';
+  const vec = (t.vec && t.vec.length)
+    ? '<div class="prep-vec">' + t.vec.map(function(v, i){ return (PREP_CIRCLE[i] || (i + 1) + '.') + prepEsc(v); }).join('　') + '</div>'
+    : '';
+  const note = t.note ? '<div class="prep-note">' + prepEsc(t.note) + '</div>' : '';
+  return '<div class="ex-core prep-term"><span class="ex-tag">前置詞</span><b>' + prepEsc(ans) + '</b>＝' + prepEsc(t.core)
+    + ' <span class="prep-schema">' + prepEsc(t.schema) + '</span>' + vec + note + '</div>';
+}
+/* 句中の前置詞を抽出（複合優先・重複除去・最大3つ）。to は直後の語で不定詞／前置詞を分ける */
+function prepKeysInPhrase(en){
+  const text = String(en || '');
+  const found = [];
+  PREP_COMPOUNDS.forEach(function(cp){
+    const re = new RegExp('\\b' + cp.replace(/ /g, '\\s+') + '\\b', 'gi');
+    let m;
+    while((m = re.exec(text)) !== null) found.push({key: cp, idx: m.index, end: m.index + m[0].length});
+  });
+  const singleSet = {};
+  PREP_SINGLES.forEach(function(x){ singleSet[x] = true; });
+  const tokRe = /[A-Za-z]+/g;
+  let tm;
+  const toks = [];
+  while((tm = tokRe.exec(text)) !== null) toks.push({w: tm[0].toLowerCase(), idx: tm.index, end: tm.index + tm[0].length});
+  const TO_VERB = {do:1, be:1, say:1, speak:1, tell:1, make:1, come:1, go:1, stay:1, mention:1};
+  const TO_PRON = {the:1, a:1, an:1, it:1, this:1, that:1, these:1, those:1, him:1, her:1, them:1, us:1, me:1, one:1, ones:1, something:1, anything:1, nothing:1, someone:1, anyone:1, none:1, oneself:1, himself:1, herself:1, itself:1, myself:1, yourself:1, themselves:1};
+  toks.forEach(function(tok, i){
+    if(!singleSet[tok.w]) return;
+    let key = tok.w;
+    if(key === 'to'){
+      const nt = toks[i + 1] ? toks[i + 1].w : '';
+      key = (!nt || nt.slice(-3) === 'ing' || TO_PRON[nt] || !TO_VERB[nt]) ? 'to（前置詞）' : 'to（不定詞）';
+    }
+    found.push({key: key, idx: tok.idx, end: tok.end});
+  });
+  found.sort(function(a, b){ return a.idx - b.idx || (b.end - b.idx) - (a.end - a.idx); });
+  const keys = [], seen = {};
+  let coveredUntil = -1;
+  found.forEach(function(f){
+    if(f.idx < coveredUntil) return; /* 複合前置詞の内側の単独前置詞は二重に出さない */
+    coveredUntil = Math.max(coveredUntil, f.end);
+    if(seen[f.key] || keys.length >= 3) return;
+    seen[f.key] = true;
+    keys.push(f.key);
+  });
+  return keys;
+}
+function prepTermsHtmlForPhrase(en){
+  return prepKeysInPhrase(en).map(prepTermHtml).join('');
+}
+
 function renderCard(){
   stopMorse();
   updateMorsePlayBtns();
@@ -3337,6 +4166,7 @@ function renderCard(){
     if(word.etym) exHtml += `<div class="ex-etym"><span class="ex-tag">成り立ち</span>${escA(word.etym)}</div>`;
     if(word.goro) exHtml += `<div class="ex-etym"><span class="ex-tag">語呂</span>${escA(word.goro)}</div>`;
     if(word.core && isKobun315) exHtml += `<div class="ex-core"><span class="ex-tag">コアイメージ</span>${semiHtml(word.core)}</div>`;
+    if(curBook === 'target1000' || word._src === 'target1000') exHtml += prepTermsHtmlForPhrase(word.en);
     exEl.innerHTML = exHtml;
     exEl.style.display = exHtml ? '' : 'none';
   }
@@ -5102,7 +5932,7 @@ function showPrepPop(cur, ok){
     + '<div class="pp-pop-res ' + (ok ? 'ok' : 'ng') + '">' + (ok ? '○ 正解！' : '× 不正解') + '</div>'
     + '<div class="pp-pop-en">' + filled + '</div>'
     + '<div class="pp-pop-ja">' + semiHtml(cur.ja) + '</div>'
-    + syn + note
+    + syn + note + prepTermHtml(cur.ans)
     + '<div class="pp-pop-btns"><button type="button" class="start-btn" id="ppPopClose">閉じる</button>'
     + '<button type="button" class="start-btn" id="ppPopNext">' + (lastQ ? '結果を見る' : '次へ') + '</button></div>'
     + '</div>';
@@ -5124,7 +5954,7 @@ function finishPrep(){
   var rows = '';
   wrong.forEach(function(r){
     var filled = esc(r.item.disp).replace('___', '<b class="pp-ans">' + esc(r.item.ans) + '</b>');
-    rows += '<div class="pp-rev-row"><div class="pp-rev-ph">' + filled + '</div><div class="pp-rev-ja">' + semiHtml(r.item.ja) + '</div><div class="pp-rev-pick">あなたの答え: ' + esc(r.picked) + ' → 正解: ' + esc(r.item.ans) + '</div></div>';
+    rows += '<div class="pp-rev-row"><div class="pp-rev-ph">' + filled + '</div><div class="pp-rev-ja">' + semiHtml(r.item.ja) + '</div><div class="pp-rev-pick">あなたの答え: ' + esc(r.picked) + ' → 正解: ' + esc(r.item.ans) + '</div>' + prepTermHtml(r.item.ans) + '</div>';
   });
   $('ppBody').innerHTML =
     '<div class="fl-title">結果</div>'
@@ -6243,6 +7073,7 @@ function detailHtml(w){
   if(w.etym) extra += '<div class="lst-ex ex-etym"><span class="ex-tag">成り立ち</span>' + escA(w.etym) + '</div>';
   if(w.goro) extra += '<div class="lst-ex ex-etym"><span class="ex-tag">語呂</span>' + escA(w.goro) + '</div>';
   if(w.core && isKobun315) extra += '<div class="lst-ex ex-core"><span class="ex-tag">コアイメージ</span>' + semiHtml(w.core) + '</div>';
+  if((curBook === 'target1000' || w._src === 'target1000') && typeof prepTermsHtmlForPhrase === 'function') extra += prepTermsHtmlForPhrase(w.en).replace(/class="ex-core prep-term"/g, 'class="lst-ex ex-core prep-term"');
   if(curBook === 'coffee' && w.why) extra += '<div class="lst-ex ex-etym">💡 なぜこの味？ ' + escA(w.why) + '</div>';
   if(w.syn) extra += '<div class="lst-badges"><span class="related-label">= 類義語</span><div class="badges">' + badgeGroupsHtml(w.syn, 'badge-syn') + '</div></div>';
   if(w.ant) extra += '<div class="lst-badges"><span class="related-label">↔ 反対語</span><div class="badges">' + badgeGroupsHtml(w.ant, 'badge-ant') + '</div></div>';
