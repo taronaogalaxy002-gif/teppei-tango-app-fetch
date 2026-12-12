@@ -863,7 +863,13 @@
   .lv-name span.lv-rec-badge{display:inline-block; background:#e5484d; color:#fff; font-size:.6rem; font-weight:700; padding:1px 7px; border-radius:99px; margin-left:6px;}
   /* ---------- 広告ゲート・ホーム広告 ---------- */
   #screen-ad{overflow-y:auto;}
-  .ad-count{margin-left:auto; font-weight:700; font-size:.9rem; white-space:nowrap;}
+  .ad-count-wrap{position:sticky; top:0; z-index:5; margin:0 0 12px; padding:14px 12px 12px; text-align:center; background:var(--accent); color:var(--btn-text); border-radius:var(--radius); box-shadow:var(--shadow);}
+  .ad-count{display:block; font-weight:900; font-size:2rem; line-height:1.15; white-space:nowrap; letter-spacing:.02em;}
+  .ad-count-bar{height:8px; margin-top:10px; border-radius:99px; background:rgba(255,255,255,.35); overflow:hidden;}
+  .ad-count-bar-fill{height:100%; width:100%; border-radius:99px; background:var(--btn-text); transition:width 1s linear;}
+  .az-rev-row{border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg-elevated); padding:10px 12px; margin:8px 0; text-align:left;}
+  .az-rev-q{font-weight:800;}
+  .az-rev-a{color:var(--text-sub); font-size:.9rem; margin-top:2px;}
   .ad-list{display:flex; flex-direction:column; gap:12px; margin:14px 0;}
   .ad-img{display:block; width:100%; border-radius:var(--radius); box-shadow:var(--shadow);}
   .ad-recruit{border:2px dashed var(--accent); border-radius:var(--radius); padding:18px 12px; text-align:center; font-weight:700; font-size:1.05rem; margin:4px 0 14px;}
@@ -1393,6 +1399,7 @@
     <div class="mode-grid">
     <button type="button" class="start-btn" id="diagBtn">📊 語彙力診断（25問）</button>
     <button type="button" class="start-btn" id="flashBtn">🧮 数学フラッシュ計算</button>
+    <button type="button" class="start-btn" id="azBtn">🧠 暗算ゲーム（20問）</button>
     <button type="button" class="start-btn" id="prepBtn">🔤 前置詞穴埋め</button>
     <button type="button" class="start-btn" id="coffeeBtn">☕ コーヒードリップメーカー</button>
     <button type="button" class="start-btn" id="bzBtn">🎸 B'z発売日当て</button>
@@ -1699,6 +1706,14 @@
     <div id="flBody"></div>
   </section>
 
+  <section id="screen-anzan" class="screen">
+    <header class="quiz-header">
+      <button type="button" class="icon-btn" id="azClose">✕ 終了</button>
+      <div class="progress" id="azProg"></div>
+    </header>
+    <div id="azBody"></div>
+  </section>
+
   <section id="screen-prep" class="screen">
     <header class="quiz-header">
       <button type="button" class="icon-btn" id="ppClose">✕ 終了</button>
@@ -1735,7 +1750,6 @@
     <header class="quiz-header">
       <button type="button" class="icon-btn" id="adClose" disabled>✕ 閉じる</button>
       <div class="progress" id="adProg"></div>
-      <span class="ad-count" id="adCount">残り15秒</span>
     </header>
     <div id="adBody"></div>
   </section>
@@ -1822,7 +1836,7 @@
         </ul>
         <h4>ゲームの回数と広告</h4>
         <ul>
-          <li>語彙力診断・数学フラッシュ計算・前置詞穴埋め・B'z発売日当ては、ランクで決まる週の回数を共通で使うよ。回数が減るのは結果画面まで行ったときだけ（途中でやめたら減らない）。</li>
+          <li>語彙力診断・数学フラッシュ計算・暗算ゲーム・前置詞穴埋め・B'z発売日当ては、ランクで決まる週の回数を共通で使うよ。回数が減るのは結果画面まで行ったときだけ（途中でやめたら減らない）。全問正解（満点）だった回は回数が減らないよ。</li>
           <li>回数を使い切ったら、広告を15秒見ると5回追加される。追加分は週が変わっても、使い切るまで残るよ。</li>
           <li>カード・テスト・一覧表示・コーヒードリップメーカー・外部リンク（英文法ブロック工房など）は回数制限なし。</li>
         </ul>
@@ -3141,7 +3155,7 @@ document.getElementById('helpOverlay').addEventListener('click', (e)=>{ if(e.tar
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
-  {date:'2026-12-12', items:['前置詞穴埋めゲームの解説・結果復習と「熟語ターゲット1000」カード裏面・一覧で、その句の前置詞が何の用法かをマークするようにした（用法ベクトルの番号に丸＋「今回の用法」表示、全695問分類済み。固定表現はその旨を表示）','前置詞穴埋めゲームの解説と「熟語ターゲット1000」カード裏面・一覧に、前置詞のコアイメージ（日本語名＋英語スキーマ名）と用法ベクトルを表示するようにした']},
+  {date:'2026-12-12', items:['「暗算ゲーム」を追加（1回20問。因数分解・まる桁のかけ算・多項式の割り算の余り・2桁×2桁・平方数・分数・対数などからランダム出題、電卓風キーで入力）','全てのゲームで全問正解（満点）だった回は、週のゲーム回数を消費しないようになった','広告の残り秒数を大きく見やすく表示するようにした（上部に固定表示＋進み具合バー付き）','前置詞穴埋めゲームの解説・結果復習と「熟語ターゲット1000」カード裏面・一覧で、その句の前置詞が何の用法かをマークするようにした（用法ベクトルの番号に丸＋「今回の用法」表示、全695問分類済み。固定表現はその旨を表示）','前置詞穴埋めゲームの解説と「熟語ターゲット1000」カード裏面・一覧に、前置詞のコアイメージ（日本語名＋英語スキーマ名）と用法ベクトルを表示するようにした']},
   {date:'2026-12-10', items:['育成の木が「木」段階（2,000pt）まで育ったら、枯れるまでの猶予が5日から10日に延びるようになった（サンゴも同じ段階から10日）','育成の木が完成したら1本としてカウントされ、完成した木は枯れなくなった。次はサンゴを育てて、完成したらまた木、と交互に育てられます','みんなの勉強記録の「名前を変える」の横に「？」ボタンを追加。押すとランク・ゲーム回数・育成の木などユーザー設定の解説が表示されます','ホームのゲーム欄に「英文法ブロック工房」への外部リンク（↗）を追加。新しいタブで開きます','「重要古文単語315」に「共テレベルのみ表示」を追加。優先度：高★★★の112語だけに絞れます（カード・テスト・一覧に反映）','新しい本「LaTeX関数」（文書構造・数式記号・行列・表と図・参照・マクロなど主要コマンド106項目）を情報ジャンルに追加','情報系の本（情報・Python・HTML・Excel関数・モールス信号）のカード裏面を見やすく整えた（説明は左寄せ、書式・例は見出し付き、コードは色帯、出力は→で表示。クイズの解答と一覧にも反映）','ジャンルを再編。「数学」と「理科」を「数学・理科」にまとめ、新しく「情報」ジャンルを作って「情報」「モールス信号」を移しました', '新しい本「Python」（共テ基礎41項目＋発展53項目）を情報ジャンルに追加。「共テレベルのみ」で基礎だけに絞れます。randintは両端を含む、rangeは終端を含まないなど、境界の注意も明記しています', '新しい本「HTML」（主要タグ・属性など73項目）を情報ジャンルに追加', '新しい本「Excel関数」（Excel・Googleスプレッドシート共通中心、基本30項目＋発展62項目）を情報ジャンルに追加。「共テレベルのみ」で基本だけに絞れます']},
   {date:'2026-12-09', items:['新しい本「百人一首」（小倉百人一首・全100首）を国語タブに追加。表に和歌、裏に作者・全訳と入試ポイント（掛詞・係り結び・助動詞など）を表示します', '百人一首のカード裏面を見やすく整えた（作者・全訳・入試ポイントを見出し付きで表示）', '百人一首の入試ポイントに語彙項目を追加し、裏面にその歌の裏話を表示するようにした', '新しい本「情報」（共通テスト情報Iの用語160項目＋HTML・CSS・JavaScriptなどの発展110項目）を理系タブに追加。「共テレベルのみ」で情報Iの範囲だけに絞れます', '新しい本「モールス信号」（英語・数字・記号の国際モールス＋和文モールス、計107項目）を理系タブに追加', 'モールス信号に「🔊 音で聞く」ボタンを追加。カード画面とクイズの解答表示で符号をビープ音で再生できます']},
   {date:'2026-12-07', items:['「重要古文単語315」に優先度（高★★★／中★★／低★）を追加。設定で表示・非表示を選べます', '「重要古文単語315」のカード裏面に英語のコアイメージを表示', '類義語・反対語などの「;」区切りを改行して表示するようにした']},
@@ -5117,7 +5131,8 @@ const Diag = {
   },
   showResult(){
     Diag.stop();
-    if(!Diag._counted){ Rank.useGame(); Diag._counted = true; }
+    const perfectAll = Diag.qs.length > 0 && Diag.qs.every(q => q.result && q.result.correct);
+    if(!Diag._counted){ if(!perfectAll) Rank.useGame(); Diag._counted = true; }
     document.getElementById('dgProg').textContent = '';
     let totalCorrect = 0, totalMs = 0;
     const bandRows = DG_BANDS.map(band => {
@@ -5352,6 +5367,7 @@ const Act = {
     if(r.kind === 'card') return r.book + ' カード' + r.questions + '枚';
     if(r.kind === 'flash') return r.book + ' フラッシュ計算' + r.questions + '問（正解' + r.correct + '）';
     if(r.kind === 'prep') return r.book + ' 前置詞穴埋め' + r.questions + '問（正解' + r.correct + '）';
+    if(r.kind === 'anzan') return r.book + ' 暗算ゲーム' + r.questions + '問（正解' + r.correct + '）';
     if(r.kind === 'bzdate') return (r.book && r.book !== 'bzdate' ? r.book : "B'z発売日当て") + ' 卵サバイバル ' + r.questions + '問耐えた（完全正解' + r.correct + '）';
     if(r.kind === 'diag'){
       let s = '語彙力診断 ' + r.questions + '問（正解' + r.correct;
@@ -5408,7 +5424,7 @@ const Act = {
       estAvg = Math.round(ests.reduce((a, b) => a + b, 0) / ests.length);
       level = DG_LEVELS.find(l => estAvg <= l.to) || DG_LEVELS[DG_LEVELS.length - 1];
     }
-    const study = mine.filter(r => r.kind === 'quiz' || r.kind === 'card' || r.kind === 'flash');
+    const study = mine.filter(r => r.kind === 'quiz' || r.kind === 'card' || r.kind === 'flash' || r.kind === 'anzan');
     const studyTotal = study.reduce((a, r) => a + (r.questions || 0), 0);
     const daySet = new Set(study.map(r => { const d = new Date(r.created_at); return d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate(); }));
     const rankIdx = (name === Act.name()) ? Rank.idx() : rankIdxForTotal((Act._panelLastTotals || {})[name] || 0);
@@ -5885,7 +5901,6 @@ function finishSession(){
   if(!S) { renderSetup(); return; }
   var res = S.results;
   if(!res.length){ renderSetup(); return; }
-  if(!S.counted){ Rank.useGame(); S.counted = true; updateDiagSummary(); }
   var correct = 0, totalMs = 0;
   var per = {};
   res.forEach(function(r){
@@ -5894,6 +5909,8 @@ function finishSession(){
     if(!per[r.range]) per[r.range] = { n:0, c:0, ms:0 };
     per[r.range].n++; if(r.ok) per[r.range].c++; per[r.range].ms += r.ms;
   });
+  var perfectAll = res.length === S.queue.length && correct === res.length;
+  if(!S.counted){ if(!perfectAll) Rank.useGame(); S.counted = true; updateDiagSummary(); }
   var acc = Math.round(correct / res.length * 100);
   var avg = (totalMs / res.length / 1000).toFixed(1);
   var totSec = Math.round(totalMs / 1000);
@@ -5912,6 +5929,7 @@ function finishSession(){
     + '<div class="fl-stat"><div class="lb">正解</div><div class="vl">' + correct + ' / ' + res.length + ' 問</div></div>'
     + '<div class="fl-stat"><div class="lb">合計時間</div><div class="vl">' + totStr + '</div></div>'
     + '</div>'
+    + (perfectAll ? '<p class="fl-note">🎉 全問正解！満点なのでゲーム回数は減らないよ</p>' : '')
     + '<table class="fl-break"><tr><th>範囲</th><th>正解</th><th>速さ</th></tr>' + rows + '</table>'
     + '<div class="fl-rbtns"><button type="button" class="start-btn" id="flRetry">もう一度</button>'
     + '<button type="button" class="start-btn" id="flBack">設定にもどる</button></div>';
@@ -5931,6 +5949,211 @@ var fc = $('flClose'); if(fc) fc.addEventListener('click', function(){
   else if(S) renderSetup();
   else showScreen('settings');
 });
+})();
+
+/* ================= 暗算ゲーム ================= */
+/* 1回20問。因数分解・まる桁のかけ算・多項式の割り算の余り・2桁×2桁・
+   平方数・分数小数・平方根・対数指数など、答えが数値で確定する問題を
+   カテゴリを混ぜて出題し、数学フラッシュ計算と同じ電卓風キーで答える。
+   回数は他ゲームと共通プール（結果画面で1回消費、全問正解なら消費なし、
+   途中でやめたら消費しない）。各問の calc は答え検証用の式（非表示）。 */
+(function(){
+'use strict';
+function $(id){ return document.getElementById(id); }
+function R(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function sgn(n){ return n >= 0 ? ' + ' + n : ' − ' + (-n); }
+function gcd(a,b){ return b ? gcd(b, a%b) : a; }
+function fracStr(n,d){ var g=gcd(Math.abs(n),Math.abs(d)); n/=g; d/=g; return d===1 ? ''+n : n+'/'+d; }
+var ROUND_N = 20;
+
+var GENS = [
+{ cat:'因数分解', make:function(){ var a=R(2,9), b=R(2,9); return {q:'x² − '+(a+b)+'x + '+(a*b)+' = (x − □)(x − '+b+') の □ は ?', ans:a, calc:''+a}; } },
+{ cat:'因数分解', make:function(){ var a=R(2,9), b=R(2,9); return {q:'x² + '+(a+b)+'x + '+(a*b)+' = (x + '+a+')(x + □) の □ は ?', ans:b, calc:''+b}; } },
+{ cat:'因数分解', make:function(){ var a=R(2,12); return {q:'x² − '+(a*a)+' = (x + '+a+')(x − □) の □ は ?', ans:a, calc:''+a}; } },
+{ cat:'因数分解', make:function(){ var a=R(2,9), b=R(2,9); if(a===b) b++; return {q:'x² − '+(a+b)+'x + '+(a*b)+' = (x − a)(x − b) のとき、a + b = ?', ans:a+b, calc:a+'+'+b}; } },
+{ cat:'因数分解', make:function(){ var a=pick([2,3,4,5,6]), b=R(2,9); return {q:(a)+'x + '+(a*b)+' = '+a+'(x + □) の □ は ?', ans:b, calc:''+b}; } },
+{ cat:'因数分解', make:function(){ var a=R(1,6), b=R(1,6); return {q:'x² + '+(2*a)+'x + '+(a*a-b*b)+' = (x + '+(a-b)+')(x + □) の □ は ?', ans:a+b, calc:a+'+'+b}; } },
+{ cat:'まる桁のかけ算', make:function(){ var a=pick([20,30,40,50,60,70,80,90,200,300,400,600]), b=pick([20,30,40,50,60,70,80,90,200,300,400]); return {q:a+' × '+b+' = ?', ans:a*b, calc:a+'*'+b}; } },
+{ cat:'まる桁のかけ算', make:function(){ var t=pick([[25,16],[25,24],[25,36],[125,8],[125,16],[50,24],[50,18],[25,48],[125,24],[15,40]]); return {q:t[0]+' × '+t[1]+' = ?', ans:t[0]*t[1], calc:t[0]+'*'+t[1]}; } },
+{ cat:'まる桁のかけ算', make:function(){ var a=pick([99,98,101,102,999]), b=R(3,9); return {q:a+' × '+b+' = ?', ans:a*b, calc:a+'*'+b}; } },
+{ cat:'多項式の割り算', make:function(){ var a=R(-3,4)||2, b=R(-5,6), c=R(-6,8); var rem=a*a+b*a+c; return {q:'(x²'+sgn(b)+'x'+sgn(c)+') ÷ (x'+sgn(-a)+') の余りは ?', ans:rem, calc:'('+a+')*('+a+')+('+b+')*('+a+')+('+c+')'}; } },
+{ cat:'多項式の割り算', make:function(){ var a=R(-2,3)||1, b=R(-4,5), c=R(-5,6), d=R(-6,8); var rem=a*a*a+b*a*a+c*a+d; return {q:'(x³'+sgn(b)+'x²'+sgn(c)+'x'+sgn(d)+') ÷ (x'+sgn(-a)+') の余りは ?', ans:rem, calc:'('+a+')*('+a+')*('+a+')+('+b+')*('+a+')*('+a+')+('+c+')*('+a+')+('+d+')'}; } },
+{ cat:'多項式の割り算', make:function(){ var a=R(1,5), q=R(-4,6), r=R(-5,9); var b=q+a, c=a*q+r; return {q:'(x²'+sgn(b)+'x'+sgn(c)+') ÷ (x + '+a+') = x + □ あまり '+r+' の □ は ?', ans:q, calc:''+q}; } },
+{ cat:'2桁×2桁', make:function(){ var a=R(12,29), b=R(11,19); return {q:a+' × '+b+' = ?', ans:a*b, calc:a+'*'+b}; } },
+{ cat:'2桁×2桁', make:function(){ var a=R(21,49), b=pick([11,21,31]); return {q:a+' × '+b+' = ?', ans:a*b, calc:a+'*'+b}; } },
+{ cat:'平方数・平方根', make:function(){ var n=R(11,25); return {q:n+'² = ?', ans:n*n, calc:n+'*'+n}; } },
+{ cat:'平方数・平方根', make:function(){ var n=R(12,30); return {q:'√'+(n*n)+' = ?', ans:n, calc:''+n}; } },
+{ cat:'平方数・平方根', make:function(){ var b=pick([2,3,5,6,7]), c=R(2,6); return {q:'√'+(b*c*c)+' ÷ √'+b+' = ?', ans:c, calc:''+c}; } },
+{ cat:'分数・小数', make:function(){ var a=R(2,6), b=R(2,6); if(a===b) b++; var n=a+b, d=a*b; return {q:'1/'+a+' + 1/'+b+' = ?', ans:n/d, ansDisp:fracStr(n,d), calc:n+'/'+d}; } },
+{ cat:'分数・小数', make:function(){ var a=R(2,9), b=pick([4,5,8,10,20,25]); return {q:a+'/'+b+' を小数で表すと ?', ans:a/b, ansDisp:''+(a/b), calc:a+'/'+b}; } },
+{ cat:'分数・小数', make:function(){ var a=pick([0.25,0.5,0.75,1.5,2.5,0.2,0.4]), b=pick([12,16,20,24,40,60,80]); return {q:a+' × '+b+' = ?', ans:a*b, calc:a+'*'+b}; } },
+{ cat:'分数・小数', make:function(){ var a=pick([200,400,500,800,1000,1200]), p=pick([15,20,25,30,40,60,75]); return {q:a+' の '+p+'% は ?', ans:a*p/100, calc:a+'*'+p+'/100'}; } },
+{ cat:'対数・指数', make:function(){ var t=pick([['log₂ 64',6],['log₂ 128',7],['log₃ 81',4],['log₅ 625',4],['log₁₀ 10000',4],['log₂ (1/8)',-3],['log₃ (1/27)',-3],['log₄ 64',3],['log₂ √8',1.5],['log₉ 3',0.5]]); return {q:t[0]+' = ?', ans:t[1], ansDisp:(t[1]===1.5?'3/2':t[1]===0.5?'1/2':''+t[1]), calc:''+t[1]}; } },
+{ cat:'対数・指数', make:function(){ var b=pick([2,3,5]), n=R(3,6); if(b===5&&n>4)n=4; if(b===3&&n>5)n=5; return {q:b+'^'+n+' = ?', ans:Math.pow(b,n), calc:'Math.pow('+b+','+n+')'}; } },
+{ cat:'その他', make:function(){ var a=pick([24,36,48,60,72,84,96]), b=pick([18,30,42,54,66,90]); return {q:a+' と '+b+' の最大公約数は ?', ans:gcd(a,b), calc:''+gcd(a,b)}; } },
+{ cat:'その他', make:function(){ var a=R(1,9), d=R(2,7), n=R(6,15); return {q:'初項 '+a+'、公差 '+d+' の等差数列の第 '+n+' 項は ?', ans:a+(n-1)*d, calc:a+'+'+(n-1)+'*'+d}; } },
+{ cat:'その他', make:function(){ var n=R(4,7), r=pick([2,3]); var v=1; for(var i=0;i<r;i++) v=v*(n-i)/(i+1); return {q:'C('+n+', '+r+') = ?', ans:v, calc:''+v}; } },
+{ cat:'その他', make:function(){ var t=pick([['sin 30°',0.5,'1/2'],['cos 60°',0.5,'1/2'],['tan 45°',1,'1'],['sin 90°',1,'1'],['cos 180°',-1,'-1'],['tan 60° ÷ tan 30°',3,'3']]); return {q:t[0]+' = ?', ans:t[1], ansDisp:t[2], calc:''+t[1]}; } },
+{ cat:'その他', make:function(){ var a=R(13,48), b=R(13,48); return {q:a+' + '+b+' + '+(100-a)+' = ?', ans:100+b, calc:a+'+'+b+'+'+(100-a)}; } }
+];
+
+var AZ = null; /* {queue, idx, input, results:[{cat,q,ansDisp,picked,ok,ms}], lock, qStart, counted} */
+
+function makeQueue(){
+  var gens = shuffle(GENS.slice());
+  var queue = [], seen = {}, gi = 0, guard = 0;
+  while(queue.length < ROUND_N && guard++ < 500){
+    var g = gens[gi % gens.length]; gi++;
+    var item = g.make();
+    if(seen[item.q]) continue;
+    seen[item.q] = true;
+    queue.push({ cat: g.cat, q: item.q, ans: item.ans,
+                 ansDisp: item.ansDisp || ('' + item.ans), calc: item.calc });
+  }
+  return shuffle(queue);
+}
+function parseInput(s){
+  s = String(s).replace(/−/g,'-').trim();
+  if(!s) return NaN;
+  var m = s.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/);
+  if(m) return parseFloat(m[1]) / parseFloat(m[2]);
+  if(/^-?\d+(?:\.\d+)?$/.test(s)) return parseFloat(s);
+  return NaN;
+}
+function isCorrect(input, ans){
+  var v = parseInput(input);
+  return isFinite(v) && Math.abs(v - ans) <= Math.max(1e-9, Math.abs(ans) * 1e-9);
+}
+
+function renderIntro(){
+  AZ = null;
+  $('azProg').textContent = '暗算ゲーム';
+  $('azBody').innerHTML =
+    '<div class="fl-title">🧠 暗算ゲーム</div>'
+    + '<p class="fl-note">1回20問。因数分解・まる桁のかけ算・多項式の割り算の余り・2桁×2桁・平方数・分数・対数など、いろいろ混ぜて出題するよ。</p>'
+    + '<p class="fl-note">答えは下のキーで入力。分数は 5/6、小数は 0.5 のように打ってね。全問正解ならゲーム回数は減らないよ。</p>'
+    + '<button type="button" class="start-btn fl-start" id="azStart">スタート（20問）</button>';
+  $('azStart').addEventListener('click', startRound);
+}
+function startRound(){
+  if(Rank.gameRemaining() <= 0){ if(typeof openAd === 'function') openAd('anzan'); return; }
+  AZ = { queue: makeQueue(), idx: 0, input: '', results: [], lock: false, qStart: 0, counted: false };
+  renderQuestion();
+}
+function renderQuestion(){
+  var cur = AZ.queue[AZ.idx];
+  AZ.input = ''; AZ.lock = false;
+  $('azProg').textContent = '第 ' + (AZ.idx + 1) + ' 問 / 全 ' + AZ.queue.length + ' 問';
+  var keys = [
+    ['7','8','9','⌫'],
+    ['4','5','6','−'],
+    ['1','2','3','/'],
+    ['0','.','C','OK']
+  ];
+  var pad = '';
+  keys.forEach(function(row){
+    row.forEach(function(k){
+      if(k === 'OK') pad += '<button type="button" class="fl-key ok" data-act="ok">決定</button>';
+      else if(k === '⌫') pad += '<button type="button" class="fl-key fn" data-act="bs">⌫</button>';
+      else if(k === 'C') pad += '<button type="button" class="fl-key fn" data-act="clr">C</button>';
+      else pad += '<button type="button" class="fl-key" data-k="' + k + '">' + k + '</button>';
+    });
+  });
+  $('azBody').innerHTML =
+    '<div class="fl-qmeta"><span>' + cur.cat + '</span><span>' + (AZ.idx + 1) + ' / ' + AZ.queue.length + ' 問目</span></div>'
+    + '<div class="fl-question">' + cur.q + '</div>'
+    + '<div class="fl-answer" id="azAns"><span class="fl-ph">答えを入力</span></div>'
+    + '<div class="fl-feedback" id="azFb"></div>'
+    + '<div class="fl-pad" style="grid-template-columns:repeat(4, 1fr);">' + pad + '</div>';
+  $('azBody').querySelectorAll('.fl-key').forEach(function(b){
+    b.addEventListener('click', function(){
+      if(!AZ || AZ.lock) return;
+      var act = b.getAttribute('data-act');
+      if(act === 'ok'){ submitAnswer(); return; }
+      if(act === 'clr') AZ.input = '';
+      else if(act === 'bs') AZ.input = AZ.input.slice(0, -1);
+      else AZ.input += b.getAttribute('data-k');
+      paintAnswer();
+    });
+  });
+  AZ.qStart = performance.now();
+}
+function paintAnswer(){
+  var el = $('azAns');
+  if(!el) return;
+  el.innerHTML = AZ.input ? '' : '<span class="fl-ph">答えを入力</span>';
+  if(AZ.input) el.textContent = AZ.input;
+}
+function submitAnswer(){
+  if(!AZ || AZ.lock || !AZ.input) return;
+  AZ.lock = true;
+  var cur = AZ.queue[AZ.idx];
+  var ms = performance.now() - AZ.qStart;
+  var ok = isCorrect(AZ.input, cur.ans);
+  AZ.results.push({ cat: cur.cat, q: cur.q, ansDisp: cur.ansDisp, picked: AZ.input, ok: ok, ms: ms });
+  var ansEl = $('azAns'), fb = $('azFb');
+  ansEl.classList.add(ok ? 'ok' : 'ng');
+  fb.className = 'fl-feedback ' + (ok ? 'ok' : 'ng');
+  fb.textContent = ok ? '○ 正解！' : '× 正解は ' + cur.ansDisp;
+  setTimeout(function(){
+    if(!AZ) return;
+    AZ.idx++;
+    if(AZ.idx >= AZ.queue.length) finishRound();
+    else renderQuestion();
+  }, ok ? 450 : 1100);
+}
+function finishRound(){
+  if(!AZ){ renderIntro(); return; }
+  var res = AZ.results;
+  if(!res.length){ renderIntro(); return; }
+  var correct = 0, totalMs = 0;
+  res.forEach(function(r){ if(r.ok) correct++; totalMs += r.ms; });
+  var perfectAll = res.length === AZ.queue.length && correct === res.length;
+  if(!AZ.counted){ if(!perfectAll) Rank.useGame(); AZ.counted = true; updateDiagSummary(); }
+  var acc = Math.round(correct / res.length * 100);
+  var avg = (totalMs / res.length / 1000).toFixed(1);
+  var wrong = res.filter(function(r){ return !r.ok; });
+  var rows = wrong.map(function(r){
+    return '<div class="az-rev-row"><div class="az-rev-q">' + r.q + '</div>'
+      + '<div class="az-rev-a">あなたの答え: ' + r.picked + ' → 正解: ' + r.ansDisp + '（' + r.cat + '）</div></div>';
+  }).join('');
+  $('azProg').textContent = '結果';
+  $('azBody').innerHTML =
+    '<div class="fl-title">結果</div>'
+    + '<div class="fl-stats">'
+    + '<div class="fl-stat"><div class="lb">正答率</div><div class="vl">' + acc + '%</div></div>'
+    + '<div class="fl-stat"><div class="lb">正解</div><div class="vl">' + correct + ' / ' + res.length + ' 問</div></div>'
+    + '<div class="fl-stat"><div class="lb">平均回答時間</div><div class="vl">' + avg + ' 秒</div></div>'
+    + '<div class="fl-stat"><div class="lb">残りゲーム回数</div><div class="vl">' + Rank.gameRemaining() + ' 回</div></div>'
+    + '</div>'
+    + (perfectAll ? '<p class="fl-note">🎉 全問正解！満点なのでゲーム回数は減らないよ</p>'
+       : wrong.length ? '<div class="pp-rev-title">間違えた問題（復習）</div>' + rows : '')
+    + '<div class="fl-rbtns"><button type="button" class="start-btn" id="azRetry">もう一度</button>'
+    + '<button type="button" class="start-btn" id="azBack">ホームに戻る</button></div>';
+  try{
+    if(typeof Act !== 'undefined' && Act.post) Act.post('anzan', res.length, correct, 'math');
+    if(typeof studyGrow === 'function') studyGrow(res.length);
+  }catch(e){}
+  AZ = null;
+  $('azRetry').addEventListener('click', startRound);
+  $('azBack').addEventListener('click', function(){ showScreen('settings'); });
+}
+function openAnzan(){
+  if(Rank.gameRemaining() <= 0){ if(typeof openAd === 'function') openAd('anzan'); return; }
+  showScreen('anzan');
+  renderIntro();
+}
+var ab = $('azBtn'); if(ab) ab.addEventListener('click', openAnzan);
+var ac = $('azClose'); if(ac) ac.addEventListener('click', function(){
+  /* 途中でやめたら回数は消費しない */
+  AZ = null;
+  showScreen('settings');
+});
+window.__anzan = { GENS: GENS, makeQueue: makeQueue, parseInput: parseInput,
+  isCorrect: isCorrect, open: openAnzan, start: startRound,
+  state: function(){ return AZ; }, ROUND_N: ROUND_N };
 })();
 
 /* ================= 前置詞穴埋め ================= */
@@ -6137,10 +6360,11 @@ function showPrepPop(cur, ok){
 function closePrepPop(){ var p = $('ppPop'); if(p && p.parentNode) p.parentNode.removeChild(p); }
 function finishPrep(){
   closePrepPop();
-  if(PP && !PP.counted){ Rank.useGame(); PP.counted = true; updateDiagSummary(); }
   var res = PP.results;
   var correct = 0;
   res.forEach(function(r){ if(r.ok) correct++; });
+  var perfectAll = res.length === PP.queue.length && correct === res.length;
+  if(PP && !PP.counted){ if(!perfectAll) Rank.useGame(); PP.counted = true; updateDiagSummary(); }
   var acc = res.length ? Math.round(correct / res.length * 100) : 0;
   $('ppProg').textContent = '結果';
   var wrong = res.filter(function(r){ return !r.ok; });
@@ -6155,7 +6379,7 @@ function finishPrep(){
     + '<div class="fl-stat"><div class="lb">正答率</div><div class="vl">' + acc + '%</div></div>'
     + '<div class="fl-stat"><div class="lb">正解</div><div class="vl">' + correct + ' / ' + res.length + ' 問</div></div>'
     + '</div>'
-    + (wrong.length ? '<div class="pp-rev-title">間違えた問題（復習）</div>' + rows : '<p class="fl-note">全問正解！すごい！</p>')
+    + (wrong.length ? '<div class="pp-rev-title">間違えた問題（復習）</div>' + rows : '<p class="fl-note">全問正解！すごい！' + (perfectAll ? '満点なのでゲーム回数は減らないよ' : '') + '</p>')
     + '<div class="fl-rbtns"><button type="button" class="start-btn" id="ppRetry">もう一度</button>'
     + '<button type="button" class="start-btn" id="ppBack">ホームに戻る</button></div>';
   try{
@@ -7675,8 +7899,9 @@ function closeBzPop(){ var p = $('bzPop'); if(p && p.parentNode) p.parentNode.re
 function finishBz(){
   closeBzPop();
   if(!BZ) return;
-  if(!BZ.counted){ Rank.useGame(); BZ.counted = true; updateDiagSummary(); }
   var res = BZ.results;
+  var perfectAll = res.length > 0 && BZ.perfect === res.length;
+  if(!BZ.counted){ if(!perfectAll) Rank.useGame(); BZ.counted = true; updateDiagSummary(); }
   var survived = res.filter(function(r){ return r.stockAfter > 0; }).length;
   var avg = res.length ? Math.round(BZ.totalDiff / res.length * 10) / 10 : 0;
   var last = res[res.length - 1];
@@ -7751,13 +7976,15 @@ setInterval(function(){
   renderHomeAds();
 }, 5000);
 /* ---- 広告画面（ゲート） ---- */
-var pending = null; /* 開こうとしていたモード: 'diag' | 'flash' | 'prep' | 'bzdate' */
+var pending = null; /* 開こうとしていたモード: 'diag' | 'flash' | 'anzan' | 'prep' | 'bzdate' */
 var timer = null;
 var left = AD_SECONDS;
 function stopTimer(){ if(timer){ clearInterval(timer); timer = null; } }
 function updateCount(){
   var c = $('adCount');
-  if(c) c.textContent = (left > 0) ? ('残り' + left + '秒') : '見終わったよ！';
+  if(c) c.textContent = (left > 0) ? ('残り ' + left + ' 秒') : '見終わったよ！';
+  var bar = $('adCountBar');
+  if(bar) bar.style.width = Math.max(0, Math.min(100, left / AD_SECONDS * 100)) + '%';
 }
 function startTimer(){
   stopTimer();
@@ -7784,7 +8011,9 @@ function renderAd(){
     imgs += '<a href="' + AD_URL + '" target="_blank" rel="noopener"><img class="ad-img" src="' + a.img + '" alt="' + a.alt + '"></a>';
   });
   $('adBody').innerHTML =
-    '<p class="fl-note">今週のゲーム回数を使い切ったよ（' + r.name + 'ランクは週' + r.diag + '回まで）。広告を15秒見ると5回追加されるよ。</p>'
+    '<div class="ad-count-wrap"><span class="ad-count" id="adCount">残り ' + AD_SECONDS + ' 秒</span>'
+    + '<div class="ad-count-bar"><div class="ad-count-bar-fill" id="adCountBar"></div></div></div>'
+    + '<p class="fl-note">今週のゲーム回数を使い切ったよ（' + r.name + 'ランクは週' + r.diag + '回まで）。広告を15秒見ると5回追加されるよ。</p>'
     + '<div class="ad-list">' + imgs + '</div>'
     + '<div class="ad-recruit">📢 広告募集中</div>';
   var b = $('adClose'); if(b) b.disabled = true;
@@ -7806,7 +8035,7 @@ function closeAd(){
   var mode = pending; pending = null;
   /* 各モードの開く関数はそれぞれの即時関数の中にあるため、ホームのボタンを
      クリックして開き直す（ゲートも通るが、ボーナス追加後なので開ける） */
-  var btnId = mode === 'diag' ? 'diagBtn' : mode === 'flash' ? 'flashBtn' : mode === 'prep' ? 'prepBtn' : mode === 'bzdate' ? 'bzBtn' : null;
+  var btnId = mode === 'diag' ? 'diagBtn' : mode === 'flash' ? 'flashBtn' : mode === 'anzan' ? 'azBtn' : mode === 'prep' ? 'prepBtn' : mode === 'bzdate' ? 'bzBtn' : null;
   if(btnId){ var b = $(btnId); if(b){ b.click(); return; } }
   showScreen('settings');
 }
