@@ -1349,6 +1349,9 @@
   .bz-opt.sel{border-color:var(--accent); background:var(--accent); color:var(--btn-text);}
   .bz-back{display:block; margin:12px auto 0; padding:8px 18px; border:1px solid var(--border); border-radius:999px; background:transparent; color:var(--text-sub); font-size:.88rem; font-weight:700; cursor:pointer; font-family:var(--font-sans);}
   .bz-next{width:100%; margin-top:14px;}
+  .bz-end{display:block; margin:16px auto 4px; padding:9px 22px; border:1.5px solid var(--border); border-radius:999px; background:transparent; color:var(--text-sub); font-size:.92rem; font-weight:800; cursor:pointer; font-family:var(--font-sans);}
+  .bz-end:active{transform:scale(.97);}
+  .bz-pop-end{width:100%; margin-top:8px;}
   .bz-pop{position:fixed; inset:0; z-index:60; display:flex; align-items:center; justify-content:center; padding:20px 16px; background:rgba(0,0,0,.45);}
   .bz-pop-card{width:100%; max-width:520px; max-height:84%; overflow-y:auto; background:var(--bg-elevated); border:2px solid var(--border); border-radius:16px; padding:16px; box-shadow:0 18px 50px rgba(0,0,0,.4);}
   .bz-pop-res{font-weight:800; font-size:1.05rem; margin-bottom:8px;}
@@ -1849,7 +1852,7 @@
 
   <section id="screen-bzdate" class="screen">
     <header class="quiz-header">
-      <button type="button" class="icon-btn" id="bzClose">✕ 終了</button>
+      <button type="button" class="icon-btn" id="bzClose">✕ やめる</button>
       <div class="progress" id="bzProg"></div>
     </header>
     <div id="bzBody"></div>
@@ -2650,6 +2653,14 @@ const Rank = {
       R.adBonus = Math.max(0, (R.adBonus || 0) - usedBonus);
       R.diagWeek = cur; R.diagCount = 0; persist();
     }
+    /* adBonus の適正化（移行処理を兼ねる常時クランプ）:
+       広告は残り0回のときだけ +5 されるので、正当な残高は
+       「今週ランク枠を超えて使った分 + 5」までしかあり得ない。
+       差し引き修正前に溜まった「消費済みなのに残った幻の残高」はここで切り捨てる。
+       正当な状態では上限に触れないため、未使用ボーナスを消すことはない。
+       今週の残り回数は最大でも「ランク枠+5」までしか減らない。 */
+    const bonusCap = 5 + Math.max(0, (R.diagCount || 0) - RANKS[R.idx].diag);
+    if((R.adBonus || 0) > bonusCap){ R.adBonus = bonusCap; persist(); }
     return R;
   },
   addStudy(n, dayStr){
@@ -3477,7 +3488,7 @@ document.getElementById('helpOverlay').addEventListener('click', (e)=>{ if(e.tar
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
-  {date:'2026-12-14', items:['週間ランクの週替わり判定を修正。数週間開かなかった場合も週ごとに判定するようになり、保存データが欠けていてもランク表示が止まらなくなった。前週分の未送信記録が週替わり後に回収されたときは昇格分も反映される','履歴の週合計からB’z発売日当て（生き残り数）を除外し、前置詞穴埋めも学習量に数えるようにして、履歴のランク色と自分のランクの集計を揃えた','月曜0時を跨いで開きっぱなしでも、ランクとゲーム残り回数の表示が自動で更新されるようになった','ゲーム回数のバグを修正。広告の追加分が毎週永久に上乗せされていた問題、フラッシュ計算・前置詞穴埋めで「もう一度」から回数制限を迂回できた問題、途中終了で回数が減っていた問題を直した','暗算ゲームの問題文の表記（+ -16 や + 0x など）を整えた','引き継ぎコードが勝手に変わる競合、同期の取りこぼし、木の枯れ判定を開きっぱなしで回避できてしまう問題など、全体のデバッグで見つけた不具合をまとめて修正']},
+  {date:'2026-12-14', items:['週間ランクの週替わり判定を修正。数週間開かなかった場合も週ごとに判定するようになり、保存データが欠けていてもランク表示が止まらなくなった。前週分の未送信記録が週替わり後に回収されたときは昇格分も反映される','履歴の週合計からB’z発売日当て（生き残り数）を除外し、前置詞穴埋めも学習量に数えるようにして、履歴のランク色と自分のランクの集計を揃えた','月曜0時を跨いで開きっぱなしでも、ランクとゲーム残り回数の表示が自動で更新されるようになった','ゲーム回数のバグを修正。広告の追加分が毎週永久に上乗せされていた問題、フラッシュ計算・前置詞穴埋めで「もう一度」から回数制限を迂回できた問題、途中終了で回数が減っていた問題を直した','暗算ゲームの問題文の表記（+ -16 や + 0x など）を整えた','引き継ぎコードが勝手に変わる競合、同期の取りこぼし、木の枯れ判定を開きっぱなしで回避できてしまう問題など、全体のデバッグで見つけた不具合をまとめて修正','B’z発売日当てに「ゲーム終了」ボタンを追加。途中で終わらせてそこまでの結果が見られるようになり、完全正解だけのまま終了すればゲーム回数が減らなくなった。履歴には「やったこと」だけが残るようにした','広告ボーナスの残高を適正化。差し引き修正前に溜まった分が残ってゲーム枠が多すぎた問題を直した（正当な未使用分は消えない）','履歴の人物集計を統一。uid導入前の記録や名前変更・コード引き直しがあっても、ログ・ランキング・個人詳細で同じ人物として同じ数字になるようにした。前置詞穴埋めと語彙力診断も学習量の合計に含めるよう揃えた']},
   {date:'2026-12-13', items:['ホーム画面で下に引っ張るリロード（pull-to-refresh）ができるように修正。お知らせの流れる文字もさらにゆっくりにしました','ホーム画面を整理。ゲーム欄はタップで開く折りたたみ式になり、更新履歴は日付ごとに折りたたみ表示、広告は出題範囲の上へ移動、お知らせの流れる速度もゆっくりにしました','B\'z発売日当てで年月日ぴったりの完全正解をすると、卵が100個増えるようになった（上限なし）','画面からはみ出しているのにスクロールできない問題を修正。全ての画面で、はみ出す場合はスクロールできるようになりました','補足を大幅拡充。★イディオムは鉄壁474語・ターゲット1900 459語・単熟語EX 94語・シス単426語に、新しく「📝 補足」（用法の注意・コロケーション・紛らわしい語との違い等）を鉄壁260語・ターゲット1900 235語・単熟語EX 96語・シス単247語に追加。対象はこの4冊で、カード裏面では折りたたみ表示（タップで開閉、カードはめくれません）','カードのタップ／スクロール判定を改善。タップは今まで通り優先しつつ、縦に大きく動かしたときはスクロールとして扱ってカードがめくれないようにした。カードを替えたときスクロール位置も先頭に戻ります','アカウント引き継ぎコード（数字4桁）を追加。「名前を変える」画面に自分のコードが表示され、別端末で入力すると名前・ランク・木などの記録を引き継げます。勉強記録の人物識別はコードが主キーになり、名前を変えても履歴は同じ人物として続きます（名前が同じでもコードが違えば別人）','背景に週間ランクの柄を追加。ブロンズはほぼ無地で、ランクが上がるほど少しずつ豪華になります（シルバー=ドット、ゴールド=金色の格子、プラチナ=ダイヤ柄、マスター=紫の光＋ダイヤ柄）','ホームの育成の木の下に、右から左へ流れるお知らせを追加。昇格・ランク維持まであと何語か、ゲームの残り回数、木の成長などを今の記録から計算して表示します（タップで一時停止）','週間ランクの降格ルールを変更。ゴールド以上は、1個下のランクの基準を割ったときだけ降格するようになった（例：ゴールドは週350未満でシルバーへ。ブロンズ・シルバーは今まで通り）','「鉄壁」と「ターゲット1900」のカード裏面（クイズの解答・一覧にも）に、重要イディオムを「★ イディオム（意味）」で表示するようになった（鉄壁293語・ターゲット1900 270語に収録）','ホームのゲーム欄に「麻雀何切る」への外部リンク（↗）を追加。新しいタブで開きます。ゲーム回数は消費しません']},
   {date:'2026-12-12', items:['「暗算ゲーム」を追加（1回20問。因数分解・まる桁のかけ算・多項式の割り算の余り・2桁×2桁・平方数・分数・対数などからランダム出題、電卓風キーで入力）','全てのゲームで全問正解（満点）だった回は、週のゲーム回数を消費しないようになった','広告の残り秒数を大きく見やすく表示するようにした（上部に固定表示＋進み具合バー付き）','前置詞穴埋めゲームの解説・結果復習と「熟語ターゲット1000」カード裏面・一覧で、その句の前置詞が何の用法かをマークするようにした（用法ベクトルの番号に丸＋「今回の用法」表示、全695問分類済み。固定表現はその旨を表示）','前置詞穴埋めゲームの解説と「熟語ターゲット1000」カード裏面・一覧に、前置詞のコアイメージ（日本語名＋英語スキーマ名）と用法ベクトルを表示するようにした']},
   {date:'2026-12-10', items:['育成の木が「木」段階（2,000pt）まで育ったら、枯れるまでの猶予が5日から10日に延びるようになった（サンゴも同じ段階から10日）','育成の木が完成したら1本としてカウントされ、完成した木は枯れなくなった。次はサンゴを育てて、完成したらまた木、と交互に育てられます','みんなの勉強記録の「名前を変える」の横に「？」ボタンを追加。押すとランク・ゲーム回数・育成の木などユーザー設定の解説が表示されます','ホームのゲーム欄に「英文法ブロック工房」への外部リンク（↗）を追加。新しいタブで開きます','「重要古文単語315」に「共テレベルのみ表示」を追加。優先度：高★★★の112語だけに絞れます（カード・テスト・一覧に反映）','新しい本「LaTeX関数」（文書構造・数式記号・行列・表と図・参照・マクロなど主要コマンド106項目）を情報ジャンルに追加','情報系の本（情報・Python・HTML・Excel関数・モールス信号）のカード裏面を見やすく整えた（説明は左寄せ、書式・例は見出し付き、コードは色帯、出力は→で表示。クイズの解答と一覧にも反映）','ジャンルを再編。「数学」と「理科」を「数学・理科」にまとめ、新しく「情報」ジャンルを作って「情報」「モールス信号」を移しました', '新しい本「Python」（共テ基礎41項目＋発展53項目）を情報ジャンルに追加。「共テレベルのみ」で基礎だけに絞れます。randintは両端を含む、rangeは終端を含まないなど、境界の注意も明記しています', '新しい本「HTML」（主要タグ・属性など73項目）を情報ジャンルに追加', '新しい本「Excel関数」（Excel・Googleスプレッドシート共通中心、基本30項目＋発展62項目）を情報ジャンルに追加。「共テレベルのみ」で基本だけに絞れます']},
@@ -6574,9 +6585,40 @@ const Act = {
     }
     return saved.transferCode;
   },
+  _aliases: {}, /* 名前 -> uid（その名前で記録されたuidが1つだけのとき） */
+  buildAliases(rows){
+    const byName = {};
+    (rows || []).forEach(r => {
+      if(r && r.uid && r.anon_name){
+        if(!byName[r.anon_name]) byName[r.anon_name] = new Set();
+        byName[r.anon_name].add(r.uid);
+      }
+    });
+    const aliases = {};
+    Object.keys(byName).forEach(name => {
+      if(byName[name].size === 1) aliases[name] = [...byName[name]][0];
+    });
+    Act._aliases = aliases;
+    return aliases;
+  },
+  /* 人物キーの正規化。週や表示画面（ログ/ランキング/個人詳細）が変わっても
+     同じ人物は同じキーになるようにする:
+     - uidあり: そのuidがキー。自分の現コード/過去コード（引き直し前）は自分のキーに寄せる
+     - uidなし（uid導入前の旧記録）: 自分の名前なら自分、それ以外は
+       「その名前のuidが1つだけ判明している」場合にそのuidへ寄せる。
+       同じ名前で複数のuidがある場合は別人として分けたままにする */
   personKey(r){
-    if(r && r.uid) return 'u:' + r.uid;
-    return 'n:' + ((r && r.anon_name) || '');
+    const myCode = /^\d{4}$/.test(saved.transferCode || '') ? saved.transferCode : null;
+    const uid = r && r.uid ? String(r.uid) : null;
+    if(uid){
+      if(myCode && (uid === myCode || (Array.isArray(saved.prevCodes) && saved.prevCodes.includes(uid)))) return 'u:' + myCode;
+      return 'u:' + uid;
+    }
+    const name = (r && r.anon_name) || '';
+    const myName = saved.customName || saved.anonName || null;
+    if(myCode && name && name === myName) return 'u:' + myCode;
+    if(name && Act._aliases[name]) return 'u:' + Act._aliases[name];
+    return 'n:' + name;
   },
   snapshot(){
     const d = JSON.parse(JSON.stringify(saved));
@@ -6607,6 +6649,10 @@ const Act = {
         if(res.status === 409){
           /* 引き継ぎ等でコードが変わっていたら引き直さない */
           if(saved.transferCode !== code || saved.codeClaimed) return !!saved.codeClaimed;
+          /* 引き直し前のコードで送られた記録も同一人物として集計できるよう控える */
+          if(!Array.isArray(saved.prevCodes)) saved.prevCodes = [];
+          if(!saved.prevCodes.includes(code)) saved.prevCodes.push(code);
+          saved.prevCodes = saved.prevCodes.slice(-10);
           saved.transferCode = String(1000 + Math.floor(Math.random() * 9000));
           persist(); Act.paintTransfer();
           continue;
@@ -6801,7 +6847,7 @@ const Act = {
     if(r.kind === 'flash') return r.book + ' フラッシュ計算' + r.questions + '問（正解' + r.correct + '）';
     if(r.kind === 'prep') return r.book + ' 前置詞穴埋め' + r.questions + '問（正解' + r.correct + '）';
     if(r.kind === 'anzan') return r.book + ' 暗算ゲーム' + r.questions + '問（正解' + r.correct + '）';
-    if(r.kind === 'bzdate') return (r.book && r.book !== 'bzdate' ? r.book : "B'z発売日当て") + ' 卵サバイバル ' + r.questions + '問耐えた（完全正解' + r.correct + '）';
+    if(r.kind === 'bzdate') return (r.book && r.book !== 'bzdate' ? r.book : "B'z発売日当て") + ' をやった';
     if(r.kind === 'diag'){
       let s = '語彙力診断 ' + r.questions + '問（正解' + r.correct;
       if(typeof r.est === 'number' && Number.isFinite(r.est)) s += '・推定約' + r.est.toLocaleString() + '語';
@@ -6847,6 +6893,9 @@ const Act = {
     }
     return html + '</tbody></table>';
   },
+  /* 学習量に数えるkind。ランキングの週合計・個人詳細・自分のランク集計
+     （studyGrow）で同じ集合を使う。B'z発売日当ては含めない */
+  STUDY_KINDS: ['quiz', 'card', 'flash', 'anzan', 'prep', 'diag'],
   playerStats(key){
     const rows = Act._panelRows || [];
     const mine = rows.filter(r => Act.personKey(r) === key);
@@ -6858,7 +6907,7 @@ const Act = {
       estAvg = Math.round(ests.reduce((a, b) => a + b, 0) / ests.length);
       level = DG_LEVELS.find(l => estAvg <= l.to) || DG_LEVELS[DG_LEVELS.length - 1];
     }
-    const study = mine.filter(r => r.kind === 'quiz' || r.kind === 'card' || r.kind === 'flash' || r.kind === 'anzan');
+    const study = mine.filter(r => Act.STUDY_KINDS.includes(r.kind));
     const studyTotal = study.reduce((a, r) => a + (r.questions || 0), 0);
     const daySet = new Set(study.map(r => { const d = new Date(r.created_at); return d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate(); }));
     const rankIdx = (key === 'u:' + Act.code()) ? Rank.idx() : rankIdxForTotal((Act._panelLastTotals || {})[key] || 0);
@@ -6944,6 +6993,7 @@ const Act = {
     body.innerHTML = '<p class="act-note">読み込み中…</p>';
     try{
       const rows = await Act.fetchRecent(300);
+      Act.buildAliases(rows); /* uidなし旧記録を同一人物に寄せてから集計する */
       const now = new Date();
       const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
       const totals = {};
@@ -6954,9 +7004,9 @@ const Act = {
         const key = Act.personKey(r);
         if(!(key in displayNames)) displayNames[key] = r.anon_name; /* rowsは新しい順なので最初が最新名 */
         const t = new Date(r.created_at);
-        /* B'z発売日当ての questions は「生き残り数」で学習量ではないため週合計に入れない
-           （入れると履歴のランク色だけが実態より上がって見える） */
-        if(r.kind === 'bzdate') return;
+        /* 学習量に数えるkindだけ週合計に入れる（B'z発売日当て等は入れない。
+           入れると履歴のランク色だけが実態より上がって見える） */
+        if(!Act.STUDY_KINDS.includes(r.kind)) return;
         if(t >= monday) totals[key] = (totals[key] || 0) + r.questions;
         else if(t >= lastMonday) lastTotals[key] = (lastTotals[key] || 0) + r.questions;
       });
@@ -9123,7 +9173,7 @@ function renderBzDiff(){
           + '<span class="bz-diff-eggs">🥚 ' + df.eggs.toLocaleString() + '個</span></button>';
       }).join('')
     + '</div>'
-    + '<div class="bz-diff-note">答えた日付と発売日の差（日数）の分だけ卵が消えるよ。<br>年月日ぴったりの完全正解で卵+100個！何問耐えられるかな？</div>';
+    + '<div class="bz-diff-note">答えた日付と発売日の差（日数）の分だけ卵が消えるよ。<br>年月日ぴったりの完全正解で卵+100個！何問耐えられるかな？<br>途中で「ゲーム終了」を押すと、そこまでの結果が出るよ。<br>完全正解だけのまま終了したら、ゲーム回数は減らないよ🎉</div>';
   $('bzDiffList').querySelectorAll('.bz-diff-btn').forEach(function(b){
     b.addEventListener('click', function(){ startBzRound(b.getAttribute('data-bz-diff')); });
   });
@@ -9235,8 +9285,10 @@ function renderBzQ(){
     + '<div class="bz-steplabel" id="bzStepLabel"></div>'
     + '<div id="bzGridWrap"></div>'
     + '<button type="button" class="bz-back" id="bzBack" style="display:none;"></button>'
-    + '<button type="button" class="start-btn bz-next" id="bzNext" style="display:none;">次へ</button>';
+    + '<button type="button" class="start-btn bz-next" id="bzNext" style="display:none;">次へ</button>'
+    + '<button type="button" class="bz-end" id="bzEnd">🏁 ゲーム終了（ここまでの結果を見る）</button>';
   $('bzNext').addEventListener('click', goNextBz);
+  $('bzEnd').addEventListener('click', endBz);
   $('bzBack').addEventListener('click', function(){
     if(!BZ || BZ.answered) return;
     if(BZ.step === 'd') BZ.step = 'm';
@@ -9347,31 +9399,60 @@ function showBzPop(cur, sel, ok, okY, okM, okD, diff, lost){
     + '</div>'
     + '<div class="bz-pop-btns"><button type="button" class="start-btn" id="bzPopClose">閉じる</button>'
     + '<button type="button" class="start-btn" id="bzPopNext">' + (BZ.over ? '結果を見る' : '次へ') + '</button></div>'
+    + (BZ.over ? '' : '<button type="button" class="bz-end bz-pop-end" id="bzPopEnd">🏁 ゲーム終了（ここまでの結果を見る）</button>')
     + '</div>';
   document.body.appendChild(div);
   $('bzPopClose').addEventListener('click', closeBzPop);
   $('bzPopNext').addEventListener('click', goNextBz);
+  var bzPopEnd = $('bzPopEnd'); if(bzPopEnd) bzPopEnd.addEventListener('click', endBz);
   div.addEventListener('click', function(e){ if(e.target === div) closeBzPop(); });
 }
 function closeBzPop(){ var p = $('bzPop'); if(p && p.parentNode) p.parentNode.removeChild(p); }
-function finishBz(){
+/* 「ゲーム終了」ボタン：それまでの成績で結果画面へ。
+   完全正解だけのまま終了すれば満点ノーカウントに到達できる。
+   1問も解かずに終了した場合は満点扱いにせず、回数消費も記録もしない。 */
+function endBz(){
+  if(!BZ) return;
+  if(BZ.popTimer){ clearTimeout(BZ.popTimer); BZ.popTimer = null; }
+  if(BZ.countTimer){ clearInterval(BZ.countTimer); BZ.countTimer = null; }
+  finishBz(true);
+}
+function finishBz(ended){
   closeBzPop();
   if(!BZ) return;
   var res = BZ.results;
   var perfectAll = res.length > 0 && BZ.perfect === res.length;
-  if(!BZ.counted){ if(!perfectAll) Rank.useGame(); BZ.counted = true; updateDiagSummary(); }
+  if(!BZ.counted){ if(res.length > 0 && !perfectAll) Rank.useGame(); BZ.counted = true; updateDiagSummary(); }
   var survived = res.filter(function(r){ return r.stockAfter > 0; }).length;
   var avg = res.length ? Math.round(BZ.totalDiff / res.length * 10) / 10 : 0;
   var last = res[res.length - 1];
+  var stockLeft = stockShown();
   $('bzProg').textContent = '結果';
   var scr = $('screen-bzdate');
   if(scr) scr.classList.remove('bz-danger');
   var diffKey = BZ.diff, diffName = BZ.diffName;
+  var title, big, ask;
+  if(res.length === 0){
+    title = '🏁 ゲーム終了';
+    big = 'まだ1問も解いてないよ';
+    ask = '難易度：' + diffName + ' ・ ゲーム回数は減ってないよ';
+  }else if(ended){
+    title = '🏁 ゲーム終了';
+    big = res.length + '問プレイして<br>卵が' + stockLeft.toLocaleString() + '個残った';
+    ask = '難易度：' + diffName + ' ・ 完全正解 ' + BZ.perfect + ' 問 ・ 平均誤差 ' + avg.toLocaleString() + ' 日';
+  }else{
+    title = '🥚 卵が尽きた…';
+    big = survived + '問耐えて<br>' + res.length + '問目で全滅';
+    ask = '難易度：' + diffName + ' ・ 完全正解 ' + BZ.perfect + ' 問 ・ 平均誤差 ' + avg.toLocaleString() + ' 日';
+  }
   $('bzBody').innerHTML =
-    '<div class="bz-card"><div class="bz-title">🥚 卵が尽きた…</div>'
-    + '<div class="bz-result-big">' + survived + '問耐えて<br>' + res.length + '問目で全滅</div>'
-    + '<div class="bz-ask">難易度：' + diffName + ' ・ 完全正解 ' + BZ.perfect + ' 問 ・ 平均誤差 ' + avg.toLocaleString() + ' 日</div></div>'
-    + (last ? '<div class="bz-rev-title">最後の問題</div>'
+    '<div class="bz-card"><div class="bz-title">' + title + '</div>'
+    + '<div class="bz-result-big">' + big + '</div>'
+    + '<div class="bz-ask">' + ask + '</div>'
+    + (perfectAll ? '<p class="fl-note">🎉 全問完全正解！満点なのでゲーム回数は減らないよ</p>'
+       : res.length > 0 ? '<p class="fl-note">ゲーム回数を1回使ったよ（残り ' + Rank.gameRemaining() + ' 回）</p>' : '')
+    + '</div>'
+    + (last ? '<div class="bz-rev-title">' + (ended ? '最後に解いた問題' : '最後の問題') + '</div>'
       + '<div class="bz-rev-row"><div class="bz-rev-cat">' + esc(last.item.c) + '</div>'
       + '<div class="bz-rev-t">' + esc(last.item.t) + '</div>'
       + '<div class="bz-rev-pick">正解：' + fmtDate(last.item.y, last.item.m, last.item.d)
@@ -9380,9 +9461,13 @@ function finishBz(){
     + '<div class="bz-pop-btns"><button type="button" class="start-btn" id="bzRetry">もう一度</button>'
     + '<button type="button" class="start-btn" id="bzChangeDiff">難易度を変える</button></div>'
     + '<div class="bz-pop-btns"><button type="button" class="start-btn" id="bzBackHome">ホームに戻る</button></div>';
-  try{
-    if(typeof Act !== 'undefined' && Act.post) Act.post('bzdate', survived, BZ.perfect, "B'z発売日当て（" + diffName + '）');
-  }catch(e){}
+  /* 履歴には細かい内訳を残さず「やったこと」だけ残す（問題数・正解数は0）。
+     週合計からは従来どおり除外されるので学習量には混ざらない。 */
+  if(res.length > 0){
+    try{
+      if(typeof Act !== 'undefined' && Act.post) Act.post('bzdate', 0, 0, "B'z発売日当て（" + diffName + '）');
+    }catch(e){}
+  }
   BZ = null;
   $('bzRetry').addEventListener('click', function(){ startBzRound(diffKey); });
   $('bzChangeDiff').addEventListener('click', function(){ renderBzDiff(); });
@@ -9401,7 +9486,7 @@ var bc = $('bzClose'); if(bc) bc.addEventListener('click', function(){
 });
 window.__bzdate = { BZ_DATA: BZ_DATA, BZ_DIFFS: BZ_DIFFS, open: openBz, state: function(){ return BZ; },
   setStock: function(n){ if(BZ){ BZ.stock = n; renderEggs(0); } return BZ ? BZ.stock : null; },
-  renderEggs: renderEggs, diffDays: diffDays };
+  renderEggs: renderEggs, diffDays: diffDays, end: endBz };
 })();
 
 /* ================= 広告ゲート + ホーム広告 ================= */
