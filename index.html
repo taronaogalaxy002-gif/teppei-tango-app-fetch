@@ -267,7 +267,7 @@
     -webkit-font-smoothing:antialiased;
     transition: background .3s ease, color .3s ease;
   }
-  #app{max-width:560px; margin:0 auto; min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; position:relative; z-index:1;}
+  #app{max-width:560px; margin:0 auto; height:100vh; height:100dvh; display:flex; flex-direction:column; position:relative; z-index:1;}
   /* ランク背景柄: 上がるほど少しずつ豪華に。色はランク色の低透明度で、どのテーマでも文字を邪魔しない */
   body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
     background-image:var(--rank-pattern, none); background-size:var(--rank-pattern-size, auto);}
@@ -295,11 +295,15 @@
       radial-gradient(rgba(166,77,240,.20) 1.2px, transparent 1.6px);
     --rank-pattern-size:auto, auto, auto, 32px 32px;}
 
-  .screen{display:none; flex:1; flex-direction:column; padding:20px 18px calc(20px + env(safe-area-inset-bottom));}
+  .screen{display:none; flex:1 1 auto; min-height:0; flex-direction:column; padding:16px 16px calc(16px + env(safe-area-inset-bottom));
+    overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; touch-action:pan-y;}
+  /* スクロール画面では子要素を圧縮せず、はみ出したらスクロールで見せる
+     （カード/クイズ/診断は内部レイアウトが伸縮前提なので除外） */
+  .screen:not(#screen-card):not(#screen-quiz):not(#screen-diag) > *{flex-shrink:0;}
   .screen.active{display:flex;}
 
   /* ---------- Settings screen ---------- */
-  .app-header{margin-bottom:18px;}
+  .app-header{margin-bottom:12px;}
   .target-dog{display:none;}
   .app-header h1{
     font-family:var(--font-heading); font-weight:var(--heading-weight);
@@ -316,15 +320,15 @@
   .streak-cap{font-size:10px; color:var(--text-sub); margin-top:1px; letter-spacing:.04em;}
   .streak-badge.streak-off .streak-emoji{filter:grayscale(1); opacity:.5;}
 
-  .panel{background:var(--bg-elevated); border:1px solid var(--border); border-radius:var(--radius); padding:14px 16px; margin-bottom:14px;}
-  .panel-title{font-size:.95rem; font-weight:700; margin:0 0 10px; color:var(--text-main);}
-  .panel-title-row{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;}
+  .panel{background:var(--bg-elevated); border:1px solid var(--border); border-radius:var(--radius); padding:12px 14px; margin-bottom:10px;}
+  .panel-title{font-size:.88rem; font-weight:800; letter-spacing:.03em; margin:0 0 8px; color:var(--text-main);}
+  .panel-title-row{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;}
   .panel-title-row .panel-title{margin:0;}
   #selectedCount{font-weight:500; font-size:.82rem; color:var(--accent-strong); margin-left:8px;}
 
-  .theme-switcher{display:flex; gap:10px; overflow-x:auto; padding-bottom:2px; -webkit-overflow-scrolling:touch;}
+  .theme-switcher{display:flex; gap:8px; overflow-x:auto; padding-bottom:2px; -webkit-overflow-scrolling:touch;}
   .theme-swatch{
-    flex:0 0 auto; width:74px; padding:8px 6px 10px; border-radius:var(--radius-sm);
+    flex:0 0 auto; width:64px; padding:6px 5px 8px; border-radius:var(--radius-sm);
     border:2px solid var(--border); background:var(--bg); cursor:pointer;
     display:flex; flex-direction:column; align-items:center; gap:6px;
     font-family:var(--font-sans); color:var(--text-sub); font-size:.68rem;
@@ -438,9 +442,32 @@
   .start-bar .test-btn{margin-top:0; flex:1; background:var(--bg-elevated);}
 
   /* ホームのモードボタン4つを2列のコンパクトなタイルに */
-  .mode-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;}
-  .mode-grid .start-btn{position:static; margin-top:0; padding:11px 6px; font-size:.88rem; line-height:1.35; white-space:normal;}
+  .mode-grid{display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:10px;}
+  .mode-grid .start-btn{position:static; margin-top:0; padding:10px 6px; font-size:.85rem; box-shadow:none; line-height:1.35; white-space:normal;}
   .mode-grid a.start-btn{display:flex; align-items:center; justify-content:center; text-align:center; text-decoration:none; box-sizing:border-box;}
+  /* ---------- ホーム整理（シュッと）: ゲーム折りたたみ・ユーティリティ行・設定行 ---------- */
+  .games-panel{padding:0; overflow:hidden;}
+  .games-toggle{display:flex; align-items:center; gap:8px; width:100%; box-sizing:border-box; padding:13px 14px; background:none; border:none; cursor:pointer; font-family:inherit; text-align:left; color:var(--text-main); -webkit-tap-highlight-color:transparent;}
+  .games-toggle-title{font-size:.92rem; font-weight:800; letter-spacing:.03em;}
+  .games-toggle-sub{flex:1; min-width:0; font-size:.72rem; color:var(--text-sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .games-chevron{flex:none; color:var(--text-sub); font-size:.85rem; transition:transform .2s ease;}
+  .games-toggle[aria-expanded="true"] .games-chevron{transform:rotate(90deg);}
+  .games-body{padding:0 12px 12px;}
+  .games-body .mode-grid{margin-top:0;}
+  .util-row{display:flex; gap:7px; margin-bottom:10px;}
+  .util-row .tips-open-btn,.util-row .xlink-btn{flex:1; min-width:0; width:auto; margin-bottom:0; padding:9px 4px; font-size:.78rem; font-weight:700; border-radius:var(--radius-sm); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:center; box-sizing:border-box;}
+  .opt-row{display:flex; align-items:center; gap:10px;}
+  .opt-row + .opt-row{margin-top:8px;}
+  .opt-label{flex:0 0 3.4em; font-size:.78rem; font-weight:700; color:var(--text-sub);}
+  .opt-row .direction-toggle{flex:1; min-width:0;}
+  .opt-row .dir-btn{padding:8px 4px; font-size:.82rem;}
+  .note-details{margin-top:10px;}
+  .note-details summary{font-size:.72rem; font-weight:700; color:var(--text-sub); cursor:pointer; padding:4px 0;}
+  #updBody{font-size:.8rem;}
+  #updBody details{border-bottom:1px solid var(--border); padding:2px 0;}
+  #updBody summary{font-size:.86rem; font-weight:800; cursor:pointer; padding:7px 0; list-style-position:inside;}
+  #updBody ul{margin:2px 0 8px;}
+  #updBody li{line-height:1.45;}
 
   /* ---------- Card screen ---------- */
   .speak-btn{
@@ -773,7 +800,7 @@
   }
   .quiz-reveal{display:none; flex-direction:column; margin-top:16px; padding-top:16px; border-top:1px dashed var(--border); min-height:0;}
   .quiz-reveal-scroll{overflow-y:auto; min-height:0;}
-  #screen-quiz.lock, #screen-diag.lock{position:fixed; inset:0; z-index:60; height:auto; box-sizing:border-box; background:var(--bg); overflow:hidden;}
+  #screen-quiz.lock, #screen-diag.lock{position:fixed; inset:0; z-index:60; height:auto; box-sizing:border-box; background:var(--bg); overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;}
   /* ---------- Flash calc (math) ---------- */
   #screen-flash{overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;}
   .fl-title{font-family:var(--font-heading); font-weight:var(--heading-weight); font-size:1.25rem; text-align:center; margin:8px 0 4px;}
@@ -924,7 +951,7 @@
   .ad-img{display:block; width:100%; border-radius:var(--radius); box-shadow:var(--shadow);}
   .ad-recruit{border:2px dashed var(--accent); border-radius:var(--radius); padding:18px 12px; text-align:center; font-weight:700; font-size:1.05rem; margin:4px 0 14px;}
   #adClose:disabled{opacity:.35; cursor:default;}
-  .ad-home{margin-top:14px;}
+  .ad-home{margin:2px 0 10px;}
   .ad-home-cap{font-size:.68rem; color:var(--text-sub); text-align:center; margin-bottom:4px;}
   .ad-home-row{display:flex; gap:8px;}
   .ad-home-unit{flex:1; min-width:0; display:block;}
@@ -941,7 +968,7 @@
   ::-webkit-scrollbar-thumb{background:var(--border); border-radius:8px;}
   /* ===== ランク・育成の木・コンボ演出 ===== */
   .tree-row{display:flex; align-items:center; gap:14px;}
-  .tree-emoji{width:76px; height:76px; flex:none; display:flex; align-items:center; justify-content:center; background:var(--bg-elevated); border:1px solid var(--border); border-radius:16px; line-height:1;}
+  .tree-emoji{width:62px; height:62px; flex:none; display:flex; align-items:center; justify-content:center; background:var(--bg-elevated); border:1px solid var(--border); border-radius:16px; line-height:1;}
   .tree-info{flex:1; min-width:0;}
   .tree-stage{font-weight:800; font-size:1rem;}
   .tree-prog{font-size:.8rem; color:var(--text-sub); margin:2px 0 6px;}
@@ -950,11 +977,11 @@
   .combo-badge{min-height:1.6em; text-align:center; font-weight:800; font-size:1.05rem; color:#ef6c00; padding:2px 0;}
   .combo-badge.pop{animation:comboPop .35s ease;}
   @keyframes comboPop{0%{transform:scale(1.45);}100%{transform:scale(1);}}
-  /* ---------- ホームの情報ティッカー（木の下・広告の上） ---------- */
-  .ticker{margin-top:12px; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg-elevated); box-shadow:var(--shadow); overflow:hidden; cursor:pointer; -webkit-tap-highlight-color:transparent;}
-  .ticker-track{display:inline-flex; white-space:nowrap; padding:8px 0; will-change:transform; animation:tickerScroll linear infinite;}
+  /* ---------- ホームの情報ティッカー（木の下） ---------- */
+  .ticker{margin:0 0 10px; box-shadow:none; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg-elevated); box-shadow:var(--shadow); overflow:hidden; cursor:pointer; -webkit-tap-highlight-color:transparent;}
+  .ticker-track{display:inline-flex; white-space:nowrap; padding:7px 0; will-change:transform; animation:tickerScroll linear infinite;}
   .ticker.paused .ticker-track{animation-play-state:paused;}
-  .ticker-item{display:inline-block; padding:0 26px; font-size:.86rem; font-weight:700; color:var(--text-main);}
+  .ticker-item{display:inline-block; padding:0 24px; font-size:.82rem; font-weight:700; color:var(--text-main);}
   .ticker-item .tk-urgent{color:#e5484d;}
   .ticker-item .tk-good{color:#2e9e5b;}
   @keyframes tickerScroll{from{transform:translateX(0);}to{transform:translateX(-50%);}}
@@ -1466,6 +1493,13 @@
       </div>
     </header>
 
+    <div class="panel games-panel">
+    <button type="button" class="games-toggle" id="gamesToggle" aria-expanded="false" aria-controls="gamesBody">
+      <span class="games-toggle-title">🎮 ゲーム</span>
+      <span class="games-toggle-sub">診断・計算・前置詞・B'z など8種</span>
+      <span class="games-chevron" aria-hidden="true">▸</span>
+    </button>
+    <div class="games-body" id="gamesBody" hidden>
     <div class="mode-grid">
     <button type="button" class="start-btn" id="diagBtn">📊 語彙力診断（25問）</button>
     <button type="button" class="start-btn" id="flashBtn">🧮 数学フラッシュ計算</button>
@@ -1477,6 +1511,8 @@
     <a class="start-btn" id="mahjongLink" href="https://taronaogalaxy002-gif.github.io/gachi-mahjong-nanikiru-ai/" target="_blank" rel="noopener">🀄 麻雀何切る ↗</a>
     </div>
     <p class="hint" id="diagSummary" style="text-align:center; margin:6px 0 2px;"></p>
+    </div>
+    </div>
 
     <div class="panel">
       <h2 class="panel-title" id="treeTitle">🌳 育成の木</h2>
@@ -1493,22 +1529,16 @@
 
     <div class="ticker" id="ticker" role="marquee" aria-label="お知らせ（タップで一時停止）"><div class="ticker-track" id="tickerTrack"></div></div>
 
-    <div class="ad-home">
-      <div class="ad-home-cap">広告</div>
-      <div class="ad-home-row">
-        <a class="ad-home-unit" href="https://taronaogalaxy002-gif.github.io/-President_Online-Sovereign_Edition/" target="_blank" rel="noopener"><img id="adHomeImg0" class="ad-home-img" alt="広告"></a>
-        <a class="ad-home-unit" href="https://taronaogalaxy002-gif.github.io/-President_Online-Sovereign_Edition/" target="_blank" rel="noopener"><img id="adHomeImg1" class="ad-home-img" alt="広告"></a>
-      </div>
-    </div>
-
     <div class="panel">
       <h2 class="panel-title">テーマ</h2>
       <div class="theme-switcher" id="themeSwitcher"></div>
     </div>
 
-    <button type="button" class="tips-open-btn" id="tipsOpenBtn">📖 単語の覚え方のコツ</button>
-    <button type="button" class="tips-open-btn" id="updOpenBtn">📢 更新履歴</button>
-    <a class="xlink-btn" href="https://taronaogalaxy002-gif.github.io/tango-combat/" target="_blank" rel="noopener">⚔️ 単語バトルで対戦する</a>
+    <div class="util-row">
+      <button type="button" class="tips-open-btn" id="tipsOpenBtn">📖 覚え方のコツ</button>
+      <button type="button" class="tips-open-btn" id="updOpenBtn">📢 更新履歴</button>
+      <a class="xlink-btn" href="https://taronaogalaxy002-gif.github.io/tango-combat/" target="_blank" rel="noopener">⚔️ 単語バトル ↗</a>
+    </div>
 
     <div class="panel">
       <h2 class="panel-title">単語帳</h2>
@@ -1625,23 +1655,33 @@
     </div>
 
     <div class="panel">
-      <h2 class="panel-title">出題方向</h2>
-      <div class="direction-toggle" id="directionToggle">
-        <button type="button" class="dir-btn active" data-dir="ja-en">日本語 → 英語</button>
-        <button type="button" class="dir-btn" data-dir="en-ja">英語 → 日本語</button>
+      <div class="opt-row">
+        <span class="opt-label">出題方向</span>
+        <div class="direction-toggle" id="directionToggle">
+          <button type="button" class="dir-btn active" data-dir="ja-en">日本語 → 英語</button>
+          <button type="button" class="dir-btn" data-dir="en-ja">英語 → 日本語</button>
+        </div>
+      </div>
+      <div class="opt-row">
+        <span class="opt-label">並び順</span>
+        <div class="direction-toggle" id="orderToggle">
+          <button type="button" class="dir-btn active" data-order="shuffle">シャッフル</button>
+          <button type="button" class="dir-btn" data-order="asc">昇順</button>
+          <button type="button" class="dir-btn" data-order="desc">逆順</button>
+        </div>
       </div>
     </div>
 
-    <div class="panel">
-      <h2 class="panel-title">並び順</h2>
-      <div class="direction-toggle" id="orderToggle">
-        <button type="button" class="dir-btn active" data-order="shuffle">シャッフル</button>
-        <button type="button" class="dir-btn" data-order="asc">昇順</button>
-        <button type="button" class="dir-btn" data-order="desc">逆順</button>
+    <div class="ad-home">
+      <div class="ad-home-cap">広告</div>
+      <div class="ad-home-row">
+        <a class="ad-home-unit" href="https://taronaogalaxy002-gif.github.io/-President_Online-Sovereign_Edition/" target="_blank" rel="noopener"><img id="adHomeImg0" class="ad-home-img" alt="広告"></a>
+        <a class="ad-home-unit" href="https://taronaogalaxy002-gif.github.io/-President_Online-Sovereign_Edition/" target="_blank" rel="noopener"><img id="adHomeImg1" class="ad-home-img" alt="広告"></a>
       </div>
     </div>
 
-    <div class="panel" style="flex:1; display:flex; flex-direction:column; min-height:0;">
+
+    <div class="panel" style="flex:1 0 auto; display:flex; flex-direction:column;">
       <div class="panel-title-row">
         <h2 class="panel-title">出題範囲<span id="selectedCount">0語選択中</span></h2>
         <div class="bulk-buttons">
@@ -1672,7 +1712,7 @@
       <button type="button" class="test-btn" id="testBtn" disabled>テスト</button>
       <button type="button" class="test-btn" id="listBtn" disabled>📋 一覧表示</button>
     </div>
-      <p class="lv-note">※ パス単1級は単語編2,100語を全収録（Section 2・7・10は別の公開データで補完したため、意味の表記が少し簡潔です）、熟語編は300語のうち69語のみです。単熟語EXは全2,412語を収録しています（ブログ掲載の第2版リストより）。シス単は全2,027語を収録しています（ブログ掲載の5訂版リストより）。リンガメタリカは、公開されているデータが本の一部のみのため、収録が足りていません（497フレーズ）。データは有志の転記をもとに、明らかな誤字を一部修正しています。速読英熟語は熟語875＋構文209の全1,084項目を収録しています（受かる英語の改訂版一覧より）。世界史B用語は、有志の自作クイズの用語問題728語を収録しています。日本史B用語は、有志の自作クイズの用語問題842語を収録しています。ドラゴンイングリッシュは基本英文100文を収録しています。英語のことわざは111選、会話表現は134フレーズを収録しています。化学は、無機化学の暗記項目148と高分子101の計249項目を収録しています。生物は、生物基礎・生物の重要用語390語を10単元（細胞・代謝・遺伝情報・発生・体内環境・免疫・生態・進化など）別に収録しています。国と首都は、Wikipedia「首都の一覧」をもとに195ヶ国を州別に収録し、裏面に有名都市・名物・位置を表示します（★有名国のみ表示で共テ範囲に絞れます）。地理用語は、高校地理の重要用語375語を地理総合・地理探究の単元別に収録しています。コーヒー図鑑は、銘柄・ブレンド・抽出方法・基礎知識の全62項目を収録し、銘柄カードの裏面に原産地・味の特徴・位置、左上に高級度（★）、下部に味の理由を表示します。古文・漢文・現代文・数学は、総合学習カード（Claude製）の内容を分野別に収録しています（古文267・漢文189・現代文297・数学273、重要度★付き）。ゴロゴ古文単語は古文単語600語（A185・B240・C175）を収録し、裏面にオリジナルの語呂合わせ、左上にランクを表示します。百人一首は小倉百人一首の全100首を収録し、表に和歌、裏に作者・全訳と入試ポイント（掛詞・係り結び・助動詞と語彙）、その歌の裏話を表示します。情報は共通テスト情報Iの用語160項目と、HTML・CSS・JavaScriptなどの発展110項目の計270項目を8分野別に収録し、「共テレベルのみ」で情報Iの範囲だけに絞れます。モールス信号は英語・数字・記号の国際モールスと、和文モールス（カナ48字＋濁点・半濁点・長音・句読点）の計107項目を収録しています。Pythonは共通テスト情報Iのプログラミング範囲に相当する基礎41項目と、文字列操作・辞書・内包表記などの発展53項目の計94項目を収録し、「共テレベルのみ」で基礎だけに絞れます（randintの両端を含む／含まないなど、境界の注意も明記）。HTMLは主要タグ・属性・セマンティック要素など73項目を収録しています。Excel関数はExcelとGoogleスプレッドシートで共通する関数を中心に、情報Iのデータ活用で使う基本30項目と、VLOOKUP・SUMIFSなどの発展62項目の計92項目を収録し、「共テレベルのみ」で基本だけに絞れます。LaTeX関数は文書構造・文字装飾・数式記号・行列・表と図・参照・マクロなど主要コマンド106項目を10分野別に収録しています。</p>
+      <details class="note-details"><summary>収録データについて</summary><p class="lv-note">※ パス単1級は単語編2,100語を全収録（Section 2・7・10は別の公開データで補完したため、意味の表記が少し簡潔です）、熟語編は300語のうち69語のみです。単熟語EXは全2,412語を収録しています（ブログ掲載の第2版リストより）。シス単は全2,027語を収録しています（ブログ掲載の5訂版リストより）。リンガメタリカは、公開されているデータが本の一部のみのため、収録が足りていません（497フレーズ）。データは有志の転記をもとに、明らかな誤字を一部修正しています。速読英熟語は熟語875＋構文209の全1,084項目を収録しています（受かる英語の改訂版一覧より）。世界史B用語は、有志の自作クイズの用語問題728語を収録しています。日本史B用語は、有志の自作クイズの用語問題842語を収録しています。ドラゴンイングリッシュは基本英文100文を収録しています。英語のことわざは111選、会話表現は134フレーズを収録しています。化学は、無機化学の暗記項目148と高分子101の計249項目を収録しています。生物は、生物基礎・生物の重要用語390語を10単元（細胞・代謝・遺伝情報・発生・体内環境・免疫・生態・進化など）別に収録しています。国と首都は、Wikipedia「首都の一覧」をもとに195ヶ国を州別に収録し、裏面に有名都市・名物・位置を表示します（★有名国のみ表示で共テ範囲に絞れます）。地理用語は、高校地理の重要用語375語を地理総合・地理探究の単元別に収録しています。コーヒー図鑑は、銘柄・ブレンド・抽出方法・基礎知識の全62項目を収録し、銘柄カードの裏面に原産地・味の特徴・位置、左上に高級度（★）、下部に味の理由を表示します。古文・漢文・現代文・数学は、総合学習カード（Claude製）の内容を分野別に収録しています（古文267・漢文189・現代文297・数学273、重要度★付き）。ゴロゴ古文単語は古文単語600語（A185・B240・C175）を収録し、裏面にオリジナルの語呂合わせ、左上にランクを表示します。百人一首は小倉百人一首の全100首を収録し、表に和歌、裏に作者・全訳と入試ポイント（掛詞・係り結び・助動詞と語彙）、その歌の裏話を表示します。情報は共通テスト情報Iの用語160項目と、HTML・CSS・JavaScriptなどの発展110項目の計270項目を8分野別に収録し、「共テレベルのみ」で情報Iの範囲だけに絞れます。モールス信号は英語・数字・記号の国際モールスと、和文モールス（カナ48字＋濁点・半濁点・長音・句読点）の計107項目を収録しています。Pythonは共通テスト情報Iのプログラミング範囲に相当する基礎41項目と、文字列操作・辞書・内包表記などの発展53項目の計94項目を収録し、「共テレベルのみ」で基礎だけに絞れます（randintの両端を含む／含まないなど、境界の注意も明記）。HTMLは主要タグ・属性・セマンティック要素など73項目を収録しています。Excel関数はExcelとGoogleスプレッドシートで共通する関数を中心に、情報Iのデータ活用で使う基本30項目と、VLOOKUP・SUMIFSなどの発展62項目の計92項目を収録し、「共テレベルのみ」で基本だけに絞れます。LaTeX関数は文書構造・文字装飾・数式記号・行列・表と図・参照・マクロなど主要コマンド106項目を10分野別に収録しています。</p></details>
   </section>
 
   <section id="screen-card" class="screen">
@@ -2723,7 +2763,7 @@ const Tree = {
 };
 function studyGrow(n){ Rank.addStudy(n); Tree.add(n); renderTicker(); }
 /* ================= ホームの情報ティッカー =================
-   木の下・広告の上に右→左で流れるお知らせ。文面は実データ（今週の学習量・ランク・
+   木の下に右→左で流れるお知らせ。文面は実データ（今週の学習量・ランク・
    ゲーム残り回数・木・連続日数・苦手）から生成し、数字は実ルール通り。
    降格: シルバーは350未満でブロンズへ。ゴールド以上は1個下の基準を割った場合のみ
    1段階降格（nextRankIdx と同じ判定）。タップで一時停止。 */
@@ -2822,8 +2862,19 @@ function renderTicker(){
   const one = msgs.map(m => '<span class="ticker-item">' + (m.tone ? '<span class="tk-' + m.tone + '">' + m.text + '</span>' : m.text) + '</span>').join('');
   track.innerHTML = one + one; /* 2周分つないで -50% ループ */
   const chars = msgs.reduce((a, m) => a + m.text.length + 4, 0);
-  track.style.animationDuration = Math.max(24, Math.round(chars / 6.5)) + 's'; /* 読みやすい速さ */
+  track.style.animationDuration = Math.max(36, Math.round(chars / 4.6)) + 's'; /* ゆっくり読みやすい速さ（約4.6文字/秒） */
 }
+/* ホームのゲーム欄: 普段は閉じておき、タップで全部開く */
+(function initGamesToggle(){
+  const btn = document.getElementById('gamesToggle');
+  const body = document.getElementById('gamesBody');
+  if(!btn || !body) return;
+  btn.addEventListener('click', ()=>{
+    const open = body.hidden;
+    body.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+  });
+})();
 (function initTicker(){
   const box = document.getElementById('ticker');
   if(box) box.addEventListener('click', ()=> box.classList.toggle('paused'));
@@ -3350,7 +3401,7 @@ document.getElementById('helpOverlay').addEventListener('click', (e)=>{ if(e.tar
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
-  {date:'2026-12-13', items:['補足を大幅拡充。★イディオムは鉄壁474語・ターゲット1900 459語・単熟語EX 94語・シス単426語に、新しく「📝 補足」（用法の注意・コロケーション・紛らわしい語との違い等）を鉄壁260語・ターゲット1900 235語・単熟語EX 96語・シス単247語に追加。対象はこの4冊で、カード裏面では折りたたみ表示（タップで開閉、カードはめくれません）','カードのタップ／スクロール判定を改善。タップは今まで通り優先しつつ、縦に大きく動かしたときはスクロールとして扱ってカードがめくれないようにした。カードを替えたときスクロール位置も先頭に戻ります','アカウント引き継ぎコード（数字4桁）を追加。「名前を変える」画面に自分のコードが表示され、別端末で入力すると名前・ランク・木などの記録を引き継げます。勉強記録の人物識別はコードが主キーになり、名前を変えても履歴は同じ人物として続きます（名前が同じでもコードが違えば別人）','背景に週間ランクの柄を追加。ブロンズはほぼ無地で、ランクが上がるほど少しずつ豪華になります（シルバー=ドット、ゴールド=金色の格子、プラチナ=ダイヤ柄、マスター=紫の光＋ダイヤ柄）','ホームの育成の木の下に、右から左へ流れるお知らせを追加。昇格・ランク維持まであと何語か、ゲームの残り回数、木の成長などを今の記録から計算して表示します（タップで一時停止）','週間ランクの降格ルールを変更。ゴールド以上は、1個下のランクの基準を割ったときだけ降格するようになった（例：ゴールドは週350未満でシルバーへ。ブロンズ・シルバーは今まで通り）','「鉄壁」と「ターゲット1900」のカード裏面（クイズの解答・一覧にも）に、重要イディオムを「★ イディオム（意味）」で表示するようになった（鉄壁293語・ターゲット1900 270語に収録）','ホームのゲーム欄に「麻雀何切る」への外部リンク（↗）を追加。新しいタブで開きます。ゲーム回数は消費しません']},
+  {date:'2026-12-13', items:['ホーム画面を整理。ゲーム欄はタップで開く折りたたみ式になり、更新履歴は日付ごとに折りたたみ表示、広告は出題範囲の上へ移動、お知らせの流れる速度もゆっくりにしました','B\'z発売日当てで年月日ぴったりの完全正解をすると、卵が100個増えるようになった（上限なし）','画面からはみ出しているのにスクロールできない問題を修正。全ての画面で、はみ出す場合はスクロールできるようになりました','補足を大幅拡充。★イディオムは鉄壁474語・ターゲット1900 459語・単熟語EX 94語・シス単426語に、新しく「📝 補足」（用法の注意・コロケーション・紛らわしい語との違い等）を鉄壁260語・ターゲット1900 235語・単熟語EX 96語・シス単247語に追加。対象はこの4冊で、カード裏面では折りたたみ表示（タップで開閉、カードはめくれません）','カードのタップ／スクロール判定を改善。タップは今まで通り優先しつつ、縦に大きく動かしたときはスクロールとして扱ってカードがめくれないようにした。カードを替えたときスクロール位置も先頭に戻ります','アカウント引き継ぎコード（数字4桁）を追加。「名前を変える」画面に自分のコードが表示され、別端末で入力すると名前・ランク・木などの記録を引き継げます。勉強記録の人物識別はコードが主キーになり、名前を変えても履歴は同じ人物として続きます（名前が同じでもコードが違えば別人）','背景に週間ランクの柄を追加。ブロンズはほぼ無地で、ランクが上がるほど少しずつ豪華になります（シルバー=ドット、ゴールド=金色の格子、プラチナ=ダイヤ柄、マスター=紫の光＋ダイヤ柄）','ホームの育成の木の下に、右から左へ流れるお知らせを追加。昇格・ランク維持まであと何語か、ゲームの残り回数、木の成長などを今の記録から計算して表示します（タップで一時停止）','週間ランクの降格ルールを変更。ゴールド以上は、1個下のランクの基準を割ったときだけ降格するようになった（例：ゴールドは週350未満でシルバーへ。ブロンズ・シルバーは今まで通り）','「鉄壁」と「ターゲット1900」のカード裏面（クイズの解答・一覧にも）に、重要イディオムを「★ イディオム（意味）」で表示するようになった（鉄壁293語・ターゲット1900 270語に収録）','ホームのゲーム欄に「麻雀何切る」への外部リンク（↗）を追加。新しいタブで開きます。ゲーム回数は消費しません']},
   {date:'2026-12-12', items:['「暗算ゲーム」を追加（1回20問。因数分解・まる桁のかけ算・多項式の割り算の余り・2桁×2桁・平方数・分数・対数などからランダム出題、電卓風キーで入力）','全てのゲームで全問正解（満点）だった回は、週のゲーム回数を消費しないようになった','広告の残り秒数を大きく見やすく表示するようにした（上部に固定表示＋進み具合バー付き）','前置詞穴埋めゲームの解説・結果復習と「熟語ターゲット1000」カード裏面・一覧で、その句の前置詞が何の用法かをマークするようにした（用法ベクトルの番号に丸＋「今回の用法」表示、全695問分類済み。固定表現はその旨を表示）','前置詞穴埋めゲームの解説と「熟語ターゲット1000」カード裏面・一覧に、前置詞のコアイメージ（日本語名＋英語スキーマ名）と用法ベクトルを表示するようにした']},
   {date:'2026-12-10', items:['育成の木が「木」段階（2,000pt）まで育ったら、枯れるまでの猶予が5日から10日に延びるようになった（サンゴも同じ段階から10日）','育成の木が完成したら1本としてカウントされ、完成した木は枯れなくなった。次はサンゴを育てて、完成したらまた木、と交互に育てられます','みんなの勉強記録の「名前を変える」の横に「？」ボタンを追加。押すとランク・ゲーム回数・育成の木などユーザー設定の解説が表示されます','ホームのゲーム欄に「英文法ブロック工房」への外部リンク（↗）を追加。新しいタブで開きます','「重要古文単語315」に「共テレベルのみ表示」を追加。優先度：高★★★の112語だけに絞れます（カード・テスト・一覧に反映）','新しい本「LaTeX関数」（文書構造・数式記号・行列・表と図・参照・マクロなど主要コマンド106項目）を情報ジャンルに追加','情報系の本（情報・Python・HTML・Excel関数・モールス信号）のカード裏面を見やすく整えた（説明は左寄せ、書式・例は見出し付き、コードは色帯、出力は→で表示。クイズの解答と一覧にも反映）','ジャンルを再編。「数学」と「理科」を「数学・理科」にまとめ、新しく「情報」ジャンルを作って「情報」「モールス信号」を移しました', '新しい本「Python」（共テ基礎41項目＋発展53項目）を情報ジャンルに追加。「共テレベルのみ」で基礎だけに絞れます。randintは両端を含む、rangeは終端を含まないなど、境界の注意も明記しています', '新しい本「HTML」（主要タグ・属性など73項目）を情報ジャンルに追加', '新しい本「Excel関数」（Excel・Googleスプレッドシート共通中心、基本30項目＋発展62項目）を情報ジャンルに追加。「共テレベルのみ」で基本だけに絞れます']},
   {date:'2026-12-09', items:['新しい本「百人一首」（小倉百人一首・全100首）を国語タブに追加。表に和歌、裏に作者・全訳と入試ポイント（掛詞・係り結び・助動詞など）を表示します', '百人一首のカード裏面を見やすく整えた（作者・全訳・入試ポイントを見出し付きで表示）', '百人一首の入試ポイントに語彙項目を追加し、裏面にその歌の裏話を表示するようにした', '新しい本「情報」（共通テスト情報Iの用語160項目＋HTML・CSS・JavaScriptなどの発展110項目）を理系タブに追加。「共テレベルのみ」で情報Iの範囲だけに絞れます', '新しい本「モールス信号」（英語・数字・記号の国際モールス＋和文モールス、計107項目）を理系タブに追加', 'モールス信号に「🔊 音で聞く」ボタンを追加。カード画面とクイズの解答表示で符号をビープ音で再生できます']},
@@ -3382,8 +3433,9 @@ const UPDATES = [
   {date:'2026-11-23', items:['語彙力診断を追加（適応式に改良）', '「みんなの勉強記録」を追加', '「多義語」「苦手」ブックを追加']},
 ];
 function renderUpdates(){
-  document.getElementById('updBody').innerHTML = UPDATES.map(u =>
-    '<h4>' + u.date + '</h4><ul>' + u.items.map(t => '<li>' + escA(t) + '</li>').join('') + '</ul>'
+  document.getElementById('updBody').innerHTML = UPDATES.map((u, i) =>
+    '<details' + (i === 0 ? ' open' : '') + '><summary>' + u.date + '（' + u.items.length + '件）</summary><ul>'
+    + u.items.map(t => '<li>' + escA(t) + '</li>').join('') + '</ul></details>'
   ).join('');
 }
 document.getElementById('updOpenBtn').addEventListener('click', ()=>{ renderUpdates(); document.getElementById('updOverlay').classList.remove('hide'); });
@@ -8960,7 +9012,7 @@ function renderBzDiff(){
           + '<span class="bz-diff-eggs">🥚 ' + df.eggs.toLocaleString() + '個</span></button>';
       }).join('')
     + '</div>'
-    + '<div class="bz-diff-note">答えた日付と発売日の差（日数）の分だけ卵が消えるよ。<br>何問耐えられるかな？</div>';
+    + '<div class="bz-diff-note">答えた日付と発売日の差（日数）の分だけ卵が消えるよ。<br>年月日ぴったりの完全正解で卵+100個！何問耐えられるかな？</div>';
   $('bzDiffList').querySelectorAll('.bz-diff-btn').forEach(function(b){
     b.addEventListener('click', function(){ startBzRound(b.getAttribute('data-bz-diff')); });
   });
@@ -9129,25 +9181,26 @@ function judgeBz(){
   var ok = okY && okM && okD;
   var diff = diffDays(sel, cur);
   var before = BZ.stock;
-  BZ.stock = before - diff;
+  var gained = ok ? 100 : 0; /* 完全正解（年月日ぴったり）で卵+100。上限なし（初期数を超えて増える） */
+  BZ.stock = before - diff + gained;
   BZ.over = BZ.stock <= 0;
   if(ok) BZ.perfect++;
   BZ.totalDiff += diff;
   var lost = Math.min(diff, Math.max(0, before));
-  BZ.results.push({ item: cur, sel: { y: sel.y, m: sel.m, d: sel.d }, ok: ok, okY: okY, okM: okM, okD: okD, diff: diff, lost: lost, stockAfter: BZ.stock });
+  BZ.results.push({ item: cur, sel: { y: sel.y, m: sel.m, d: sel.d }, ok: ok, okY: okY, okM: okM, okD: okD, diff: diff, lost: lost, gained: gained, stockAfter: BZ.stock });
   renderBzStep();
   $('bzGridWrap').querySelectorAll('.bz-opt').forEach(function(b){ b.disabled = true; });
   $('bzBack').style.display = 'none';
-  $('bzStepLabel').textContent = ok ? '○ 完全正解！卵は減らない' : diff + '日差…卵が' + lost.toLocaleString() + '個消えた';
+  $('bzStepLabel').textContent = ok ? '○ 完全正解！卵+100個' : diff + '日差…卵が' + lost.toLocaleString() + '個消えた';
   var nextBtn = $('bzNext');
   nextBtn.textContent = BZ.over ? '結果を見る' : '次へ';
   nextBtn.style.display = '';
   $('bzProg').textContent = '第 ' + BZ.qnum + ' 問 ・ 卵残り ' + stockShown().toLocaleString() + ' 個';
   /* 卵の演出を見せてから判定ポップアップ */
-  renderEggs(Math.min(8, lost));
+  renderEggs(ok ? 8 : Math.min(8, lost));
   var stage = $('bzStage');
   if(stage){
-    if(ok){ stage.classList.add('bz-glow'); floatLoss('完全正解！', true); }
+    if(ok){ stage.classList.add('bz-glow'); floatLoss('🥚 +100個！', true); }
     else if(lost > 0){ stage.classList.add('bz-shake'); floatLoss('-' + lost.toLocaleString() + '個', false); }
   }
   animateStock(Math.max(0, before), stockShown());
@@ -9171,13 +9224,13 @@ function showBzPop(cur, sel, ok, okY, okM, okD, diff, lost){
   var div = document.createElement('div');
   div.className = 'bz-pop'; div.id = 'bzPop';
   div.innerHTML = '<div class="bz-pop-card">'
-    + '<div class="bz-pop-res ' + (ok ? 'ok' : 'ng') + '">' + (ok ? '○ 完全正解！卵は減らない' : '× ' + diff.toLocaleString() + '日差') + '</div>'
+    + '<div class="bz-pop-res ' + (ok ? 'ok' : 'ng') + '">' + (ok ? '○ 完全正解！卵+100個' : '× ' + diff.toLocaleString() + '日差') + '</div>'
     + '<div class="bz-pop-cat">' + esc(cur.c) + '</div>'
     + '<div class="bz-pop-title">' + esc(cur.t) + '</div>'
     + '<div class="bz-pop-date">正解：<b>' + fmtDate(cur.y, cur.m, cur.d) + '</b><br>あなたの回答：' + fmtDate(sel.y, sel.m, sel.d) + '</div>'
     + '<div class="bz-parts">' + part('年', okY) + part('月', okM) + part('日', okD) + '</div>'
     + '<div class="bz-pop-loss' + (ok ? ' bz-perfect' : '') + '">'
-    + (ok ? '🥚 卵は減らない！残り ' + stockShown().toLocaleString() + ' 個'
+    + (ok ? '🥚 卵が100個増えた！残り ' + stockShown().toLocaleString() + ' 個'
           : '🥚 卵が ' + lost.toLocaleString() + ' 個消えた（' + diff.toLocaleString() + '日差）<br>残り ' + stockShown().toLocaleString() + ' 個'
             + (BZ.over ? '<br>卵が尽きた…' : ''))
     + '</div>'
