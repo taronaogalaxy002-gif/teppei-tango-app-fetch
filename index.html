@@ -265,7 +265,33 @@
     -webkit-font-smoothing:antialiased;
     transition: background .3s ease, color .3s ease;
   }
-  #app{max-width:560px; margin:0 auto; min-height:100vh; min-height:100dvh; display:flex; flex-direction:column;}
+  #app{max-width:560px; margin:0 auto; min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; position:relative; z-index:1;}
+  /* ランク背景柄: 上がるほど少しずつ豪華に。色はランク色の低透明度で、どのテーマでも文字を邪魔しない */
+  body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
+    background-image:var(--rank-pattern, none); background-size:var(--rank-pattern-size, auto);}
+  body[data-rank="0"]{--rank-pattern:none;} /* ブロンズ: ほぼ無地 */
+  body[data-rank="1"]{ /* シルバー: うっすらドット */
+    --rank-pattern:radial-gradient(rgba(154,167,180,.16) 1px, transparent 1.4px);
+    --rank-pattern-size:22px 22px;}
+  body[data-rank="2"]{ /* ゴールド: 薄い金色の格子＋ドット */
+    --rank-pattern:
+      radial-gradient(rgba(223,164,0,.20) 1.2px, transparent 1.6px),
+      linear-gradient(rgba(223,164,0,.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(223,164,0,.055) 1px, transparent 1px);
+    --rank-pattern-size:36px 36px, 36px 36px, 36px 36px;}
+  body[data-rank="3"]{ /* プラチナ: 細かいダイヤ柄 */
+    --rank-pattern:
+      repeating-linear-gradient(45deg, rgba(53,181,172,.075) 0 1px, transparent 1px 18px),
+      repeating-linear-gradient(-45deg, rgba(53,181,172,.075) 0 1px, transparent 1px 18px),
+      radial-gradient(rgba(53,181,172,.16) 1px, transparent 1.4px);
+    --rank-pattern-size:auto, auto, 36px 36px;}
+  body[data-rank="4"]{ /* マスター: ダイヤ柄＋ドット＋上品な紫の光 */
+    --rank-pattern:
+      radial-gradient(ellipse 90% 55% at 50% -10%, rgba(166,77,240,.14), transparent 70%),
+      repeating-linear-gradient(45deg, rgba(166,77,240,.09) 0 1px, transparent 1px 16px),
+      repeating-linear-gradient(-45deg, rgba(223,164,0,.07) 0 1px, transparent 1px 16px),
+      radial-gradient(rgba(166,77,240,.20) 1.2px, transparent 1.6px);
+    --rank-pattern-size:auto, auto, auto, 32px 32px;}
 
   .screen{display:none; flex:1; flex-direction:column; padding:20px 18px calc(20px + env(safe-area-inset-bottom));}
   .screen.active{display:flex;}
@@ -655,6 +681,12 @@
   .np-actions{display:flex; gap:8px;}
   #npSave{flex:1; border:none; background:var(--accent); color:#fff; border-radius:9px; padding:10px; font-weight:800; cursor:pointer;}
   #npCancel{border:1px solid var(--border); background:var(--bg-elevated); color:var(--text-main); border-radius:9px; padding:10px 14px; cursor:pointer;}
+  .np-transfer{margin-top:16px; border-top:1px dashed var(--border); padding-top:12px;}
+  .np-code{font-size:1.7rem; font-weight:900; letter-spacing:.35em; text-align:center; margin:6px 0; font-variant-numeric:tabular-nums;}
+  .np-transfer-row{display:flex; gap:8px; margin-top:8px;}
+  .np-transfer-input{flex:1; min-width:0; padding:10px; border:1.5px solid var(--border); border-radius:9px; background:var(--bg-elevated); color:var(--text-main); font-size:1.05rem; font-weight:700; text-align:center; letter-spacing:.3em;}
+  #npTransferBtn{border:1px solid var(--accent); background:var(--bg-elevated); color:var(--accent); border-radius:9px; padding:10px 14px; cursor:pointer; font-weight:800;}
+  .np-transfer-msg{font-size:.8rem; color:var(--text-sub); margin-top:8px; min-height:1.2em;}
   #actPlayerOverlay{position:fixed; inset:0; z-index:991; background:rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center; padding:16px;}
   #actPlayerOverlay[hidden]{display:none;}
   .ap-name{cursor:pointer; text-decoration:underline; text-underline-offset:2px; text-decoration-color:var(--text-sub);}
@@ -901,6 +933,15 @@
   .combo-badge{min-height:1.6em; text-align:center; font-weight:800; font-size:1.05rem; color:#ef6c00; padding:2px 0;}
   .combo-badge.pop{animation:comboPop .35s ease;}
   @keyframes comboPop{0%{transform:scale(1.45);}100%{transform:scale(1);}}
+  /* ---------- ホームの情報ティッカー（木の下・広告の上） ---------- */
+  .ticker{margin-top:12px; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg-elevated); box-shadow:var(--shadow); overflow:hidden; cursor:pointer; -webkit-tap-highlight-color:transparent;}
+  .ticker-track{display:inline-flex; white-space:nowrap; padding:8px 0; will-change:transform; animation:tickerScroll linear infinite;}
+  .ticker.paused .ticker-track{animation-play-state:paused;}
+  .ticker-item{display:inline-block; padding:0 26px; font-size:.86rem; font-weight:700; color:var(--text-main);}
+  .ticker-item .tk-urgent{color:#e5484d;}
+  .ticker-item .tk-good{color:#2e9e5b;}
+  @keyframes tickerScroll{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+  @media (prefers-reduced-motion: reduce){ .ticker-track{animation:none;} }
 .cf-intro{
   background:var(--bg-elevated);
   border:1px solid var(--border);
@@ -1369,6 +1410,17 @@
         <button type="button" id="npSave">保存</button>
         <button type="button" id="npCancel">キャンセル</button>
       </div>
+      <div class="np-transfer">
+        <h4 class="np-title">アカウント引き継ぎ</h4>
+        <p class="act-note" style="margin-top:4px;">あなたの <b>引き継ぎコード</b>（別端末で入力すると、名前・ランク・木などの記録を引き継げます。人に教えると記録を上書きされることがあるので、大切に保管してください）</p>
+        <div class="np-code" id="npMyCode">----</div>
+        <p class="act-note">別の端末のコードで引き継ぐ場合は、こちらに入力してください（この端末の記録は上書きされます）</p>
+        <div class="np-transfer-row">
+          <input id="npTransferInput" class="np-transfer-input" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="4桁コード" aria-label="引き継ぎコード">
+          <button type="button" id="npTransferBtn">引き継ぐ</button>
+        </div>
+        <p class="np-transfer-msg" id="npTransferMsg"></p>
+      </div>
     </div>
   </div>
 
@@ -1421,6 +1473,8 @@
         </div>
       </div>
     </div>
+
+    <div class="ticker" id="ticker" role="marquee" aria-label="お知らせ（タップで一時停止）"><div class="ticker-track" id="tickerTrack"></div></div>
 
     <div class="ad-home">
       <div class="ad-home-cap">広告</div>
@@ -1825,6 +1879,7 @@
         <h4>名前</h4>
         <ul>
           <li>「名前を変える」で動物＋イニシャル（英字2文字）を選べるよ。「みんなの勉強記録」にはこの名前で表示される。</li>
+          <li>アカウント引き継ぎ：数字4桁の引き継ぎコードが自動で発行されるよ（「名前を変える」の画面に表示）。別端末でそのコードを入力すると、名前・ランク・木・覚えた/苦手などの記録を引き継げる。記録の人物識別はコードが主キーで、名前を変えても同じ人物として履歴が続くよ。逆に名前が同じでもコードが違えば別人として集計される。コードを知られると記録を上書きされることがあるので、人に教えないでね。</li>
           <li>名前の色は週間ランクの色になる（自分で色は選べない）。</li>
         </ul>
         <h4>週間ランク</h4>
@@ -1835,6 +1890,8 @@
           <li><b>ゴールド</b>：週700〜 ／ ゲーム週20回 ／ 木の成長×1.5</li>
           <li><b>プラチナ</b>：週1,400〜 ／ ゲーム週40回 ／ 木の成長×2</li>
           <li><b>マスター</b>：週2,100〜 ／ ゲーム週80回 ／ 木の成長×3</li>
+          <li>ホームの育成の木の下を流れるお知らせには、昇格・維持まであと何語かなど、今の記録から計算した数字が表示されるよ。タップすると一時停止する。</li>
+          <li>背景の柄は週間ランクで変わるよ。ブロンズはほぼ無地で、シルバー→ゴールド→プラチナ→マスターと上がるほど少しずつ豪華になる。</li>
         </ul>
         <h4>ゲームの回数と広告</h4>
         <ul>
@@ -2399,7 +2456,7 @@ const state = {
 const SAVE_KEY = 'tango_fc_v1';
 let saved = {book:'teppeki', theme:null, direction:null, order:'shuffle', showPri:true, sections:{}, learned:{}, weak:{}};
 try{ const p = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if(p && typeof p === 'object') saved = Object.assign(saved, p); }catch(e){}
-function persist(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(saved)); }catch(e){} }
+function persist(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(saved)); }catch(e){} try{ if(window.__actSyncSoon) window.__actSyncSoon(); }catch(e){} }
 
 /* ================= 連続記録(ストリーク) =================
    アプリに触れた日が続くと +1。最後に触れてから24時間あくと途切れる */
@@ -2647,7 +2704,116 @@ const Tree = {
     bar.style.width = nx ? Math.min(100, Math.round((p - st.at) / (nx.at - st.at) * 100)) + '%' : '100%';
   },
 };
-function studyGrow(n){ Rank.addStudy(n); Tree.add(n); }
+function studyGrow(n){ Rank.addStudy(n); Tree.add(n); renderTicker(); }
+/* ================= ホームの情報ティッカー =================
+   木の下・広告の上に右→左で流れるお知らせ。文面は実データ（今週の学習量・ランク・
+   ゲーム残り回数・木・連続日数・苦手）から生成し、数字は実ルール通り。
+   降格: シルバーは350未満でブロンズへ。ゴールド以上は1個下の基準を割った場合のみ
+   1段階降格（nextRankIdx と同じ判定）。タップで一時停止。 */
+function tickerMessages(){
+  const now = new Date();
+  const R = Rank.ensure();
+  const idx = R.idx;
+  const total = R.totals[mondayStr(now)] || 0;
+  const daysLeft = 7 - ((now.getDay() + 6) % 7); /* 今日を含めた今週の残り日数（月=7 … 日=1） */
+  const fmt = n => Math.ceil(n).toLocaleString();
+  const msgs = [];
+  const push = (text, tone) => msgs.push({text: text, tone: tone || ''});
+
+  /* ランク維持（降格回避）: 損失回避がいちばん効くので先頭に */
+  const keepMin = idx === 0 ? null : (idx === 1 ? RANKS[1].min : RANKS[idx - 1].min);
+  if(keepMin !== null && total < keepMin){
+    const need = keepMin - total;
+    push('⚠️ あと' + fmt(need) + '語で' + RANKS[idx].name + 'ランクを維持できます。このままですと来週' + RANKS[idx - 1].name + 'に降格してしまいます', 'urgent');
+    if(daysLeft > 1) push('📅 1日' + fmt(need / daysLeft) + '語のペースで、降格は回避できます');
+  } else if(keepMin !== null){
+    push('✅ ' + RANKS[idx].name + 'ランクの維持条件はクリアしています。あとは昇格を狙うだけです', 'good');
+  }
+
+  /* 昇格（既に基準到達なら確定分を、次があれば残りを） */
+  const cand = rankIdxForTotal(total);
+  if(cand > idx){
+    push('🎉 今週すでに' + RANKS[cand].name + 'ランク昇格の基準を超えています。来週の昇格がほぼ確定です', 'good');
+  }
+  const nextIdx = Math.max(idx, cand) + 1;
+  if(nextIdx < RANKS.length){
+    const need = RANKS[nextIdx].min - total;
+    push('🏆 あと' + fmt(need) + '語で' + RANKS[nextIdx].name + 'ランクに昇格いたします' + (need <= 100 ? '。あと少しです' : ''));
+    if(daysLeft > 1 && need > 50) push('📈 1日' + fmt(need / daysLeft) + '語ペースで昇格に届きます');
+  } else if(idx === RANKS.length - 1){
+    push('👑 最高ランクのマスターです。この座を守り抜きましょう', 'good');
+  }
+
+  /* 週の締切 */
+  if(daysLeft === 1) push('⏰ 今日が今週の判定最終日です。今夜のうちに少しでも積み上げましょう', 'urgent');
+  else push('🗓️ 今週の判定まで、今日を含めてあと' + daysLeft + '日です。今週はここまで' + fmt(total) + '語・枚です');
+
+  /* 木・サンゴ */
+  const t = Tree.ensure();
+  const coral = t.kind === 'coral';
+  const label = coral ? 'サンゴ' : '木';
+  if(t.withered){
+    push('🍂 ' + label + 'が枯れてしまいました。1語でも学習すれば、新しい' + (coral ? '卵' : '種') + 'から再開できます', 'urgent');
+  } else {
+    const stages = Tree.stages();
+    const si = Tree.stage();
+    const nx = stages[si + 1];
+    if(nx){
+      const grow = RANKS[idx].grow;
+      push((coral ? '🪸' : '🌳') + ' あと約' + fmt((nx.at - t.points) / grow) + '語で' + label + 'が「' + nx.name + '」に育ちます');
+    }
+    if(t.last && t.points > 0){
+      const witherMs = t.points >= TREE_LONG_WITHER_AT ? TREE_WITHER_MS_LONG : TREE_WITHER_MS;
+      const remainDays = Math.ceil((witherMs - (Date.now() - t.last)) / (24 * 3600 * 1000));
+      if(remainDays <= 3 && remainDays > 0) push('🥀 あと' + remainDays + '日学習がありませんと、' + label + 'が枯れてしまいます', 'urgent');
+    }
+    const done = (t.doneTrees || 0) + (t.doneCorals || 0);
+    if(done > 0) push('🌸 これまでに完成させた木・サンゴは' + done + 'つです。積み重ねは消えません', 'good');
+  }
+
+  /* 連続日数 */
+  const streak = (saved.streak && Number.isFinite(saved.streak.n)) ? saved.streak.n : 0;
+  if(streak >= 2){
+    const milestone = [7, 14, 30, 50, 100, 200, 365].find(m => m > streak);
+    push('🔥 連続' + streak + '日目です' + (milestone ? '。あと' + (milestone - streak) + '日で' + milestone + '日連続に到達いたします' : '') + '。記録を途切れさせないよう、今日も1語だけでもどうぞ');
+  }
+
+  /* ゲーム残り回数 */
+  const remain = Rank.gameRemaining();
+  if(remain > 0) push('🎮 今週のゲームはあと' + remain + '回遊べます。全問正解でしたら回数は減りません');
+  else push('🎮 今週のゲーム回数を使い切りました。広告を15秒ご覧いただきますと5回追加されます', 'urgent');
+
+  /* 苦手・覚えた */
+  let weakTotal = 0;
+  if(saved.weak) Object.keys(saved.weak).forEach(k => { if(Array.isArray(saved.weak[k])) weakTotal += saved.weak[k].length; });
+  if(weakTotal > 0) push('⚠ 苦手チェックが' + fmt(weakTotal) + '語たまっています。今日は' + Math.min(10, weakTotal) + '語だけ復習しませんか');
+
+  /* 締めのひと押し（数字の主張なし） */
+  push('✏️ まずは10語だけ、と決めて始めるのが続けるコツです。始めてしまえば意外と進みます');
+  return msgs;
+}
+let _tickerText = '';
+function applyRankBg(){ document.body.dataset.rank = String(Rank.idx()); }
+function renderTicker(){
+  applyRankBg();
+  const track = document.getElementById('tickerTrack');
+  if(!track) return;
+  const msgs = tickerMessages();
+  const joined = msgs.map(m => m.text).join('｜');
+  if(joined === _tickerText) return; /* 変化がなければ流し直さない */
+  _tickerText = joined;
+  const one = msgs.map(m => '<span class="ticker-item">' + (m.tone ? '<span class="tk-' + m.tone + '">' + m.text + '</span>' : m.text) + '</span>').join('');
+  track.innerHTML = one + one; /* 2周分つないで -50% ループ */
+  const chars = msgs.reduce((a, m) => a + m.text.length + 4, 0);
+  track.style.animationDuration = Math.max(24, Math.round(chars / 6.5)) + 's'; /* 読みやすい速さ */
+}
+(function initTicker(){
+  const box = document.getElementById('ticker');
+  if(box) box.addEventListener('click', ()=> box.classList.toggle('paused'));
+  renderTicker();
+  setInterval(renderTicker, 60000);
+  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible') renderTicker(); });
+})();
 /* コンボ演出（テストの連続正解／カードの連続「覚えた」のみ。診断には付けない） */
 function comboShow(id, n, label){
   const el = document.getElementById(id);
@@ -3167,7 +3333,7 @@ document.getElementById('helpOverlay').addEventListener('click', (e)=>{ if(e.tar
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
-  {date:'2026-12-13', items:['週間ランクの降格ルールを変更。ゴールド以上は、1個下のランクの基準を割ったときだけ降格するようになった（例：ゴールドは週350未満でシルバーへ。ブロンズ・シルバーは今まで通り）','「鉄壁」と「ターゲット1900」のカード裏面（クイズの解答・一覧にも）に、重要イディオムを「★ イディオム（意味）」で表示するようになった（鉄壁293語・ターゲット1900 270語に収録）','ホームのゲーム欄に「麻雀何切る」への外部リンク（↗）を追加。新しいタブで開きます。ゲーム回数は消費しません']},
+  {date:'2026-12-13', items:['アカウント引き継ぎコード（数字4桁）を追加。「名前を変える」画面に自分のコードが表示され、別端末で入力すると名前・ランク・木などの記録を引き継げます。勉強記録の人物識別はコードが主キーになり、名前を変えても履歴は同じ人物として続きます（名前が同じでもコードが違えば別人）','背景に週間ランクの柄を追加。ブロンズはほぼ無地で、ランクが上がるほど少しずつ豪華になります（シルバー=ドット、ゴールド=金色の格子、プラチナ=ダイヤ柄、マスター=紫の光＋ダイヤ柄）','ホームの育成の木の下に、右から左へ流れるお知らせを追加。昇格・ランク維持まであと何語か、ゲームの残り回数、木の成長などを今の記録から計算して表示します（タップで一時停止）','週間ランクの降格ルールを変更。ゴールド以上は、1個下のランクの基準を割ったときだけ降格するようになった（例：ゴールドは週350未満でシルバーへ。ブロンズ・シルバーは今まで通り）','「鉄壁」と「ターゲット1900」のカード裏面（クイズの解答・一覧にも）に、重要イディオムを「★ イディオム（意味）」で表示するようになった（鉄壁293語・ターゲット1900 270語に収録）','ホームのゲーム欄に「麻雀何切る」への外部リンク（↗）を追加。新しいタブで開きます。ゲーム回数は消費しません']},
   {date:'2026-12-12', items:['「暗算ゲーム」を追加（1回20問。因数分解・まる桁のかけ算・多項式の割り算の余り・2桁×2桁・平方数・分数・対数などからランダム出題、電卓風キーで入力）','全てのゲームで全問正解（満点）だった回は、週のゲーム回数を消費しないようになった','広告の残り秒数を大きく見やすく表示するようにした（上部に固定表示＋進み具合バー付き）','前置詞穴埋めゲームの解説・結果復習と「熟語ターゲット1000」カード裏面・一覧で、その句の前置詞が何の用法かをマークするようにした（用法ベクトルの番号に丸＋「今回の用法」表示、全695問分類済み。固定表現はその旨を表示）','前置詞穴埋めゲームの解説と「熟語ターゲット1000」カード裏面・一覧に、前置詞のコアイメージ（日本語名＋英語スキーマ名）と用法ベクトルを表示するようにした']},
   {date:'2026-12-10', items:['育成の木が「木」段階（2,000pt）まで育ったら、枯れるまでの猶予が5日から10日に延びるようになった（サンゴも同じ段階から10日）','育成の木が完成したら1本としてカウントされ、完成した木は枯れなくなった。次はサンゴを育てて、完成したらまた木、と交互に育てられます','みんなの勉強記録の「名前を変える」の横に「？」ボタンを追加。押すとランク・ゲーム回数・育成の木などユーザー設定の解説が表示されます','ホームのゲーム欄に「英文法ブロック工房」への外部リンク（↗）を追加。新しいタブで開きます','「重要古文単語315」に「共テレベルのみ表示」を追加。優先度：高★★★の112語だけに絞れます（カード・テスト・一覧に反映）','新しい本「LaTeX関数」（文書構造・数式記号・行列・表と図・参照・マクロなど主要コマンド106項目）を情報ジャンルに追加','情報系の本（情報・Python・HTML・Excel関数・モールス信号）のカード裏面を見やすく整えた（説明は左寄せ、書式・例は見出し付き、コードは色帯、出力は→で表示。クイズの解答と一覧にも反映）','ジャンルを再編。「数学」と「理科」を「数学・理科」にまとめ、新しく「情報」ジャンルを作って「情報」「モールス信号」を移しました', '新しい本「Python」（共テ基礎41項目＋発展53項目）を情報ジャンルに追加。「共テレベルのみ」で基礎だけに絞れます。randintは両端を含む、rangeは終端を含まないなど、境界の注意も明記しています', '新しい本「HTML」（主要タグ・属性など73項目）を情報ジャンルに追加', '新しい本「Excel関数」（Excel・Googleスプレッドシート共通中心、基本30項目＋発展62項目）を情報ジャンルに追加。「共テレベルのみ」で基本だけに絞れます']},
   {date:'2026-12-09', items:['新しい本「百人一首」（小倉百人一首・全100首）を国語タブに追加。表に和歌、裏に作者・全訳と入試ポイント（掛詞・係り結び・助動詞など）を表示します', '百人一首のカード裏面を見やすく整えた（作者・全訳・入試ポイントを見出し付きで表示）', '百人一首の入試ポイントに語彙項目を追加し、裏面にその歌の裏話を表示するようにした', '新しい本「情報」（共通テスト情報Iの用語160項目＋HTML・CSS・JavaScriptなどの発展110項目）を理系タブに追加。「共テレベルのみ」で情報Iの範囲だけに絞れます', '新しい本「モールス信号」（英語・数字・記号の国際モールス＋和文モールス、計107項目）を理系タブに追加', 'モールス信号に「🔊 音で聞く」ボタンを追加。カード画面とクイズの解答表示で符号をビープ音で再生できます']},
@@ -5606,6 +5772,92 @@ const Act = {
   nameNote(){
     return saved.customName ? '（自分で選んだ名前）' : '（この端末に自動で付いた匿名ネーム）';
   },
+  /* ===== アカウント引き継ぎコード（数字4桁） =====
+     人物識別の主キーはコード（activity.uid）。名前は表示用で、同じコードなら
+     名前を変えても同一人物、名前が同じでもコードが違えば別人として集計する。
+     保存データは Supabase の user_saves テーブル（code, data, updated_at）に同期する。
+     テーブル/uid列が未作成の環境では同期・引き継ぎは失敗を通知し、活動記録は
+     uidなし（従来の名前集計）で送られる。必要なDDLは更新履歴/ヘルプ参照。 */
+  code(){
+    if(!/^\d{4}$/.test(saved.transferCode || '')){
+      saved.transferCode = String(1000 + Math.floor(Math.random() * 9000));
+      saved.codeClaimed = false;
+      persist();
+    }
+    return saved.transferCode;
+  },
+  personKey(r){
+    if(r && r.uid) return 'u:' + r.uid;
+    return 'n:' + ((r && r.anon_name) || '');
+  },
+  snapshot(){
+    const d = JSON.parse(JSON.stringify(saved));
+    delete d.actLastSeen;
+    return d;
+  },
+  async claimCode(){
+    /* 初回だけ insert でコードを確保する。既に使われていたら（409）引き直す */
+    for(let i = 0; i < 6 && !saved.codeClaimed; i++){
+      try{
+        const res = await fetch(SB_URL + '/rest/v1/user_saves', {method:'POST', headers: Act.headers(),
+          body: JSON.stringify({code: Act.code(), data: Act.snapshot(), updated_at: new Date().toISOString()})});
+        if(res.ok){ saved.codeClaimed = true; persist(); Act.paintTransfer(); return true; }
+        if(res.status === 409){
+          saved.transferCode = String(1000 + Math.floor(Math.random() * 9000));
+          persist(); Act.paintTransfer();
+          continue;
+        }
+        return false; /* テーブル未作成など。次回また試す */
+      }catch(e){ return false; }
+    }
+    return !!saved.codeClaimed;
+  },
+  _syncTimer: null, _syncing: false,
+  syncSoon(){
+    if(!Act.enabled || Act._syncTimer) return;
+    Act._syncTimer = setTimeout(()=>{ Act._syncTimer = null; Act.syncSave(); }, 8000);
+  },
+  async syncSave(){
+    if(!Act.enabled || Act._syncing) return false;
+    Act._syncing = true;
+    try{
+      if(!saved.codeClaimed && !(await Act.claimCode())) return false;
+      const res = await fetch(SB_URL + '/rest/v1/user_saves', {method:'POST',
+        headers: Object.assign({}, Act.headers(), {Prefer: 'resolution=merge-duplicates'}),
+        body: JSON.stringify({code: Act.code(), data: Act.snapshot(), updated_at: new Date().toISOString()})});
+      return res.ok;
+    }catch(e){ return false; }
+    finally{ Act._syncing = false; }
+  },
+  paintTransfer(){
+    const el = document.getElementById('npMyCode');
+    if(el) el.textContent = Act.code();
+  },
+  async restore(code){
+    const msg = document.getElementById('npTransferMsg');
+    const say = t => { if(msg) msg.textContent = t; };
+    if(!/^\d{4}$/.test(code || '')){ say('4桁の数字を入力してください。'); return false; }
+    if(code === Act.code()){ say('それはこの端末自身のコードです。'); return false; }
+    say('確認中…');
+    let rows;
+    try{
+      const res = await fetch(SB_URL + '/rest/v1/user_saves?code=eq.' + code + '&select=data', {headers: Act.headers()});
+      if(!res.ok){ say('引き継ぎサーバーの準備がまだできていないようです（user_savesテーブル未作成）。'); return false; }
+      rows = await res.json();
+    }catch(e){ say('通信に失敗しました。電波を確認してもう一度どうぞ。'); return false; }
+    if(!Array.isArray(rows) || !rows.length || !rows[0].data){ say('そのコードの記録が見つかりませんでした。'); return false; }
+    const data = rows[0].data;
+    const who = data.customName || data.anonName || '（名前なし）';
+    if(!confirm('「' + who + '」の記録を引き継ぎます。この端末の今の記録は上書きされます。よろしいですか？')){ say('キャンセルしました。'); return false; }
+    Object.keys(saved).forEach(k => delete saved[k]);
+    Object.assign(saved, data);
+    saved.transferCode = code;
+    saved.codeClaimed = true;
+    persist();
+    say('引き継ぎました。再読み込みします…');
+    try{ location.reload(); }catch(e){}
+    return true;
+  },
   paintNameEditor(){
     document.querySelectorAll('#npAnimals .np-animal').forEach(b => b.classList.toggle('sel', b.textContent === Act._np.animal));
     const p = document.getElementById('npPreview');
@@ -5626,6 +5878,7 @@ const Act = {
     document.getElementById('npL2').value = Act._np.l2;
     document.getElementById('actNameOverlay').hidden = false;
     Act.paintNameEditor();
+    Act.paintTransfer();
     if(Act._npForced){
       document.getElementById('npCancel').style.display = 'none';
       const t = document.querySelector('#actNameOverlay .np-title'); if(t) t.textContent = '名前を設定してね';
@@ -5645,11 +5898,12 @@ const Act = {
     }
     const n = document.getElementById('actMyName');
     if(n) n.textContent = 'あなたの名前：' + Act.name() + Act.nameNote();
+    Act.syncSave();
     Act.toast('名前を「' + saved.customName + '」にしたよ');
   },
   headers(){ return {apikey: SB_ANON_KEY, Authorization: 'Bearer ' + SB_ANON_KEY, 'Content-Type': 'application/json'}; },
   buildBody(kind, questions, correct, bookKey, estVal){
-    const body = {anon_name: Act.name(), book: ACT_BOOK_LABELS[bookKey] || bookKey, questions: questions, correct: correct, kind: kind};
+    const body = {anon_name: Act.name(), uid: Act.code(), book: ACT_BOOK_LABELS[bookKey] || bookKey, questions: questions, correct: correct, kind: kind};
     if(kind === 'diag' && Number.isFinite(estVal)) body.est = Math.round(estVal);
     body.streak = (saved.streak && Number.isFinite(saved.streak.n)) ? saved.streak.n : 0;
     return body;
@@ -5661,7 +5915,7 @@ const Act = {
       const t = await res.text().catch(()=> '');
       /* 任意カラム（color/est/streak）がテーブル側に無い場合だけ、そのカラムを落として1回だけ再送する。
          エラーがカラム名を示していればそのカラムだけ、示していなければ任意カラム全部を落とす */
-      const optCols = ['color', 'est', 'streak'].filter(k => k in body);
+      const optCols = ['color', 'est', 'streak', 'uid'].filter(k => k in body);
       const namedCols = optCols.filter(k => t.includes(k) && /column/i.test(t));
       const badCols = namedCols.length ? namedCols : (t.includes('PGRST204') ? optCols : []);
       if(badCols.length){
@@ -5717,15 +5971,18 @@ const Act = {
   },
   async fetchRecent(limit){
     const cols = 'id,anon_name,book,questions,correct,kind,created_at';
-    let r = await fetch(SB_URL + '/rest/v1/activity?select=' + cols + ',color,est,streak&order=id.desc&limit=' + limit, {headers: Act.headers()});
-    if(!r.ok){
+    let opt = ['color', 'est', 'streak', 'uid'];
+    for(let i = 0; i < 5; i++){
+      const sel = cols + (opt.length ? ',' + opt.join(',') : '');
+      const r = await fetch(SB_URL + '/rest/v1/activity?select=' + sel + '&order=id.desc&limit=' + limit, {headers: Act.headers()});
+      if(r.ok) return r.json();
       const t = await r.text().catch(()=> '');
-      if(t.includes('PGRST204') || t.includes('color') || t.includes('est') || t.includes('streak')){
-        r = await fetch(SB_URL + '/rest/v1/activity?select=' + cols + '&order=id.desc&limit=' + limit, {headers: Act.headers()});
-      }
+      const named = opt.filter(k => t.includes(k));
+      if(named.length){ opt = opt.filter(k => !named.includes(k)); continue; }
+      if(t.includes('PGRST204') && opt.length){ opt = []; continue; }
+      throw new Error('ng');
     }
-    if(!r.ok) throw new Error('ng');
-    return r.json();
+    throw new Error('ng');
   },
   describe(r){
     if(r.kind === 'card') return r.book + ' カード' + r.questions + '枚';
@@ -5761,10 +6018,10 @@ const Act = {
         let s = 1; while(i + s < n && Act.fmtDate(disp[i+s].created_at) === Act.fmtDate(disp[i].created_at)) s++;
         dateSpan[i] = s;
       }
-      if(i === 0 || disp[i].anon_name !== disp[i-1].anon_name){
-        let s = 1; while(i + s < n && disp[i+s].anon_name === disp[i].anon_name) s++;
+      if(i === 0 || Act.personKey(disp[i]) !== Act.personKey(disp[i-1])){
+        let s = 1; while(i + s < n && Act.personKey(disp[i+s]) === Act.personKey(disp[i])) s++;
         nameSpan[i] = s;
-        nameColor[i] = (Act._rankColors && Act._rankColors[disp[i].anon_name]) || RANKS[0].color;
+        nameColor[i] = (Act._rankColors && Act._rankColors[Act.personKey(disp[i])]) || RANKS[0].color;
       }
     }
     let html = '<table class="act-table"><thead><tr><th>日付</th><th>時間</th><th>名前</th><th>記録</th></tr></thead><tbody>';
@@ -5773,14 +6030,15 @@ const Act = {
       html += '<tr>';
       if(dateSpan[i]) html += '<td class="act-td-date"' + (dateSpan[i] > 1 ? ' rowspan="' + dateSpan[i] + '"' : '') + '>' + Act.fmtDate(r.created_at) + '</td>';
       html += '<td class="act-td-time">' + Act.fmtHM(r.created_at) + '</td>';
-      if(nameSpan[i]) html += '<td class="act-td-name ap-name" data-name="' + escA(r.anon_name) + '"' + (nameSpan[i] > 1 ? ' rowspan="' + nameSpan[i] + '"' : '') + (nameColor[i] ? ' style="border-left:4px solid ' + nameColor[i] + ';"' : '') + '>' + escA(r.anon_name) + '</td>';
+      if(nameSpan[i]) html += '<td class="act-td-name ap-name" data-key="' + escA(Act.personKey(r)) + '"' + (nameSpan[i] > 1 ? ' rowspan="' + nameSpan[i] + '"' : '') + (nameColor[i] ? ' style="border-left:4px solid ' + nameColor[i] + ';"' : '') + '>' + escA(r.anon_name) + '</td>';
       html += '<td class="act-td-rec">' + escA(Act.describe(r)) + '</td></tr>';
     }
     return html + '</tbody></table>';
   },
-  playerStats(name){
+  playerStats(key){
     const rows = Act._panelRows || [];
-    const mine = rows.filter(r => r.anon_name === name);
+    const mine = rows.filter(r => Act.personKey(r) === key);
+    const name = mine.length ? mine[0].anon_name : key;
     const diag = mine.filter(r => r.kind === 'diag');
     const ests = diag.map(r => r.est).filter(v => typeof v === 'number' && Number.isFinite(v));
     let estAvg = null, level = null;
@@ -5791,7 +6049,7 @@ const Act = {
     const study = mine.filter(r => r.kind === 'quiz' || r.kind === 'card' || r.kind === 'flash' || r.kind === 'anzan');
     const studyTotal = study.reduce((a, r) => a + (r.questions || 0), 0);
     const daySet = new Set(study.map(r => { const d = new Date(r.created_at); return d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate(); }));
-    const rankIdx = (name === Act.name()) ? Rank.idx() : rankIdxForTotal((Act._panelLastTotals || {})[name] || 0);
+    const rankIdx = (key === 'u:' + Act.code()) ? Rank.idx() : rankIdxForTotal((Act._panelLastTotals || {})[key] || 0);
     const color = RANKS[rankIdx].color;
     let streak = null, streakAt = -1;
     for(const r of mine){
@@ -5806,12 +6064,12 @@ const Act = {
       diagCount: diag.length, estCount: ests.length, estAvg: estAvg, level: level,
       studyTotal: studyTotal, studyDays: daySet.size,
       studyAvg: daySet.size ? Math.round(studyTotal / daySet.size) : null,
-      weekTotal: Object.prototype.hasOwnProperty.call(totals, name) ? totals[name] : null,
+      weekTotal: Object.prototype.hasOwnProperty.call(totals, key) ? totals[key] : null,
       fetched: rows.length,
     };
   },
-  openPlayer(name){
-    const s = Act.playerStats(name);
+  openPlayer(key){
+    const s = Act.playerStats(key);
     document.getElementById('apTitle').innerHTML = (s.color ? '<span class="ap-dot" style="background:' + s.color + ';"></span>' : '') + escA(s.name);
     let h = '';
     if(s.diagCount === 0){
@@ -5839,7 +6097,7 @@ const Act = {
   },
   bindPlayerNames(root){
     root.querySelectorAll('.ap-name').forEach(el => {
-      el.addEventListener('click', ()=>{ Act.openPlayer(el.dataset.name); });
+      el.addEventListener('click', ()=>{ Act.openPlayer(el.dataset.key); });
     });
   },
   toast(msg){
@@ -5857,7 +6115,7 @@ const Act = {
       const rows = await Act.fetchRecent(1);
       if(!rows.length) return;
       const newest = rows[0];
-      if(Act.lastSeen && newest.id > Act.lastSeen && newest.anon_name !== Act.name()){
+      if(Act.lastSeen && newest.id > Act.lastSeen && Act.personKey(newest) !== 'u:' + Act.code()){
         Act.toast(newest.anon_name + ' が ' + Act.describe(newest) + ' やったよ');
       }
       if(newest.id > Act.lastSeen){
@@ -5878,25 +6136,29 @@ const Act = {
       const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
       const totals = {};
       const lastTotals = {};
+      const displayNames = {};
       const lastMonday = new Date(monday); lastMonday.setDate(lastMonday.getDate() - 7);
       rows.forEach(r => {
+        const key = Act.personKey(r);
+        if(!(key in displayNames)) displayNames[key] = r.anon_name; /* rowsは新しい順なので最初が最新名 */
         const t = new Date(r.created_at);
-        if(t >= monday) totals[r.anon_name] = (totals[r.anon_name] || 0) + r.questions;
-        else if(t >= lastMonday) lastTotals[r.anon_name] = (lastTotals[r.anon_name] || 0) + r.questions;
+        if(t >= monday) totals[key] = (totals[key] || 0) + r.questions;
+        else if(t >= lastMonday) lastTotals[key] = (lastTotals[key] || 0) + r.questions;
       });
       Act._panelLastTotals = lastTotals;
-      const colorByName = {};
-      rows.forEach(r => { if(!(r.anon_name in colorByName)) colorByName[r.anon_name] = RANKS[rankIdxForTotal(lastTotals[r.anon_name] || 0)].color; });
-      colorByName[Act.name()] = RANKS[Rank.idx()].color;
-      Act._rankColors = colorByName;
+      Act._panelNames = displayNames;
+      const colorByKey = {};
+      rows.forEach(r => { const key = Act.personKey(r); if(!(key in colorByKey)) colorByKey[key] = RANKS[rankIdxForTotal(lastTotals[key] || 0)].color; });
+      colorByKey['u:' + Act.code()] = RANKS[Rank.idx()].color;
+      Act._rankColors = colorByKey;
       const rank = Object.entries(totals).sort((a,b) => b[1] - a[1]);
       Act._panelRows = rows;
       Act._panelTotals = totals;
-      const rankHtml = rank.length ? rank.map(([n, c], i) => '<div class="act-row"' + (colorByName[n] ? ' style="border-left:4px solid ' + colorByName[n] + '; padding-left:6px;"' : '') + '><span>' + (i+1) + '. <span class="ap-name" data-name="' + escA(n) + '">' + escA(n) + '</span></span><b>' + c + '</b></div>').join('') : '<p class="act-note">今週の記録はまだないよ</p>';
+      const rankHtml = rank.length ? rank.map(([key, c], i) => '<div class="act-row"' + (colorByKey[key] ? ' style="border-left:4px solid ' + colorByKey[key] + '; padding-left:6px;"' : '') + '><span>' + (i+1) + '. <span class="ap-name" data-key="' + escA(key) + '">' + escA(displayNames[key] || key) + '</span></span><b>' + c + '</b></div>').join('') : '<p class="act-note">今週の記録はまだないよ</p>';
       const disp = [];
       for(const r of rows.slice(0, 20)){
         const last = disp[disp.length - 1];
-        if(last && last.anon_name === r.anon_name && last.book === r.book && last.kind === r.kind){
+        if(last && Act.personKey(last) === Act.personKey(r) && last.book === r.book && last.kind === r.kind){
           last.questions += r.questions; last.correct += r.correct;
         } else {
           disp.push(Object.assign({}, r));
@@ -5916,6 +6178,15 @@ const Act = {
   init(){
     if(!Act.enabled) return;
     Act.name();
+    Act.code();
+    window.__actSyncSoon = ()=> Act.syncSoon();
+    Act.claimCode();
+    document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'hidden') Act.syncSave(); });
+    const tBtn = document.getElementById('npTransferBtn');
+    if(tBtn) tBtn.addEventListener('click', ()=>{
+      const inp = document.getElementById('npTransferInput');
+      Act.restore(inp ? inp.value.trim() : '');
+    });
     Act.lastSeen = saved.actLastSeen || 0;
     Act.recoverPending();
     Act.flushOutbox();
