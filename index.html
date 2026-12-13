@@ -498,6 +498,7 @@
   .badge{font-size:.78rem; font-weight:600; padding:4px 10px; border-radius:20px; border:1.3px solid;}
   .badge-syn{background:var(--badge-syn-bg); border-color:var(--badge-syn-border); color:var(--badge-syn-text);}
   .badge-ant{background:var(--badge-ant-bg); border-color:var(--badge-ant-border); color:var(--badge-ant-text);}
+  .badge-idiom{background:var(--bg-elevated); border-color:var(--accent-2); color:var(--text-main);}
 
   .hint{margin:0; font-size:.75rem; color:var(--text-sub);}
 
@@ -1404,6 +1405,7 @@
     <button type="button" class="start-btn" id="coffeeBtn">☕ コーヒードリップメーカー</button>
     <button type="button" class="start-btn" id="bzBtn">🎸 B'z発売日当て</button>
     <a class="start-btn" id="eibunpoLink" href="https://taronaogalaxy002-gif.github.io/eibunpo-block-koubou-v2/" target="_blank" rel="noopener">🧱 英文法ブロック工房 ↗</a>
+    <a class="start-btn" id="mahjongLink" href="https://taronaogalaxy002-gif.github.io/gachi-mahjong-nanikiru-ai/" target="_blank" rel="noopener">🀄 麻雀何切る ↗</a>
     </div>
     <p class="hint" id="diagSummary" style="text-align:center; margin:6px 0 2px;"></p>
 
@@ -1827,7 +1829,7 @@
         </ul>
         <h4>週間ランク</h4>
         <ul>
-          <li>月曜はじまりの1週間の学習量（テストの問題数＋カードの枚数）で判定して、翌週のランクになるよ。昇格は一気に何段階でもOK、降格は1段階まで。</li>
+          <li>月曜はじまりの1週間の学習量（テストの問題数＋カードの枚数）で判定して、翌週のランクになるよ。昇格は一気に何段階でもOK、降格は1段階まで。ゴールド以上は、1個下のランクの基準を割ったときだけ降格するよ（例：ゴールドは週700未満でも350以上ならゴールドのまま、350未満でシルバーへ）。</li>
           <li><b>ブロンズ</b>：週0〜 ／ ゲーム週5回 ／ 木の成長×1</li>
           <li><b>シルバー</b>：週350〜 ／ ゲーム週10回 ／ 木の成長×1.2</li>
           <li><b>ゴールド</b>：週700〜 ／ ゲーム週20回 ／ 木の成長×1.5</li>
@@ -1838,7 +1840,7 @@
         <ul>
           <li>語彙力診断・数学フラッシュ計算・暗算ゲーム・前置詞穴埋め・B'z発売日当ては、ランクで決まる週の回数を共通で使うよ。回数が減るのは結果画面まで行ったときだけ（途中でやめたら減らない）。全問正解（満点）だった回は回数が減らないよ。</li>
           <li>回数を使い切ったら、広告を15秒見ると5回追加される。追加分は週が変わっても、使い切るまで残るよ。</li>
-          <li>カード・テスト・一覧表示・コーヒードリップメーカー・外部リンク（英文法ブロック工房など）は回数制限なし。</li>
+          <li>カード・テスト・一覧表示・コーヒードリップメーカー・外部リンク（英文法ブロック工房・麻雀何切るなど）は回数制限なし。</li>
         </ul>
         <h4>育成の木とサンゴ</h4>
         <ul>
@@ -2432,7 +2434,9 @@ touchStreak();
 document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible') touchStreak(); });
 /* ================= 週間ランク & 育成の木 =================
    ランク: 週(月曜はじまり)の学習量で判定し、翌週に適用。降格は1段階まで、昇格は制限なし。
-   自分のランクは端末内で集計する（他人の表示用ランクはフィード記録から推定）。 */
+   ゴールド以上は、1個下のランクの基準を割った場合のみ降格する（ヒステリシス。
+   例: ゴールドは週700未満でもシルバー基準350以上ならゴールド維持、350未満でシルバーへ）。
+   ブロンズ/シルバーは従来通り。自分のランクは端末内で集計する（他人の表示用ランクはフィード記録から推定）。 */
 const RANKS = [
   {name:'ブロンズ', color:'#c47f42', min:0, diag:5, grow:1},
   {name:'シルバー', color:'#9aa7b4', min:350, diag:10, grow:1.2},
@@ -2449,6 +2453,15 @@ function rankIdxForTotal(n){
   RANKS.forEach((r, i)=>{ if(n >= r.min) idx = i; });
   return idx;
 }
+/* 翌週ランク判定: 昇格は制限なし。降格は1段階まで。
+   ゴールド以上(idx>=2)は1個下のランクの基準を割った場合のみ降格し、
+   基準以上なら現ランクを維持する。ブロンズ/シルバーは従来通り。 */
+function nextRankIdx(curIdx, total){
+  const cand = rankIdxForTotal(total);
+  if(cand >= curIdx) return cand;
+  if(curIdx >= 2 && total >= RANKS[curIdx - 1].min) return curIdx;
+  return Math.max(cand, curIdx - 1);
+}
 const Rank = {
   data(){
     if(!saved.rank || typeof saved.rank !== 'object') saved.rank = {week: null, idx: 0, totals: {}, diagWeek: null, diagCount: 0};
@@ -2459,8 +2472,7 @@ const Rank = {
     const cur = mondayStr(new Date());
     if(R.week !== cur){
       const prev = new Date(); prev.setDate(prev.getDate() - 7);
-      const cand = rankIdxForTotal(R.totals[mondayStr(prev)] || 0);
-      R.idx = cand < R.idx ? Math.max(cand, R.idx - 1) : cand;
+      R.idx = nextRankIdx(R.idx, R.totals[mondayStr(prev)] || 0);
       R.week = cur;
       const keys = Object.keys(R.totals).sort();
       while(keys.length > 4){ delete R.totals[keys.shift()]; }
@@ -3155,6 +3167,7 @@ document.getElementById('helpOverlay').addEventListener('click', (e)=>{ if(e.tar
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
+  {date:'2026-12-13', items:['週間ランクの降格ルールを変更。ゴールド以上は、1個下のランクの基準を割ったときだけ降格するようになった（例：ゴールドは週350未満でシルバーへ。ブロンズ・シルバーは今まで通り）','「鉄壁」と「ターゲット1900」のカード裏面（クイズの解答・一覧にも）に、重要イディオムを「★ イディオム（意味）」で表示するようになった（鉄壁293語・ターゲット1900 270語に収録）','ホームのゲーム欄に「麻雀何切る」への外部リンク（↗）を追加。新しいタブで開きます。ゲーム回数は消費しません']},
   {date:'2026-12-12', items:['「暗算ゲーム」を追加（1回20問。因数分解・まる桁のかけ算・多項式の割り算の余り・2桁×2桁・平方数・分数・対数などからランダム出題、電卓風キーで入力）','全てのゲームで全問正解（満点）だった回は、週のゲーム回数を消費しないようになった','広告の残り秒数を大きく見やすく表示するようにした（上部に固定表示＋進み具合バー付き）','前置詞穴埋めゲームの解説・結果復習と「熟語ターゲット1000」カード裏面・一覧で、その句の前置詞が何の用法かをマークするようにした（用法ベクトルの番号に丸＋「今回の用法」表示、全695問分類済み。固定表現はその旨を表示）','前置詞穴埋めゲームの解説と「熟語ターゲット1000」カード裏面・一覧に、前置詞のコアイメージ（日本語名＋英語スキーマ名）と用法ベクトルを表示するようにした']},
   {date:'2026-12-10', items:['育成の木が「木」段階（2,000pt）まで育ったら、枯れるまでの猶予が5日から10日に延びるようになった（サンゴも同じ段階から10日）','育成の木が完成したら1本としてカウントされ、完成した木は枯れなくなった。次はサンゴを育てて、完成したらまた木、と交互に育てられます','みんなの勉強記録の「名前を変える」の横に「？」ボタンを追加。押すとランク・ゲーム回数・育成の木などユーザー設定の解説が表示されます','ホームのゲーム欄に「英文法ブロック工房」への外部リンク（↗）を追加。新しいタブで開きます','「重要古文単語315」に「共テレベルのみ表示」を追加。優先度：高★★★の112語だけに絞れます（カード・テスト・一覧に反映）','新しい本「LaTeX関数」（文書構造・数式記号・行列・表と図・参照・マクロなど主要コマンド106項目）を情報ジャンルに追加','情報系の本（情報・Python・HTML・Excel関数・モールス信号）のカード裏面を見やすく整えた（説明は左寄せ、書式・例は見出し付き、コードは色帯、出力は→で表示。クイズの解答と一覧にも反映）','ジャンルを再編。「数学」と「理科」を「数学・理科」にまとめ、新しく「情報」ジャンルを作って「情報」「モールス信号」を移しました', '新しい本「Python」（共テ基礎41項目＋発展53項目）を情報ジャンルに追加。「共テレベルのみ」で基礎だけに絞れます。randintは両端を含む、rangeは終端を含まないなど、境界の注意も明記しています', '新しい本「HTML」（主要タグ・属性など73項目）を情報ジャンルに追加', '新しい本「Excel関数」（Excel・Googleスプレッドシート共通中心、基本30項目＋発展62項目）を情報ジャンルに追加。「共テレベルのみ」で基本だけに絞れます']},
   {date:'2026-12-09', items:['新しい本「百人一首」（小倉百人一首・全100首）を国語タブに追加。表に和歌、裏に作者・全訳と入試ポイント（掛詞・係り結び・助動詞など）を表示します', '百人一首のカード裏面を見やすく整えた（作者・全訳・入試ポイントを見出し付きで表示）', '百人一首の入試ポイントに語彙項目を追加し、裏面にその歌の裏話を表示するようにした', '新しい本「情報」（共通テスト情報Iの用語160項目＋HTML・CSS・JavaScriptなどの発展110項目）を理系タブに追加。「共テレベルのみ」で情報Iの範囲だけに絞れます', '新しい本「モールス信号」（英語・数字・記号の国際モールス＋和文モールス、計107項目）を理系タブに追加', 'モールス信号に「🔊 音で聞く」ボタンを追加。カード画面とクイズの解答表示で符号をビープ音で再生できます']},
@@ -4306,6 +4319,355 @@ function prepTermsHtmlForPhrase(en){
   return prepKeysInPhrase(en).map(function(k){ return prepTermHtml(k, prepUsageMark(en, k)); }).join('');
 }
 
+/* 重要イディオム(鉄壁・ターゲット1900のみ): 見出し語 -> [[イディオム, 意味], ...]。
+   入試定番で意味が確実なものだけを手で作成し、両単語帳の見出し語と照合済み
+   (鉄壁293語/449件、ターゲット1900 270語/390件)。他単語帳には表示しない。 */
+const IDIOMS = {
+"accord":[["according to ~", "〜によれば"],["in accordance with ~", "〜に従って"]],
+"account":[["take ~ into account", "〜を考慮に入れる"],["on account of ~", "〜のために（理由）"],["account for ~", "〜を説明する；〜を占める"]],
+"accuse":[["accuse A of B", "AをBのことで非難する・告発する"]],
+"accustomed":[["be accustomed to ~", "〜に慣れている"]],
+"adapt":[["adapt to ~", "〜に適応する"]],
+"advance":[["in advance", "前もって"]],
+"advantage":[["take advantage of ~", "〜を利用する"],["have an advantage over ~", "〜より有利である"]],
+"age":[["at the age of ~", "〜歳で"],["come of age", "成人する"]],
+"agree":[["agree with ~", "〜に賛成する"],["agree on ~", "〜について合意する"],["agree to ~", "〜に同意する"]],
+"aid":[["with the aid of ~", "〜の助けを借りて"],["first aid", "応急手当"]],
+"aim":[["aim at ~", "〜を目指す"]],
+"alarm":[["be alarmed at ~", "〜に驚く・心配する"]],
+"allow":[["allow for ~", "〜を考慮に入れる"]],
+"amount":[["amount to ~", "合計〜になる；結局〜に等しい"]],
+"anger":[["in anger", "怒って"]],
+"anxious":[["be anxious about ~", "〜を心配している"],["be anxious to do", "〜したがっている"]],
+"apologize":[["apologize to A for B", "BのことでAに謝る"]],
+"appetite":[["have an appetite for ~", "〜の食欲・欲求がある"]],
+"apply":[["apply for ~", "〜に申し込む"],["apply A to B", "AをBに適用する"]],
+"approach":[["an approach to ~", "〜への取り組み方"]],
+"approve":[["approve of ~", "〜に賛成する・認める"]],
+"argue":[["argue with A about B", "BについてAと議論する"]],
+"ashamed":[["be ashamed of ~", "〜を恥じている"]],
+"associate":[["associate A with B", "AをBと結びつける"],["be associated with ~", "〜と関連している"]],
+"attempt":[["make an attempt to do", "〜しようと試みる"]],
+"attend":[["attend to ~", "〜に注意を払う・世話をする"]],
+"attitude":[["attitude toward ~", "〜に対する態度"]],
+"attribute":[["attribute A to B", "AをBのせいにする・帰する"]],
+"authority":[["have authority over ~", "〜に対する権限がある"]],
+"average":[["on average", "平均して"]],
+"aware":[["be aware of ~", "〜に気づいている"]],
+"base":[["be based on ~", "〜に基づいている"]],
+"basis":[["on the basis of ~", "〜に基づいて"],["on a daily basis", "毎日"]],
+"bear":[["bear ~ in mind", "〜を心に留めておく"],["cannot bear to do", "〜するに耐えられない"]],
+"beg":[["beg A to do", "Aに〜するよう懇願する"],["beg for ~", "〜を懇願する"]],
+"behalf":[["on behalf of ~", "〜を代表して・〜のために"]],
+"belong":[["belong to ~", "〜に属する"]],
+"benefit":[["benefit from ~", "〜から利益を得る"]],
+"blame":[["blame A for B", "BのことでAを責める"],["be to blame for ~", "〜の責任がある"]],
+"capable":[["be capable of ~ing", "〜する能力がある"]],
+"case":[["in case of ~", "〜の場合に備えて"],["in any case", "いずれにせよ"],["in that case", "その場合には"]],
+"cause":[["be the cause of ~", "〜の原因である"]],
+"chance":[["by chance", "偶然に"],["have a chance to do", "〜する機会がある"],["take a chance", "賭けに出る"],["chances are that ~", "おそらく〜だろう"]],
+"change":[["for a change", "気分転換に"]],
+"charge":[["in charge of ~", "〜を担当して"],["take charge of ~", "〜を引き受ける"],["free of charge", "無料で"]],
+"circumstance":[["under the circumstances", "そのような状況では"],["in no circumstances", "決して〜ない"]],
+"claim":[["claim to do", "〜だと主張する"]],
+"combine":[["combine A with B", "AをBと組み合わせる"]],
+"comfort":[["in comfort", "快適に"],["take comfort in ~", "〜に慰めを見出す"]],
+"comment":[["comment on ~", "〜についてコメントする"]],
+"commit":[["commit oneself to ~", "〜に専念する"],["commit a crime", "罪を犯す"]],
+"common":[["in common", "共通して"],["have ~ in common with A", "Aと〜が共通している"],["common sense", "常識"]],
+"communicate":[["communicate with ~", "〜と意思疎通する"]],
+"compare":[["compare A with B", "AとBを比較する"],["compared with ~", "〜と比べて"]],
+"compete":[["compete with ~", "〜と競争する"],["compete for ~", "〜を求めて競う"]],
+"complain":[["complain about ~", "〜について不平を言う"]],
+"concentrate":[["concentrate on ~", "〜に集中する"]],
+"concern":[["be concerned with ~", "〜に関係している"],["be concerned about ~", "〜を心配している"],["as far as ~ is concerned", "〜に関する限り"]],
+"condition":[["on condition that ~", "〜という条件で"],["in good condition", "状態がよい"]],
+"confidence":[["have confidence in ~", "〜を信頼している"],["in confidence", "内緒で"]],
+"conflict":[["in conflict with ~", "〜と対立して"]],
+"confuse":[["confuse A with B", "AとBを混同する"]],
+"congratulate":[["congratulate A on B", "BのことでAを祝う"]],
+"connect":[["connect A with B", "AをBと結びつける"],["be connected with ~", "〜と関連している"]],
+"conscious":[["be conscious of ~", "〜を意識している"]],
+"consequence":[["as a consequence", "その結果"],["in consequence of ~", "〜の結果として"]],
+"consider":[["consider A to be B", "AをBとみなす"]],
+"consist":[["consist of ~", "〜から成る"],["consist in ~", "〜にある"]],
+"contact":[["come into contact with ~", "〜と接触する"],["be in contact with ~", "〜と連絡を取り合っている"]],
+"content":[["be content with ~", "〜に満足している"]],
+"contrast":[["in contrast to ~", "〜とは対照的に"],["by contrast", "対照的に"]],
+"contribute":[["contribute to ~", "〜に貢献する・寄与する"]],
+"control":[["in control of ~", "〜を管理して"],["out of control", "制御不能で"],["under control", "制御下に"]],
+"convince":[["convince A of B", "AにBを確信させる"],["convince A to do", "Aに〜するよう説得する"]],
+"cope":[["cope with ~", "〜に対処する"]],
+"cost":[["at all costs", "何としても"],["at the cost of ~", "〜を犠牲にして"]],
+"count":[["count on ~", "〜を当てにする"]],
+"credit":[["give credit to A for B", "BのことでAを評価する"],["on credit", "掛けで"]],
+"crime":[["commit a crime", "罪を犯す"]],
+"crisis":[["in a crisis", "危機にあって"]],
+"cure":[["cure A of B", "AのB（病気）を治す"]],
+"custom":[["be accustomed to ~ing", "〜するのに慣れている"]],
+"deal":[["deal with ~", "〜を扱う・対処する"],["a great deal of ~", "大量の〜"]],
+"debt":[["in debt", "借金して"],["get into debt", "借金する"]],
+"decide":[["decide on ~", "〜に決める"]],
+"defend":[["defend A against B", "BからAを守る"]],
+"degree":[["to some degree", "ある程度"],["by degrees", "徐々に"],["to a large degree", "大いに"]],
+"delay":[["without delay", "遅滞なく"]],
+"delight":[["be delighted with ~", "〜に大喜びする"],["take delight in ~", "〜を喜ぶ"]],
+"demand":[["in demand", "需要がある"],["demand to do", "〜することを要求する"]],
+"deny":[["deny ~ing", "〜したことを否定する"]],
+"depend":[["depend on ~", "〜に頼る；〜次第である"],["depending on ~", "〜に応じて"]],
+"derive":[["derive from ~", "〜に由来する"],["derive A from B", "BからAを得る"]],
+"deserve":[["deserve to do", "〜するに値する"]],
+"desire":[["have a desire to do", "〜したいという欲求がある"]],
+"detail":[["in detail", "詳しく"],["go into detail", "詳しく述べる"]],
+"devote":[["devote A to B", "AをBに捧げる・専念する"]],
+"differ":[["differ from ~", "〜と異なる"],["differ in ~", "〜の点で異なる"]],
+"disadvantage":[["at a disadvantage", "不利な立場で"]],
+"disagree":[["disagree with ~", "〜に反対である"]],
+"distinguish":[["distinguish A from B", "AとBを区別する"]],
+"divide":[["divide A into B", "AをBに分ける"]],
+"do":[["do away with ~", "〜を廃止する"],["do without ~", "〜なしで済ます"],["have to do with ~", "〜と関係がある"]],
+"doubt":[["no doubt", "疑いなく"],["beyond doubt", "疑いなく"],["in doubt", "疑わしくて"]],
+"draw":[["draw up ~", "〜を作成する"],["draw on ~", "〜を利用する"]],
+"duty":[["on duty", "勤務中で"],["off duty", "勤務時間外で"],["do one's duty", "義務を果たす"]],
+"eager":[["be eager to do", "〜したがっている"]],
+"ease":[["at ease", "くつろいで"],["with ease", "容易に"],["ill at ease", "落ち着かない"]],
+"effect":[["have an effect on ~", "〜に影響を与える"],["in effect", "事実上；有効で"],["take effect", "効力を発する"]],
+"effort":[["make an effort", "努力する"],["in an effort to do", "〜しようとして"]],
+"enable":[["enable A to do", "Aが〜できるようにする"]],
+"encourage":[["encourage A to do", "Aに〜するよう励ます"]],
+"engage":[["be engaged in ~", "〜に従事している"]],
+"essential":[["be essential to ~", "〜に不可欠である"]],
+"except":[["except for ~", "〜を除いて"]],
+"exception":[["with the exception of ~", "〜を除いて"],["make an exception", "例外とする"]],
+"exchange":[["exchange A for B", "AをBと交換する"],["in exchange for ~", "〜と交換に"]],
+"excuse":[["excuse A for B", "BのことでAを許す"],["make an excuse", "言い訳をする"]],
+"expect":[["expect A to do", "Aが〜すると期待する"]],
+"expense":[["at the expense of ~", "〜を犠牲にして"]],
+"experiment":[["carry out an experiment", "実験を行う"]],
+"expose":[["expose A to B", "AをBにさらす"],["be exposed to ~", "〜にさらされている"]],
+"extent":[["to some extent", "ある程度"],["to the extent that ~", "〜するほど"]],
+"fail":[["fail to do", "〜できない・し損なう"],["without fail", "必ず"]],
+"faith":[["have faith in ~", "〜を信じている"],["in good faith", "誠意を持って"]],
+"familiar":[["be familiar with ~", "〜をよく知っている"],["be familiar to ~", "〜によく知られている"]],
+"fashion":[["in fashion", "流行して"],["out of fashion", "流行遅れで"]],
+"fault":[["be at fault", "責任がある・悪い"],["find fault with ~", "〜のあら探しをする"]],
+"favor":[["in favor of ~", "〜に賛成して"],["do ~ a favor", "〜に親切にする・頼みを聞く"]],
+"figure":[["figure out ~", "〜を理解する・解決する"]],
+"focus":[["focus on ~", "〜に集中する"]],
+"force":[["by force", "力ずくで"],["come into force", "効力を発する"],["in force", "有効で"]],
+"forgive":[["forgive A for B", "BのことでAを許す"]],
+"free":[["be free from ~", "〜がない"],["set ~ free", "〜を解放する"]],
+"gain":[["gain weight", "体重が増える"]],
+"general":[["in general", "一般に"]],
+"glance":[["glance at ~", "〜をちらりと見る"],["at a glance", "一目で"]],
+"ground":[["on the ground of ~", "〜を理由に"],["gain ground", "優勢になる"],["lose ground", "劣勢になる"]],
+"guilty":[["be guilty of ~", "〜の罪がある"]],
+"habit":[["be in the habit of ~ing", "〜する習慣がある"],["break a habit", "習慣をやめる"]],
+"harm":[["do more harm than good", "害の方が大きい"]],
+"hesitate":[["hesitate to do", "〜するのをためらう"]],
+"history":[["make history", "歴史を作る"]],
+"honor":[["in honor of ~", "〜に敬意を表して"]],
+"idea":[["have no idea", "全く分からない"]],
+"identify":[["identify A with B", "AをBと同一視する"]],
+"impact":[["have an impact on ~", "〜に影響を与える"]],
+"impress":[["impress A with B", "BでAに感銘を与える"],["be impressed with ~", "〜に感銘を受ける"]],
+"improve":[["improve on ~", "〜を改良する"]],
+"include":[["include A in B", "AをBに含める"]],
+"increase":[["on the increase", "増加中で"]],
+"independent":[["be independent of ~", "〜から独立している"]],
+"inferior":[["be inferior to ~", "〜より劣っている"]],
+"influence":[["have an influence on ~", "〜に影響を与える"],["under the influence of ~", "〜の影響下で"]],
+"inform":[["inform A of B", "AにBを知らせる"]],
+"inquire":[["inquire into ~", "〜を調査する"]],
+"insist":[["insist on ~", "〜を主張する・要求する"]],
+"instance":[["for instance", "例えば"]],
+"instruction":[["follow instructions", "指示に従う"]],
+"intend":[["intend to do", "〜するつもりである"],["be intended for ~", "〜向けである"]],
+"intention":[["have no intention of ~ing", "〜するつもりはない"]],
+"interest":[["be interested in ~", "〜に興味がある"],["in the interest of ~", "〜のために"]],
+"interfere":[["interfere with ~", "〜を妨げる"]],
+"introduce":[["introduce A to B", "AをBに紹介する"]],
+"invest":[["invest in ~", "〜に投資する"]],
+"involve":[["be involved in ~", "〜に関与している"]],
+"jealous":[["be jealous of ~", "〜をうらやむ"]],
+"judge":[["judge from ~", "〜から判断する"],["judging from ~", "〜から判断すると"]],
+"keen":[["be keen on ~", "〜に熱中している"]],
+"knowledge":[["to one's knowledge", "知る限りでは"],["have knowledge of ~", "〜の知識がある"]],
+"lack":[["be lacking in ~", "〜に欠けている"],["for lack of ~", "〜がないために"]],
+"lead":[["lead to ~", "〜につながる・引き起こす"],["lead a ~ life", "〜な生活を送る"]],
+"leave":[["leave ~ behind", "〜を置いていく"],["leave out ~", "〜を省く"],["leave for ~", "〜へ出発する"]],
+"lend":[["lend A to B", "AをBに貸す"]],
+"life":[["come to life", "生き返る・活気づく"],["in real life", "現実では"]],
+"likely":[["be likely to do", "〜しそうである"]],
+"lose":[["lose sight of ~", "〜を見失う"],["lose one's temper", "かっとなる"],["lose weight", "体重が減る"]],
+"manage":[["manage to do", "どうにか〜する"]],
+"manner":[["in a ~ manner", "〜なやり方で"]],
+"mark":[["make one's mark", "名を上げる"]],
+"marry":[["get married to ~", "〜と結婚する"],["be married to ~", "〜と結婚している"]],
+"matter":[["as a matter of fact", "実は"],["no matter how ~", "どんなに〜でも"]],
+"mean":[["mean to do", "〜するつもりである"],["be meant to do", "〜することになっている"]],
+"means":[["by means of ~", "〜によって"],["by no means", "決して〜ない"],["by all means", "ぜひ・もちろん"]],
+"measure":[["take measures", "措置を取る"],["measure up to ~", "〜にかなう"]],
+"memory":[["in memory of ~", "〜を記念して"],["have a good memory", "記憶力がよい"]],
+"mention":[["not to mention ~", "〜は言うまでもなく"]],
+"mercy":[["at the mercy of ~", "〜のなすがままに"]],
+"mess":[["make a mess", "散らかす・台無しにする"],["in a mess", "混乱して"]],
+"minute":[["at the last minute", "土壇場で"],["in a minute", "すぐに"]],
+"mood":[["be in the mood for ~", "〜したい気分である"]],
+"nature":[["by nature", "生まれつき"],["human nature", "人間性"]],
+"necessary":[["be necessary for A to do", "Aが〜することが必要である"]],
+"notice":[["take notice of ~", "〜に気づく・注意する"],["at short notice", "急な知らせで"]],
+"object":[["object to ~", "〜に反対する"]],
+"oblige":[["be obliged to do", "〜せざるを得ない"]],
+"occasion":[["on occasion", "時々"],["on the occasion of ~", "〜の際に"]],
+"occur":[["occur to ~", "〜の心に浮かぶ"]],
+"operate":[["operate on ~", "〜を手術する"]],
+"opinion":[["in one's opinion", "〜の意見では"],["have a good opinion of ~", "〜を高く評価している"]],
+"opportunity":[["take the opportunity to do", "機会を利用して〜する"],["have an opportunity to do", "〜する機会がある"]],
+"order":[["in order to do", "〜するために"],["in order", "整って・順調で"],["out of order", "故障して・順序が乱れて"]],
+"origin":[["be of ~ origin", "〜の出身・起源である"]],
+"pain":[["take pains to do", "苦労して〜する"],["in pain", "痛みがあって"]],
+"panic":[["in a panic", "慌てて"]],
+"participate":[["participate in ~", "〜に参加する"]],
+"particular":[["in particular", "特に"]],
+"patient":[["be patient with ~", "〜に我慢強い"]],
+"permit":[["permit A to do", "Aに〜を許可する"]],
+"persist":[["persist in ~ing", "〜し続ける・固執する"]],
+"persuade":[["persuade A to do", "Aに〜するよう説得する"],["persuade A of B", "AにBを納得させる"]],
+"point":[["point out ~", "〜を指摘する"],["to the point", "的を射て"],["on the point of ~ing", "まさに〜しようとして"]],
+"practice":[["in practice", "実際には"],["put ~ into practice", "〜を実行に移す"]],
+"praise":[["praise A for B", "BのことでAをほめる"],["in praise of ~", "〜をたたえて"]],
+"pray":[["pray for ~", "〜を祈る"]],
+"prefer":[["prefer A to B", "BよりAを好む"]],
+"prepare":[["prepare for ~", "〜に備える"],["be prepared for ~", "〜の用意ができている"]],
+"presence":[["in the presence of ~", "〜の面前で"]],
+"pretend":[["pretend to do", "〜するふりをする"]],
+"prevent":[["prevent A from ~ing", "Aが〜するのを防ぐ"]],
+"principle":[["in principle", "原則として"],["on principle", "主義として"]],
+"prison":[["in prison", "刑務所に入って"],["put ~ in prison", "〜を投獄する"]],
+"private":[["in private", "内密に・個人的に"]],
+"profit":[["make a profit", "利益を得る"]],
+"progress":[["make progress", "進歩する"],["in progress", "進行中で"]],
+"prohibit":[["prohibit A from ~ing", "Aが〜するのを禁止する"]],
+"proportion":[["in proportion to ~", "〜に比例して"],["out of proportion", "不釣り合いで"]],
+"propose":[["propose to do", "〜しようと提案する"]],
+"protest":[["protest against ~", "〜に抗議する"]],
+"prove":[["prove to be ~", "〜であると分かる"]],
+"provide":[["provide A with B", "AにBを供給する"],["provide for ~", "〜を養う・備える"]],
+"public":[["in public", "人前で"]],
+"punish":[["punish A for B", "BのことでAを罰する"]],
+"purpose":[["on purpose", "わざと"],["for the purpose of ~", "〜の目的で"]],
+"quality":[["quality of life", "生活の質"]],
+"quit":[["quit ~ing", "〜をやめる"]],
+"race":[["race against time", "時間との競争"]],
+"raise":[["raise one's hand", "手を挙げる"],["raise money", "お金を集める"]],
+"range":[["a wide range of ~", "幅広い〜"],["within range", "範囲内で"],["out of range", "範囲外で"]],
+"rate":[["at any rate", "とにかく"],["at the rate of ~", "〜の割合で"]],
+"react":[["react to ~", "〜に反応する"]],
+"reason":[["reason for ~", "〜の理由"],["for this reason", "この理由で"]],
+"recover":[["recover from ~", "〜から回復する"]],
+"reduce":[["reduce A to B", "AをBに減らす・陥れる"]],
+"refer":[["refer to ~", "〜に言及する；〜を参照する"]],
+"reflect":[["reflect on ~", "〜を熟考する"]],
+"refuse":[["refuse to do", "〜するのを拒む"]],
+"regard":[["regard A as B", "AをBとみなす"],["with regard to ~", "〜に関して"]],
+"regardless":[["regardless of ~", "〜にかかわらず"]],
+"relate":[["relate to ~", "〜に関係する"],["be related to ~", "〜と関係している"]],
+"relieve":[["relieve A of B", "AからBを取り除く・和らげる"]],
+"rely":[["rely on ~", "〜に頼る"]],
+"remark":[["remark on ~", "〜について述べる"]],
+"remind":[["remind A of B", "AにBを思い出させる"],["remind A to do", "Aに〜するよう思い出させる"]],
+"remove":[["remove A from B", "AをBから取り除く"]],
+"replace":[["replace A with B", "AをBと取り替える"]],
+"request":[["at the request of ~", "〜の要請で"],["make a request", "要請する"]],
+"research":[["do research on ~", "〜を研究する"]],
+"resist":[["resist ~ing", "〜するのを我慢する・抵抗する"]],
+"resort":[["resort to ~", "〜に訴える・頼る"],["last resort", "最後の手段"]],
+"respect":[["with respect to ~", "〜に関して"],["in every respect", "あらゆる点で"]],
+"respond":[["respond to ~", "〜に反応・応答する"]],
+"responsible":[["be responsible for ~", "〜に責任がある"]],
+"result":[["as a result", "その結果"],["result in ~", "〜という結果になる"],["result from ~", "〜から生じる"]],
+"retire":[["retire from ~", "〜を引退する"]],
+"revenge":[["take revenge on ~", "〜に復讐する"]],
+"reward":[["as a reward for ~", "〜の報酬として"]],
+"risk":[["at risk", "危険にさらされて"],["take a risk", "危険を冒す"]],
+"rob":[["rob A of B", "AからBを奪う"]],
+"role":[["play a role in ~", "〜で役割を果たす"]],
+"rule":[["as a rule", "概して"],["rule out ~", "〜を除外する"]],
+"run":[["run out of ~", "〜を使い果たす"],["run into ~", "〜に偶然出会う"],["run over ~", "〜をひく"],["in the long run", "長い目で見れば"]],
+"satisfy":[["be satisfied with ~", "〜に満足している"]],
+"save":[["save up", "貯金する"],["save A from B", "AをBから救う"]],
+"search":[["search for ~", "〜を探す"],["in search of ~", "〜を探して"]],
+"seek":[["seek to do", "〜しようとする"]],
+"service":[["be of service to ~", "〜の役に立つ"],["at one's service", "ご用命に応じます"]],
+"shame":[["be a shame", "残念である"],["put ~ to shame", "〜を恥ずかしがらせる"]],
+"share":[["share A with B", "AをBと分け合う"]],
+"sight":[["at first sight", "一目で"],["catch sight of ~", "〜を見かける"],["lose sight of ~", "〜を見失う"]],
+"similar":[["be similar to ~", "〜に似ている"]],
+"skill":[["have skill in ~", "〜の技術がある"]],
+"sort":[["sort of ~", "いくぶん・〜のようなもの"],["all sorts of ~", "あらゆる種類の〜"]],
+"sound":[["sound like ~", "〜のように聞こえる"]],
+"specialize":[["specialize in ~", "〜を専門とする"]],
+"spirit":[["in spirit", "精神的には"],["high spirits", "上機嫌"]],
+"standard":[["up to standard", "基準に達して"],["standard of living", "生活水準"]],
+"stare":[["stare at ~", "〜をじっと見つめる"]],
+"state":[["in a state of ~", "〜の状態で"]],
+"stick":[["stick to ~", "〜に固執する・守る"]],
+"stock":[["in stock", "在庫があって"],["out of stock", "在庫切れで"],["take stock of ~", "〜を評価する"]],
+"stress":[["under stress", "ストレスを受けて"],["lay stress on ~", "〜を強調する"]],
+"strict":[["be strict with ~", "〜に厳しい"]],
+"struggle":[["struggle to do", "〜しようと努力する"],["struggle with ~", "〜と格闘する"]],
+"subject":[["be subject to ~", "〜を受けやすい・従う"],["subject A to B", "AにBを受けさせる"]],
+"submit":[["submit to ~", "〜に服従する"],["submit A to B", "AをBに提出する"]],
+"succeed":[["succeed in ~ing", "〜することに成功する"],["succeed to ~", "〜を継ぐ"]],
+"suffer":[["suffer from ~", "〜に苦しむ"]],
+"suggest":[["suggest ~ing", "〜することを提案する"]],
+"sum":[["in sum", "要するに"],["sum up ~", "〜を要約する"]],
+"superior":[["be superior to ~", "〜より優れている"]],
+"supply":[["supply A with B", "AにBを供給する"]],
+"suppose":[["be supposed to do", "〜することになっている"]],
+"survey":[["conduct a survey", "調査を行う"]],
+"survive":[["survive on ~", "〜で生き延びる"]],
+"suspect":[["suspect A of B", "AにBの疑いをかける"]],
+"talent":[["have a talent for ~", "〜の才能がある"]],
+"tend":[["tend to do", "〜しがちである"]],
+"term":[["in terms of ~", "〜の観点から"],["in the long term", "長期的には"]],
+"theory":[["in theory", "理論上は"]],
+"thought":[["give thought to ~", "〜をよく考える"],["on second thought", "考え直して"],["lost in thought", "考えにふけって"]],
+"threat":[["under threat", "脅威にさらされて"],["pose a threat to ~", "〜に脅威を与える"]],
+"track":[["keep track of ~", "〜を把握し続ける"],["lose track of ~", "〜を見失う"],["on the right track", "正しい方向に進んで"]],
+"trade":[["trade in ~", "〜を商う"],["trade A for B", "AをBと交換する"]],
+"traffic":[["traffic jam", "交通渋滞"]],
+"translate":[["translate A into B", "AをBに翻訳する"]],
+"treat":[["treat A as B", "AをBとして扱う"],["treat A to B", "AにBをおごる"]],
+"trial":[["on trial", "試しに・裁判中で"]],
+"trust":[["trust in ~", "〜を信頼する"]],
+"vain":[["in vain", "むだに"]],
+"value":[["of value", "価値のある"],["place value on ~", "〜を重視する"]],
+"vary":[["vary from A to B", "AからBまでさまざまである"],["vary with ~", "〜によって変わる"]],
+"view":[["in view of ~", "〜を考慮して"],["point of view", "視点・見方"]],
+"vote":[["vote for ~", "〜に投票する"],["vote against ~", "〜に反対票を投じる"]],
+"wait":[["wait for ~", "〜を待つ"],["wait on ~", "〜に仕える・給仕する"]],
+"warn":[["warn A of B", "AにBを警告する"],["warn A not to do", "Aに〜しないよう警告する"]],
+"waste":[["waste time on ~", "〜に時間を浪費する"]],
+"weight":[["put on weight", "太る"],["carry weight", "重み・影響力がある"]],
+"willing":[["be willing to do", "進んで〜する"]],
+"wonder":[["wonder if ~", "〜かどうかと思う"],["no wonder", "〜なのも当然だ"]],
+"worth":[["be worth ~ing", "〜する価値がある"]],
+"yield":[["yield to ~", "〜に屈する・道を譲る"]]
+};
+/* カード裏面・クイズ解答・一覧の類義語/反対語の下に出す「★ イディオム」行 */
+function idiomRowHtml(word, listMode){
+  const bk = word._src || curBook;
+  if(bk !== 'teppeki' && bk !== 'target') return '';
+  const list = IDIOMS[String(word.en || '').toLowerCase()];
+  if(!list || !list.length) return '';
+  const chips = list.map(p => `<span class="badge badge-idiom">${escA(p[0])}（${escA(p[1])}）</span>`).join('');
+  return listMode
+    ? '<div class="lst-badges"><span class="related-label">★ イディオム</span><div class="badges">' + chips + '</div></div>'
+    : `<div class="related-row"><span class="related-label">★ イディオム</span><div class="badges">${chips}</div></div>`;
+}
+
 function renderCard(){
   stopMorse();
   updateMorsePlayBtns();
@@ -4389,6 +4751,7 @@ function renderCard(){
   if(word.ant){
     html += `<div class="related-row"><span class="related-label">↔ 反対語</span><div class="badges">${badgeGroupsHtml(word.ant, 'badge-ant')}</div></div>`;
   }
+  html += idiomRowHtml(word);
   related.innerHTML = html;
 
   updateLearnedBtns();
@@ -4672,6 +5035,7 @@ function finishQuizQuestion(pickedBtn){
   if(word.ant){
     html += `<div class="related-row"><span class="related-label">↔ 反対語</span><div class="badges">${badgeGroupsHtml(word.ant, 'badge-ant')}</div></div>`;
   }
+  html += idiomRowHtml(word);
   related.innerHTML = html;
 
   updateQuizRing();
@@ -7494,6 +7858,7 @@ function detailHtml(w){
   if(curBook === 'coffee' && w.why) extra += '<div class="lst-ex ex-etym">💡 なぜこの味？ ' + escA(w.why) + '</div>';
   if(w.syn) extra += '<div class="lst-badges"><span class="related-label">= 類義語</span><div class="badges">' + badgeGroupsHtml(w.syn, 'badge-syn') + '</div></div>';
   if(w.ant) extra += '<div class="lst-badges"><span class="related-label">↔ 反対語</span><div class="badges">' + badgeGroupsHtml(w.ant, 'badge-ant') + '</div></div>';
+  extra += idiomRowHtml(w, true);
   return extra
     + '<div class="lst-meta">' + escA(meta)
     + (badge ? ' <span class="lst-imp">' + escA(badge) + '</span>' : '')
