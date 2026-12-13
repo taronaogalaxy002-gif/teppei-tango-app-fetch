@@ -3632,7 +3632,7 @@ const PREP_TERMS = {
    "交換・価格",
    "理由・原因",
    "賛成・支持",
-   "制限・評価・出発"
+   "制限・評価・目的地"
   ],
   "note": ""
  },
@@ -3715,8 +3715,8 @@ const PREP_TERMS = {
    "枯渇・消滅",
    "解明",
    "公表・分配",
-   "動機・感情の出どころ",
-   "欠乏・範囲外"
+   "動機・感情の出どころ（out of）",
+   "欠乏・範囲外（out of）"
   ],
   "note": "句動詞の粒子として働くことが多い"
  },
@@ -3746,7 +3746,7 @@ const PREP_TERMS = {
   "schema": "BELOW UNDER PRESSURE",
   "vec": [
    "下方",
-   "未満・以下",
+   "未満",
    "支配・条件・圧力下"
   ],
   "note": ""
@@ -3906,7 +3906,7 @@ const PREP_TERMS = {
   "schema": "FROM A POINT TO NOW",
   "vec": [
    "〜以来",
-   "理由"
+   "理由（接続詞）"
   ],
   "note": ""
  },
@@ -4067,7 +4067,7 @@ const PREP_TERMS = {
   "note": ""
  },
  "beneath": {
-  "core": "underの硬い形",
+  "core": "主に下方・格下を表す硬い表現",
   "schema": "FORMAL UNDER",
   "vec": [
    "下方",
@@ -4076,7 +4076,7 @@ const PREP_TERMS = {
   "note": ""
  },
  "underneath": {
-  "core": "真下に隠れて",
+  "core": "下側に覆われて",
   "schema": "UNDERNEATH",
   "vec": [
    "真下",
@@ -4085,7 +4085,7 @@ const PREP_TERMS = {
   "note": ""
  },
  "upon": {
-  "core": "onの格式形",
+  "core": "接触・到達を表す硬い表現",
   "schema": "FORMAL ON",
   "vec": [
    "接触・到達（格式）"
@@ -4118,7 +4118,7 @@ const PREP_TERMS = {
   "note": "分詞由来の前置詞"
  },
  "including": {
-  "core": "分詞由来前置詞",
+  "core": "集合の中に含める",
   "schema": "PARTICIPLE PREPOSITION",
   "vec": [
    "〜を含めて"
@@ -4130,7 +4130,7 @@ const PREP_TERMS = {
   "schema": "OPPOSITE SIDE",
   "vec": [
    "向かい側",
-   "反対"
+   "反対側"
   ],
   "note": ""
  },
@@ -4138,7 +4138,8 @@ const PREP_TERMS = {
   "core": "群前置詞：〜によると",
   "schema": "COMPLEX PREPOSITION",
   "vec": [
-   "情報源への到達"
+   "情報源への到達",
+   "準拠（〜に従って）"
   ],
   "note": "to＝到達点（情報源に到達して引く）"
  },
@@ -4186,7 +4187,7 @@ const PREP_TERMS = {
   "core": "群前置詞：〜のおかげで",
   "schema": "COMPLEX PREPOSITION",
   "vec": [
-   "原因（好意的）"
+   "原因（原則として好意的）"
   ],
   "note": "to＝到達点"
  },
@@ -4307,7 +4308,8 @@ const PREP_TERMS = {
   "schema": "COMPLEX PREPOSITION",
   "vec": [
    "容器の外への出現",
-   "欠乏・範囲外"
+   "欠乏・範囲外",
+   "動機・感情の出どころ"
   ],
   "note": "out＝外への出現、of＝部分—全体"
  }
@@ -4611,7 +4613,7 @@ const IDIOMS = {
 "attitude":[["attitude toward ~", "〜に対する態度"]],
 "attribute":[["attribute A to B", "AをBのせいにする・帰する"]],
 "authority":[["have authority over ~", "〜に対する権限がある"]],
-"available":[["be available to ~", "〜が利用できる"], ["make ~ available", "〜を利用可能にする"]],
+"available":[["be available to A", "Aが利用できる"], ["make ~ available", "〜を利用可能にする"]],
 "average":[["on average", "平均して"]],
 "avoid":[["avoid ~ing", "〜するのを避ける"]],
 "aware":[["be aware of ~", "〜に気づいている"]],
@@ -4632,7 +4634,7 @@ const IDIOMS = {
 "burst":[["burst into tears", "わっと泣き出す"], ["burst out laughing", "急に笑い出す"]],
 "bury":[["be buried in ~", "〜に没頭している；〜に埋もれている"]],
 "capable":[["be capable of ~ing", "〜する能力がある"]],
-"case":[["in case of ~", "〜の場合に備えて"], ["in any case", "いずれにせよ"], ["in that case", "その場合には"]],
+"case":[["in case of ~", "〜の場合には"], ["in any case", "いずれにせよ"], ["in that case", "その場合には"]],
 "cast":[["cast doubt on ~", "〜に疑いを投げかける"], ["cast a glance at ~", "〜をちらりと見る"]],
 "cause":[["be the cause of ~", "〜の原因である"]],
 "challenge":[["challenge A to do", "Aに〜するよう挑む"], ["rise to the challenge", "困難に立ち向かう"]],
@@ -4641,7 +4643,7 @@ const IDIOMS = {
 "charge":[["in charge of ~", "〜を担当して"], ["take charge of ~", "〜を引き受ける"], ["free of charge", "無料で"]],
 "check":[["check in", "チェックインする"], ["check out", "チェックアウトする；調べる"]],
 "cheer":[["cheer A up", "Aを元気づける"], ["cheer for ~", "〜を応援する"]],
-"circumstance":[["under the circumstances", "そのような状況では"], ["in no circumstances", "決して〜ない"]],
+"circumstance":[["under the circumstances", "そのような状況では"], ["under no circumstances", "決して〜ない"]],
 "claim":[["claim to do", "〜だと主張する"]],
 "combine":[["combine A with B", "AをBと組み合わせる"]],
 "comfort":[["in comfort", "快適に"], ["take comfort in ~", "〜に慰めを見出す"]],
@@ -4689,7 +4691,7 @@ const IDIOMS = {
 "crucial":[["be crucial to ~", "〜にとって極めて重要である"]],
 "cure":[["cure A of B", "AのB（病気）を治す"]],
 "curious":[["be curious about ~", "〜について知りたがっている"]],
-"custom":[["be accustomed to ~ing", "〜するのに慣れている"]],
+"custom":[["be one's custom to do", "〜するのが習慣である"]],
 "damage":[["do damage to ~", "〜に損害を与える"], ["damage to ~", "〜への損害"]],
 "dare":[["dare to do", "思い切って〜する"], ["How dare you ~!", "よくも〜できるな"]],
 "deal":[["deal with ~", "〜を扱う・対処する"], ["a great deal of ~", "大量の〜"]],
@@ -4765,7 +4767,7 @@ const IDIOMS = {
 "expose":[["expose A to B", "AをBにさらす"], ["be exposed to ~", "〜にさらされている"]],
 "express":[["express oneself", "自分の考えを表す"], ["express A in words", "Aを言葉で表す"]],
 "extend":[["extend to ~", "〜に及ぶ"], ["extend A to B", "AをBに差し伸べる・伝える"]],
-"extent":[["to some extent", "ある程度"], ["to the extent that ~", "〜するほど"]],
+"extent":[["to some extent", "ある程度"], ["to the extent that ~", "〜する範囲・程度で"]],
 "fail":[["fail to do", "〜できない・し損なう"], ["without fail", "必ず"]],
 "faith":[["have faith in ~", "〜を信じている"], ["in good faith", "誠意を持って"]],
 "familiar":[["be familiar with ~", "〜をよく知っている"], ["be familiar to ~", "〜によく知られている"]],
@@ -4800,11 +4802,11 @@ const IDIOMS = {
 "graduate":[["graduate from ~", "〜を卒業する"]],
 "grain":[["take ~ with a grain of salt", "〜を割り引いて聞く"]],
 "grant":[["take ~ for granted", "〜を当然と思う"], ["grant A B", "AにBを与える・認める"]],
-"grasp":[["have a grasp of ~", "〜を理解している"], ["come to grips with ~", "〜に取り組む・対処する"]],
+"grasp":[["have a grasp of ~", "〜を理解している"]],
 "grateful":[["be grateful to A for B", "BのことでAに感謝している"]],
 "grief":[["come to grief", "失敗に終わる・災難に遭う"]],
-"grip":[["get a grip on ~", "〜を把握する"], ["lose one's grip", "握る力を失う"]],
-"ground":[["on the ground of ~", "〜を理由に"], ["gain ground", "優勢になる"], ["lose ground", "劣勢になる"]],
+"grip":[["get a grip on ~", "〜を把握する"], ["lose one's grip", "把握・制御できなくなる"], ["come to grips with ~", "〜に取り組む・対処する"]],
+"ground":[["on the grounds of ~", "〜を理由に"], ["gain ground", "優勢になる"], ["lose ground", "劣勢になる"]],
 "guard":[["guard A against B", "BからAを守る"], ["on guard", "警戒して"], ["off guard", "油断して"]],
 "guilty":[["be guilty of ~", "〜の罪がある"]],
 "habit":[["be in the habit of ~ing", "〜する習慣がある"], ["break a habit", "習慣をやめる"]],
@@ -4813,7 +4815,7 @@ const IDIOMS = {
 "harm":[["do more harm than good", "害の方が大きい"]],
 "hate":[["hate to do", "〜するのが嫌である"]],
 "hesitate":[["hesitate to do", "〜するのをためらう"]],
-"hire":[["hire A as B", "AをBとして雇う"], ["for hire", "賃貸で・雇われて"]],
+"hire":[["hire A as B", "AをBとして雇う"], ["for hire", "貸し出し・雇用可能で"]],
 "history":[["make history", "歴史を作る"]],
 "honor":[["in honor of ~", "〜に敬意を表して"]],
 "horizon":[["on the horizon", "間近に迫って"], ["broaden one's horizons", "視野を広げる"]],
@@ -4970,7 +4972,7 @@ const IDIOMS = {
 "prohibit":[["prohibit A from ~ing", "Aが〜するのを禁止する"]],
 "prompt":[["prompt A to do", "Aに〜するよう促す"]],
 "proportion":[["in proportion to ~", "〜に比例して"], ["out of proportion", "不釣り合いで"]],
-"propose":[["propose to do", "〜しようと提案する"]],
+"propose":[["propose ~ing", "〜することを提案する"], ["propose to do", "〜するつもりである"]],
 "prospect":[["prospect of ~ing", "〜する見込み"], ["prospects for ~", "〜の見通し"]],
 "protect":[["protect A from B", "BからAを守る"], ["protect A against B", "BからAを守る"]],
 "protest":[["protest against ~", "〜に抗議する"]],
@@ -5148,7 +5150,7 @@ const IDIOMS = {
 };
 const NOTES = {
 "abandon":["abandon A for B（Aを捨ててBへ）", "abandon oneself to〜に身を任せる"],
-"abolish":["abolishは制度・慣習を廃止。法律はrepeal"],
+"abolish":["abolishは制度・慣習を廃止。法律の廃止は通常repeal"],
 "absorb":["be absorbed in〜に夢中になる"],
 "abstain":["abstain from〜を控える・棄権する"],
 "abstract":["abstract抽象的な⇔concrete具体的な"],
@@ -5172,7 +5174,7 @@ const NOTES = {
 "adopt":["adopt採用する・養子にする。adapt適応と区別"],
 "advise":["advise A to do。名詞adviceはs発音"],
 "advocate":["advocate -ing／名詞を主張・支持する"],
-"affect":["affect動詞「影響する」。effect名詞「結果」"],
+"affect":["通常はaffectが動詞「影響する」、effectが名詞「結果」"],
 "agenda":["agenda議題。現在は単数扱いが普通"],
 "agree":["agree with人・意見、agree to提案", "agree on決定事項、agree to do"],
 "alike":["be／look alike似ている。likely〜しそうと区別"],
@@ -5188,7 +5190,7 @@ const NOTES = {
 "anxious":["be anxious to do切望する", "be anxious about〜を心配する"],
 "appear":["appear to do〜のように見える", "It appears that〜らしい"],
 "appetite":["appetite for〜への食欲・欲求"],
-"approach":["approachは他動詞。approach to〜としない"],
+"approach":["動詞approachは他動詞（toをつけない）。名詞ではapproach to〜"],
 "appropriate":["appropriate for／to〜に適した"],
 "approve":["approve of〜に賛成する", "approve計画などを承認する（他動詞）"],
 "arise":["arise from〜から生じる。arouse引き起こすと区別"],
@@ -5203,7 +5205,7 @@ const NOTES = {
 "attach":["attach A to Bを取り付ける", "be attached to〜に愛着がある"],
 "attend":["attendは他動詞で出席する", "attend to〜の世話をする・注意する"],
 "attract":["attract A to Bを引きつける", "be attracted to〜に引かれる"],
-"attribute":["attribute A to B（AをBのせいにする）"],
+"attribute":["attribute A to B（AをBに帰する・Bのせいにする）"],
 "authentic":["authentic本物の。genuineも本物の"],
 "authority":["authorities当局（複数形）", "authority over〜に対する権限"],
 "avoid":["avoid -ing〜するのを避ける"],
@@ -5227,7 +5229,7 @@ const NOTES = {
 "capital":["capital首都・資本・大文字", "capitol議事堂と区別"],
 "castle":["castle城、tは黙字"],
 "cattle":["cattle牛は複数扱い。a head of cattle1頭"],
-"cause":["cause A to do Aに〜させる", "cause of〜の原因、cause for〜の理由"],
+"cause":["cause A to do Aに〜させる", "cause of〜の原因。cause for concern心配の種"],
 "challenge":["challenge A to do Aに〜するよう挑む", "a challenge to〜への挑戦"],
 "chance":["chance to do／of -ing〜する機会", "by chance偶然に"],
 "charge":["charge A with B AをBで告発する", "charge A for B Bの料金をAに請求"],
@@ -5254,7 +5256,7 @@ const NOTES = {
 "considerable":["considerableかなりの", "considerate思いやりのあると区別"],
 "considerate":["considerate思いやりのある", "considerableかなりのと区別"],
 "consist":["consist of〜から成る", "consist in本質は〜にある"],
-"contact":["contactは他動詞。contact with名詞で接触"],
+"contact":["contactは他動詞。名詞ではmake contact with〜"],
 "contribute":["contribute to -ing／名詞〜に貢献する", "contribute A to B AをBに寄付する"],
 "convenient":["convenient for〜に便利な", "It is convenient for A to do"],
 "council":["council議会・評議会", "counsel助言・弁護士と区別"],
@@ -5296,7 +5298,7 @@ const NOTES = {
 "drought":["drought干ばつ、発音ドラウト"],
 "eager":["be eager to do〜したがっている", "be eager for〜を切望する"],
 "economy":["economy経済・節約。economic経済の", "economical経済的な・節約の"],
-"effect":["effect名詞「結果」。affect動詞「影響する」", "have an effect on〜に影響する"],
+"effect":["通常はeffectが名詞「結果」、affectが動詞「影響する」", "have an effect on〜に影響する"],
 "efficient":["efficient効率的な。efficiency効率"],
 "embarrass":["embarrass恥ずかしがらせる。r2つs2つ"],
 "eminent":["eminent著名な。imminent差し迫ったと区別"],
@@ -5358,7 +5360,7 @@ const NOTES = {
 "latter":["latter後者。former前者と対", "laterもっと遅くと区別"],
 "lay":["lay-laid-laid置く（他動詞）", "lie横たわる・うそと区別"],
 "lead":["lead-led-led導く。lead鉛は発音レッド", "lead to -ing／名詞〜につながる"],
-"leave":["leave-left-left去る・残す", "leave A to do Aに〜させる"],
+"leave":["leave-left-left去る・残す", "leave A to do Aに〜するのを任せる"],
 "lend":["lend-lent-lent貸す", "borrow借りると逆方向"],
 "license":["license免許（米名詞・動詞）", "licenceは英名詞、licenseは英動詞"],
 "lie":["lie-lay-lain横たわる", "lie-lied-liedうそをつく"],
@@ -5375,7 +5377,7 @@ const NOTES = {
 "media":["mediaはmediumの複数形として扱う"],
 "mention":["mentionは他動詞。mention about〜としない"],
 "merchandise":["merchandise商品は不可算"],
-"minute":["minute分・微小な（発音マイニュート）"],
+"minute":["minute分はミニット、微小なはマイニュート"],
 "moral":["moral道徳の・教訓。morale士気と区別"],
 "muscle":["muscle筋肉、scはsの発音"],
 "necessary":["necessary必要な、c1つs2つ", "It is necessary that S 原形"],
@@ -5422,7 +5424,7 @@ const NOTES = {
 "pronounce":["pronounce発音する・宣言する"],
 "pronunciation":["pronunciation発音"],
 "prophet":["prophet預言者。profit利益と区別"],
-"propose":["propose -ing／that S 原形を提案する", "propose to do〜しようと提案する"],
+"propose":["propose -ing／that S 原形を提案する", "propose to do〜するつもりである"],
 "provide":["provide A with B AにBを供給する", "provide B for A BをAに供給する"],
 "psychology":["psyche心＋logy学問＝心理学、pは黙字"],
 "qualify":["qualify for〜の資格を得る", "qualify A as B AにBの資格を与える"],
@@ -5460,7 +5462,7 @@ const NOTES = {
 "sensitive":["sensitive to〜に敏感な", "sensible分別のあると区別"],
 "similar":["similar to〜に似ている"],
 "stationary":["stationary静止した", "stationery文房具と区別"],
-"stuff":["stuff物・詰めるは不可算"],
+"stuff":["stuff物は不可算（動詞は詰める）"],
 "substitute":["substitute A for B Bの代わりにAを使う", "replace B with Aと逆"],
 "subtle":["subtle微妙な、bは黙字"],
 "suffer":["suffer from〜で苦しむ"],
@@ -5468,7 +5470,7 @@ const NOTES = {
 "suggest":["suggest -ing〜を提案する", "suggest that S (should) 原形"],
 "supply":["supply A with B AにBを供給する", "supply B to／for A"],
 "suppose":["suppose that〜と思う・仮定する", "be supposed to do〜することになっている"],
-"survive":["survive生き残る・〜より長生きする（他動詞）"],
+"survive":["survive生き残る（自動詞）／〜より長生きする（他動詞）"],
 "suspicious":["suspicious of／about〜を疑う", "conspicuous目立つと区別"],
 "sword":["sword剣、wは黙字"],
 "tend":["tend to do〜する傾向がある"],
