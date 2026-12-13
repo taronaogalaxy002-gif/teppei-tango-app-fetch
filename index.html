@@ -2516,7 +2516,11 @@ const state = {
 /* ================= 保存(設定・範囲・覚えたチェック) ================= */
 const SAVE_KEY = 'tango_fc_v1';
 let saved = {book:'teppeki', theme:null, direction:null, order:'shuffle', showPri:true, sections:{}, learned:{}, weak:{}};
-try{ const p = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if(p && typeof p === 'object') saved = Object.assign(saved, p); }catch(e){}
+try{ const p = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if(p && typeof p === 'object' && !Array.isArray(p)) saved = Object.assign(saved, p); }catch(e){}
+/* 破損・引き継ぎデータで null/配列/文字列になっているオブジェクト型フィールドを戻す
+   （配列だと名前付きプロパティがJSON保存で消え、nullだと初期化が例外で止まる） */
+['sections','learned','weak'].forEach(k=>{ if(!saved[k] || typeof saved[k] !== 'object' || Array.isArray(saved[k])) saved[k] = {}; });
+['streak','rank','tree'].forEach(k=>{ if(saved[k] != null && (typeof saved[k] !== 'object' || Array.isArray(saved[k]))) delete saved[k]; });
 function persist(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(saved)); }catch(e){} try{ if(window.__actSyncSoon) window.__actSyncSoon(); }catch(e){} }
 
 /* ================= 連続記録(ストリーク) =================
@@ -2535,8 +2539,11 @@ function renderStreak(){
 }
 function touchStreak(){
   const now = Date.now();
-  if(!saved.streak || typeof saved.streak !== 'object') saved.streak = {n: 0, last: 0, day: null};
+  if(!saved.streak || typeof saved.streak !== 'object' || Array.isArray(saved.streak)) saved.streak = {n: 0, last: 0, day: null};
   const s = saved.streak;
+  s.n = Number.isFinite(s.n) ? Math.max(0, Math.floor(s.n)) : 0;
+  s.last = Number.isFinite(s.last) ? s.last : 0;
+  if(typeof s.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s.day)) s.day = null;
   if(s.last && now - s.last > STREAK_LIMIT_MS) s.n = 0; /* 24時間あけたら途切れる */
   const today = streakDateStr(new Date(now));
   if(s.day !== today){
@@ -2583,27 +2590,86 @@ function nextRankIdx(curIdx, total){
 const Rank = {
   data(){
     if(!saved.rank || typeof saved.rank !== 'object') saved.rank = {week: null, idx: 0, totals: {}, diagWeek: null, diagCount: 0};
-    return saved.rank;
+    const R = saved.rank;
+    /* 旧形式・破損・引き継ぎデータで欠けていても落ちないよう正規化する
+       （totals欠落で例外→ティッカー等が止まり、ランクが更新されなくなるのを防ぐ） */
+    if(!R.totals || typeof R.totals !== 'object' || Array.isArray(R.totals)) R.totals = {};
+    R.idx = Number.isFinite(R.idx) ? Math.min(RANKS.length - 1, Math.max(0, Math.floor(R.idx))) : 0;
+    if(!Number.isFinite(R.diagCount) || R.diagCount < 0) R.diagCount = 0;
+    if(R.adBonus != null && (!Number.isFinite(R.adBonus) || R.adBonus < 0)) R.adBonus = 0;
+    return R;
   },
   ensure(){
     const R = Rank.data();
     const cur = mondayStr(new Date());
+    const oldDiagAllowance = RANKS[R.idx].diag;
+    const idxBeforeJudge = R.idx;
     if(R.week !== cur){
       const prev = new Date(); prev.setDate(prev.getDate() - 7);
-      R.idx = nextRankIdx(R.idx, R.totals[mondayStr(prev)] || 0);
+      const lastKey = mondayStr(prev);
+      /* 保存週から今週まで、経過した週ごとに1回ずつ判定する。
+         （数週間開かなかった場合、直前週の0だけで判定すると
+           昇格分が消えたり降格が1回分しか進まなかったりするため） */
+      const weekMs = 7 * 24 * 3600 * 1000;
+      const savedMs = (typeof R.week === 'string') ? new Date(R.week + 'T00:00:00').getTime() : NaN;
+      const curMs = new Date(cur + 'T00:00:00').getTime();
+      if(Number.isFinite(savedMs) && savedMs < curMs){
+        let steps = Math.round((curMs - savedMs) / weekMs);
+        let keyMs = savedMs;
+        while(steps > 0){
+          const key = streakDateStr(new Date(keyMs));
+          R.idx = nextRankIdx(R.idx, Number(R.totals[key]) || 0);
+          keyMs += weekMs; steps--;
+          if(R.idx === 0 && steps > 0){
+            /* ブロンズで学習量0の週が続くなら以降もブロンズのまま。
+               ただし totals に記録のある週だけは判定する */
+            const restKeys = Object.keys(R.totals).filter(k => {
+              const ms = new Date(k + 'T00:00:00').getTime();
+              return Number.isFinite(ms) && ms >= keyMs && ms < curMs && (Number(R.totals[k]) || 0) > 0;
+            }).sort();
+            if(!restKeys.length) break;
+            keyMs = new Date(restKeys[0] + 'T00:00:00').getTime();
+            steps = Math.round((curMs - keyMs) / weekMs);
+          }
+        }
+      }else if(!(Number.isFinite(savedMs) && savedMs > curMs)){
+        /* 初回・週キー不正: 直前週の記録があればそれで判定（従来通り）。
+           保存週が未来（端末時計のずれ等）のときは判定せず週キーだけ直す */
+        R.idx = nextRankIdx(R.idx, Number(R.totals[lastKey]) || 0);
+      }
+      R.prevIdx = idxBeforeJudge; /* 前週分の遅延回収で維持判定をやり直すため判定前のidxを保持 */
       R.week = cur;
       const keys = Object.keys(R.totals).sort();
       while(keys.length > 4){ delete R.totals[keys.shift()]; }
       persist();
     }
-    if(R.diagWeek !== cur){ R.diagWeek = cur; R.diagCount = 0; persist(); }
+    if(R.diagWeek !== cur){
+      /* 広告の追加分は「使い切るまで残る」: 前週にランク枠を超えて使った分を差し引く。
+         差し引かないと追加分が毎週永久に上乗せされてしまう */
+      const usedBonus = Math.max(0, (R.diagCount || 0) - oldDiagAllowance);
+      R.adBonus = Math.max(0, (R.adBonus || 0) - usedBonus);
+      R.diagWeek = cur; R.diagCount = 0; persist();
+    }
     return R;
   },
-  addStudy(n){
+  addStudy(n, dayStr){
     if(!(n > 0)) return;
-    const R = Rank.data();
-    const cur = mondayStr(new Date());
-    R.totals[cur] = (R.totals[cur] || 0) + n;
+    const R = Rank.ensure();
+    let key = mondayStr(new Date());
+    if(typeof dayStr === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dayStr)){
+      const d = new Date(dayStr + 'T00:00:00');
+      if(Number.isFinite(d.getTime())) key = mondayStr(d);
+    }
+    R.totals[key] = (Number(R.totals[key]) || 0) + n;
+    /* 前週分の未送信記録が週替わり後に回収された場合、判定済みでも
+       昇格分だけは反映する（降格の遡及はしない） */
+    const prev = new Date(); prev.setDate(prev.getDate() - 7);
+    if(key === mondayStr(prev) && R.week === mondayStr(new Date())){
+      /* 昇格だけでなく、ヒステリシスで維持できたはずの降格も取り消す */
+      const base = Number.isFinite(R.prevIdx) ? R.prevIdx : R.idx;
+      const cand = Math.max(rankIdxForTotal(R.totals[key]), nextRankIdx(base, R.totals[key]));
+      if(cand > R.idx) R.idx = cand;
+    }
     persist();
   },
   idx(){ return Rank.ensure().idx; },
@@ -2698,6 +2764,7 @@ const Tree = {
   },
   add(n){
     if(!(n > 0)) return;
+    Tree.checkWither(); /* 期限を過ぎていたら先に枯らす（開きっぱなし/pending回収での延命防止） */
     const t = Tree.ensure();
     const wasWithered = !!t.withered;
     const kindBefore = t.kind;
@@ -2765,7 +2832,7 @@ const Tree = {
     bar.style.width = nx ? Math.min(100, Math.round((p - st.at) / (nx.at - st.at) * 100)) + '%' : '100%';
   },
 };
-function studyGrow(n){ Rank.addStudy(n); Tree.add(n); renderTicker(); }
+function studyGrow(n, dayStr){ Rank.addStudy(n, dayStr); Tree.add(n); renderTicker(); }
 /* ================= ホームの情報ティッカー =================
    木の下に右→左で流れるお知らせ。文面は実データ（今週の学習量・ランク・
    ゲーム残り回数・木・連続日数・苦手）から生成し、数字は実ルール通り。
@@ -2883,8 +2950,11 @@ function renderTicker(){
   const box = document.getElementById('ticker');
   if(box) box.addEventListener('click', ()=> box.classList.toggle('paused'));
   renderTicker();
-  setInterval(renderTicker, 60000);
-  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible') renderTicker(); });
+  /* 週替わり（月曜0時）を跨いで開きっぱなしでもランク・ゲーム残り回数の
+     表示が前週のままにならないよう、定期更新で診断サマリーも描き直す */
+  const refreshWeekly = ()=>{ touchStreak(); if(typeof Tree !== 'undefined') Tree.render(); renderTicker(); if(typeof updateDiagSummary === 'function') updateDiagSummary(); };
+  setInterval(refreshWeekly, 60000);
+  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible') refreshWeekly(); });
 })();
 /* コンボ演出（テストの連続正解／カードの連続「覚えた」のみ。診断には付けない） */
 function comboShow(id, n, label){
@@ -3071,7 +3141,7 @@ window.BOOK_TABS = {teppeki:'en-words', target:'en-words', systan:'en-words', ta
 let curBookTab = saved.bookTab || window.BOOK_TABS[curBook] || 'en-words';
 function applyBookTab(tab){
   if(tab === 'math' || tab === 'science') tab = 'math-sci'; /* 旧タブid（数学/理科）からの移行 */
-  if(!document.querySelector('#bookTabs .book-tab[data-tab="' + tab + '"]')) tab = (window.BOOK_TABS && window.BOOK_TABS[curBook]) || 'en-words';
+  if(!/^[a-z0-9-]+$/.test(tab || '') || !document.querySelector('#bookTabs .book-tab[data-tab="' + tab + '"]')) tab = (window.BOOK_TABS && window.BOOK_TABS[curBook]) || 'en-words';
   curBookTab = tab;
   if(saved.bookTab !== tab){ saved.bookTab = tab; persist(); }
   document.querySelectorAll('#bookTabs .book-tab').forEach(b=>b.classList.toggle('active', b.dataset.tab === tab));
@@ -3407,6 +3477,7 @@ document.getElementById('helpOverlay').addEventListener('click', (e)=>{ if(e.tar
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
+  {date:'2026-12-14', items:['週間ランクの週替わり判定を修正。数週間開かなかった場合も週ごとに判定するようになり、保存データが欠けていてもランク表示が止まらなくなった。前週分の未送信記録が週替わり後に回収されたときは昇格分も反映される','履歴の週合計からB’z発売日当て（生き残り数）を除外し、前置詞穴埋めも学習量に数えるようにして、履歴のランク色と自分のランクの集計を揃えた','月曜0時を跨いで開きっぱなしでも、ランクとゲーム残り回数の表示が自動で更新されるようになった','ゲーム回数のバグを修正。広告の追加分が毎週永久に上乗せされていた問題、フラッシュ計算・前置詞穴埋めで「もう一度」から回数制限を迂回できた問題、途中終了で回数が減っていた問題を直した','暗算ゲームの問題文の表記（+ -16 や + 0x など）を整えた','引き継ぎコードが勝手に変わる競合、同期の取りこぼし、木の枯れ判定を開きっぱなしで回避できてしまう問題など、全体のデバッグで見つけた不具合をまとめて修正']},
   {date:'2026-12-13', items:['ホーム画面で下に引っ張るリロード（pull-to-refresh）ができるように修正。お知らせの流れる文字もさらにゆっくりにしました','ホーム画面を整理。ゲーム欄はタップで開く折りたたみ式になり、更新履歴は日付ごとに折りたたみ表示、広告は出題範囲の上へ移動、お知らせの流れる速度もゆっくりにしました','B\'z発売日当てで年月日ぴったりの完全正解をすると、卵が100個増えるようになった（上限なし）','画面からはみ出しているのにスクロールできない問題を修正。全ての画面で、はみ出す場合はスクロールできるようになりました','補足を大幅拡充。★イディオムは鉄壁474語・ターゲット1900 459語・単熟語EX 94語・シス単426語に、新しく「📝 補足」（用法の注意・コロケーション・紛らわしい語との違い等）を鉄壁260語・ターゲット1900 235語・単熟語EX 96語・シス単247語に追加。対象はこの4冊で、カード裏面では折りたたみ表示（タップで開閉、カードはめくれません）','カードのタップ／スクロール判定を改善。タップは今まで通り優先しつつ、縦に大きく動かしたときはスクロールとして扱ってカードがめくれないようにした。カードを替えたときスクロール位置も先頭に戻ります','アカウント引き継ぎコード（数字4桁）を追加。「名前を変える」画面に自分のコードが表示され、別端末で入力すると名前・ランク・木などの記録を引き継げます。勉強記録の人物識別はコードが主キーになり、名前を変えても履歴は同じ人物として続きます（名前が同じでもコードが違えば別人）','背景に週間ランクの柄を追加。ブロンズはほぼ無地で、ランクが上がるほど少しずつ豪華になります（シルバー=ドット、ゴールド=金色の格子、プラチナ=ダイヤ柄、マスター=紫の光＋ダイヤ柄）','ホームの育成の木の下に、右から左へ流れるお知らせを追加。昇格・ランク維持まであと何語か、ゲームの残り回数、木の成長などを今の記録から計算して表示します（タップで一時停止）','週間ランクの降格ルールを変更。ゴールド以上は、1個下のランクの基準を割ったときだけ降格するようになった（例：ゴールドは週350未満でシルバーへ。ブロンズ・シルバーは今まで通り）','「鉄壁」と「ターゲット1900」のカード裏面（クイズの解答・一覧にも）に、重要イディオムを「★ イディオム（意味）」で表示するようになった（鉄壁293語・ターゲット1900 270語に収録）','ホームのゲーム欄に「麻雀何切る」への外部リンク（↗）を追加。新しいタブで開きます。ゲーム回数は消費しません']},
   {date:'2026-12-12', items:['「暗算ゲーム」を追加（1回20問。因数分解・まる桁のかけ算・多項式の割り算の余り・2桁×2桁・平方数・分数・対数などからランダム出題、電卓風キーで入力）','全てのゲームで全問正解（満点）だった回は、週のゲーム回数を消費しないようになった','広告の残り秒数を大きく見やすく表示するようにした（上部に固定表示＋進み具合バー付き）','前置詞穴埋めゲームの解説・結果復習と「熟語ターゲット1000」カード裏面・一覧で、その句の前置詞が何の用法かをマークするようにした（用法ベクトルの番号に丸＋「今回の用法」表示、全695問分類済み。固定表現はその旨を表示）','前置詞穴埋めゲームの解説と「熟語ターゲット1000」カード裏面・一覧に、前置詞のコアイメージ（日本語名＋英語スキーマ名）と用法ベクトルを表示するようにした']},
   {date:'2026-12-10', items:['育成の木が「木」段階（2,000pt）まで育ったら、枯れるまでの猶予が5日から10日に延びるようになった（サンゴも同じ段階から10日）','育成の木が完成したら1本としてカウントされ、完成した木は枯れなくなった。次はサンゴを育てて、完成したらまた木、と交互に育てられます','みんなの勉強記録の「名前を変える」の横に「？」ボタンを追加。押すとランク・ゲーム回数・育成の木などユーザー設定の解説が表示されます','ホームのゲーム欄に「英文法ブロック工房」への外部リンク（↗）を追加。新しいタブで開きます','「重要古文単語315」に「共テレベルのみ表示」を追加。優先度：高★★★の112語だけに絞れます（カード・テスト・一覧に反映）','新しい本「LaTeX関数」（文書構造・数式記号・行列・表と図・参照・マクロなど主要コマンド106項目）を情報ジャンルに追加','情報系の本（情報・Python・HTML・Excel関数・モールス信号）のカード裏面を見やすく整えた（説明は左寄せ、書式・例は見出し付き、コードは色帯、出力は→で表示。クイズの解答と一覧にも反映）','ジャンルを再編。「数学」と「理科」を「数学・理科」にまとめ、新しく「情報」ジャンルを作って「情報」「モールス信号」を移しました', '新しい本「Python」（共テ基礎41項目＋発展53項目）を情報ジャンルに追加。「共テレベルのみ」で基礎だけに絞れます。randintは両端を含む、rangeは終端を含まないなど、境界の注意も明記しています', '新しい本「HTML」（主要タグ・属性など73項目）を情報ジャンルに追加', '新しい本「Excel関数」（Excel・Googleスプレッドシート共通中心、基本30項目＋発展62項目）を情報ジャンルに追加。「共テレベルのみ」で基本だけに絞れます']},
@@ -6510,16 +6581,32 @@ const Act = {
   snapshot(){
     const d = JSON.parse(JSON.stringify(saved));
     delete d.actLastSeen;
+    /* 未送信分は端末ローカル。同期すると引き継ぎ先でも回収されて二重計上になる */
+    delete d.pendingCard; delete d.pendingQuiz; delete d.pendingDiag;
     return d;
   },
-  async claimCode(){
+  _claimPromise: null,
+  claimCode(){
+    /* 同時実行を直列化する。並行insertが片方409になると確保済みコードを
+       引き直してしまうため、実行中は同じPromiseを返す */
+    if(Act._claimPromise) return Act._claimPromise;
+    Act._claimPromise = Act._claimCodeOnce().finally(()=>{ Act._claimPromise = null; });
+    return Act._claimPromise;
+  },
+  async _claimCodeOnce(){
     /* 初回だけ insert でコードを確保する。既に使われていたら（409）引き直す */
     for(let i = 0; i < 6 && !saved.codeClaimed; i++){
+      const code = Act.code();
       try{
         const res = await fetch(SB_URL + '/rest/v1/user_saves', {method:'POST', headers: Act.headers(),
-          body: JSON.stringify({code: Act.code(), data: Act.snapshot(), updated_at: new Date().toISOString()})});
-        if(res.ok){ saved.codeClaimed = true; persist(); Act.paintTransfer(); return true; }
+          body: JSON.stringify({code: code, data: Act.snapshot(), updated_at: new Date().toISOString()})});
+        if(res.ok){
+          if(saved.transferCode === code){ saved.codeClaimed = true; persist(); Act.paintTransfer(); }
+          return true;
+        }
         if(res.status === 409){
+          /* 引き継ぎ等でコードが変わっていたら引き直さない */
+          if(saved.transferCode !== code || saved.codeClaimed) return !!saved.codeClaimed;
           saved.transferCode = String(1000 + Math.floor(Math.random() * 9000));
           persist(); Act.paintTransfer();
           continue;
@@ -6534,15 +6621,22 @@ const Act = {
     if(!Act.enabled || Act._syncTimer) return;
     Act._syncTimer = setTimeout(()=>{ Act._syncTimer = null; Act.syncSave(); }, 8000);
   },
+  _syncPending: false,
   async syncSave(){
-    if(!Act.enabled || Act._syncing) return false;
+    if(!Act.enabled) return false;
+    if(Act._syncing){ Act._syncPending = true; return false; } /* 実行中の変更は完了後に再送 */
     Act._syncing = true;
     try{
-      if(!saved.codeClaimed && !(await Act.claimCode())) return false;
-      const res = await fetch(SB_URL + '/rest/v1/user_saves', {method:'POST',
-        headers: Object.assign({}, Act.headers(), {Prefer: 'resolution=merge-duplicates'}),
-        body: JSON.stringify({code: Act.code(), data: Act.snapshot(), updated_at: new Date().toISOString()})});
-      return res.ok;
+      let ok = false;
+      do{
+        Act._syncPending = false;
+        if(!saved.codeClaimed && !(await Act.claimCode())) return false;
+        const res = await fetch(SB_URL + '/rest/v1/user_saves', {method:'POST',
+          headers: Object.assign({}, Act.headers(), {Prefer: 'resolution=merge-duplicates'}),
+          body: JSON.stringify({code: Act.code(), data: Act.snapshot(), updated_at: new Date().toISOString()})});
+        ok = res.ok;
+      }while(Act._syncPending);
+      return ok;
     }catch(e){ return false; }
     finally{ Act._syncing = false; }
   },
@@ -6562,7 +6656,7 @@ const Act = {
       if(!res.ok){ say('引き継ぎサーバーの準備がまだできていないようです（user_savesテーブル未作成）。'); return false; }
       rows = await res.json();
     }catch(e){ say('通信に失敗しました。電波を確認してもう一度どうぞ。'); return false; }
-    if(!Array.isArray(rows) || !rows.length || !rows[0].data){ say('そのコードの記録が見つかりませんでした。'); return false; }
+    if(!Array.isArray(rows) || !rows.length || !rows[0].data || typeof rows[0].data !== 'object' || Array.isArray(rows[0].data)){ say('そのコードの記録が見つかりませんでした。'); return false; }
     const data = rows[0].data;
     const who = data.customName || data.anonName || '（名前なし）';
     if(!confirm('「' + who + '」の記録を引き継ぎます。この端末の今の記録は上書きされます。よろしいですか？')){ say('キャンセルしました。'); return false; }
@@ -6626,23 +6720,24 @@ const Act = {
     return body;
   },
   async send(body){
-    try{
-      const res = await fetch(SB_URL + '/rest/v1/activity', {method:'POST', headers: Act.headers(), body: JSON.stringify(body)});
-      if(res.ok) return true;
-      const t = await res.text().catch(()=> '');
-      /* 任意カラム（color/est/streak）がテーブル側に無い場合だけ、そのカラムを落として1回だけ再送する。
-         エラーがカラム名を示していればそのカラムだけ、示していなければ任意カラム全部を落とす */
-      const optCols = ['color', 'est', 'streak', 'uid'].filter(k => k in body);
-      const namedCols = optCols.filter(k => t.includes(k) && /column/i.test(t));
-      const badCols = namedCols.length ? namedCols : (t.includes('PGRST204') ? optCols : []);
-      if(badCols.length){
-        const retry = Object.assign({}, body);
-        badCols.forEach(k => delete retry[k]);
-        const r2 = await fetch(SB_URL + '/rest/v1/activity', {method:'POST', headers: Act.headers(), body: JSON.stringify(retry)});
-        return r2.ok;
-      }
-      return false;
-    }catch(e){ return false; }
+    /* 任意カラム（color/est/streak/uid）がテーブル側に無い場合、そのカラムを
+       落として再送する。欠けたカラムが複数あると1回では足りないため、
+       エラーが名指しするカラムを落としながら最大で任意カラム数+1回試す */
+    let cur = body;
+    for(let attempt = 0; attempt < 6; attempt++){
+      try{
+        const res = await fetch(SB_URL + '/rest/v1/activity', {method:'POST', headers: Act.headers(), body: JSON.stringify(cur)});
+        if(res.ok) return true;
+        const t = await res.text().catch(()=> '');
+        const optCols = ['color', 'est', 'streak', 'uid'].filter(k => k in cur);
+        const namedCols = optCols.filter(k => t.includes(k) && /column/i.test(t));
+        const badCols = namedCols.length ? namedCols : (t.includes('PGRST204') ? optCols : []);
+        if(!badCols.length) return false;
+        cur = Object.assign({}, cur);
+        badCols.forEach(k => delete cur[k]);
+      }catch(e){ return false; }
+    }
+    return false;
   },
   async post(kind, questions, correct, bookKey, estVal){
     if(!Act.enabled) return;
@@ -6665,25 +6760,25 @@ const Act = {
     Act._flushing = false;
   },
   /* カードの未送信分（5枚未満の持ち越し） */
-  cardCarry: 0, carryBook: null,
+  cardCarry: 0, carryBook: null, carryDay: null,
   savePendingCard(){
-    if(Act.cardBook){ saved.pendingCard = {book: Act.cardBook, n: Act.cardSeen.size + Act.cardCarry}; persist(); }
+    if(Act.cardBook){ saved.pendingCard = {book: Act.cardBook, n: Act.cardSeen.size + Act.cardCarry, day: streakDateStr(new Date())}; persist(); }
   },
   /* 前回、途中で閉じて送れなかった分を回収する */
   recoverPending(){
     const pc = saved.pendingCard;
     if(pc && pc.book && pc.n > 0){
-      if(pc.n >= 5){ Act.post('card', pc.n, 0, pc.book); studyGrow(pc.n); delete saved.pendingCard; persist(); }
-      else{ Act.cardCarry = pc.n; Act.carryBook = pc.book; }
+      if(pc.n >= 5){ Act.post('card', pc.n, 0, pc.book); studyGrow(pc.n, pc.day); delete saved.pendingCard; persist(); }
+      else{ Act.cardCarry = pc.n; Act.carryBook = pc.book; Act.carryDay = pc.day || null; }
     }
     if(saved.pendingQuiz && saved.pendingQuiz.answered > 0){
       const pq = saved.pendingQuiz; delete saved.pendingQuiz; persist();
-      Act.post('quiz', pq.answered, pq.correct, pq.book); studyGrow(pq.answered);
+      Act.post('quiz', pq.answered, pq.correct, pq.book); studyGrow(pq.answered, pq.day);
     }
     if(saved.pendingDiag && saved.pendingDiag.answered > 0){
       const pd = saved.pendingDiag; delete saved.pendingDiag; persist();
       const est = Math.round(dgCalibrate(pd.theta || 0) / 10) * 10;
-      Act.post('diag', pd.answered, pd.correct, '語彙力診断', est); studyGrow(pd.answered);
+      Act.post('diag', pd.answered, pd.correct, '語彙力診断', est); studyGrow(pd.answered, pd.day);
     }
   },
   async fetchRecent(limit){
@@ -6859,6 +6954,9 @@ const Act = {
         const key = Act.personKey(r);
         if(!(key in displayNames)) displayNames[key] = r.anon_name; /* rowsは新しい順なので最初が最新名 */
         const t = new Date(r.created_at);
+        /* B'z発売日当ての questions は「生き残り数」で学習量ではないため週合計に入れない
+           （入れると履歴のランク色だけが実態より上がって見える） */
+        if(r.kind === 'bzdate') return;
         if(t >= monday) totals[key] = (totals[key] || 0) + r.questions;
         else if(t >= lastMonday) lastTotals[key] = (lastTotals[key] || 0) + r.questions;
       });
@@ -6934,8 +7032,8 @@ window.__actSeen = (w) => {
   if(!Act.cardSeen.size){
     if(Act.cardCarry > 0 && Act.carryBook && Act.carryBook !== curBook){
       /* 前の本の未送信分が残っていたら、その本の記録として確定させる */
-      Act.post('card', Act.cardCarry, 0, Act.carryBook); studyGrow(Act.cardCarry);
-      Act.cardCarry = 0; Act.carryBook = null;
+      Act.post('card', Act.cardCarry, 0, Act.carryBook); studyGrow(Act.cardCarry, Act.carryDay);
+      Act.cardCarry = 0; Act.carryBook = null; Act.carryDay = null;
     }
     Act.cardBook = curBook;
   }
@@ -6945,12 +7043,12 @@ window.__actSeen = (w) => {
 window.__actFlush = () => {
   const n = Act.cardSeen.size + Act.cardCarry;
   const bk = Act.cardBook || Act.carryBook;
-  Act.cardSeen = new Set(); Act.cardBook = null; Act.cardCarry = 0; Act.carryBook = null;
+  Act.cardSeen = new Set(); Act.cardBook = null; Act.cardCarry = 0; Act.carryBook = null; Act.carryDay = null;
   if(n >= 5 && bk){ delete saved.pendingCard; persist(); studyGrow(n); Act.post('card', n, 0, bk); }
-  else if(n > 0 && bk){ Act.cardCarry = n; Act.carryBook = bk; saved.pendingCard = {book: bk, n: n}; persist(); }
+  else if(n > 0 && bk){ Act.cardCarry = n; Act.carryBook = bk; saved.pendingCard = {book: bk, n: n, day: streakDateStr(new Date())}; persist(); }
 };
 window.__actQuiz = (answered, correct) => { if(answered > 0){ Act.post('quiz', answered, correct, curBook); studyGrow(answered); } };
-window.__actQuizProgress = (answered, correct) => { if(answered > 0){ saved.pendingQuiz = {book: curBook, answered: answered, correct: correct}; persist(); } };
+window.__actQuizProgress = (answered, correct) => { if(answered > 0){ saved.pendingQuiz = {book: curBook, answered: answered, correct: correct, day: streakDateStr(new Date())}; persist(); } };
 window.__actRecoverQuiz = () => {
   if(saved.pendingQuiz && saved.pendingQuiz.answered > 0){
     const pq = saved.pendingQuiz; delete saved.pendingQuiz; persist();
@@ -6960,7 +7058,7 @@ window.__actRecoverQuiz = () => {
 window.__actDiag = (answered, correct, est) => { if(answered > 0){ if(saved.pendingDiag){ delete saved.pendingDiag; persist(); } Act.post('diag', answered, correct, '語彙力診断', est); studyGrow(answered); } };
 window.__actDiagProgress = () => {
   const done = Diag.qs.filter(q => q.result);
-  if(done.length){ saved.pendingDiag = {answered: done.length, correct: done.filter(q => q.result.correct).length, theta: Math.round(Diag.theta)}; persist(); }
+  if(done.length){ saved.pendingDiag = {answered: done.length, correct: done.filter(q => q.result.correct).length, theta: Math.round(Diag.theta), day: streakDateStr(new Date())}; persist(); }
 };
 Act.init();
 Tree.render();
@@ -7242,7 +7340,9 @@ function submitAnswer(){
   ansEl.classList.add(ok ? 'ok' : 'ng');
   fb.className = 'fl-feedback ' + (ok ? 'ok' : 'ng');
   fb.textContent = ok ? '○ 正解！' : '× 正解は ' + cur.ans;
+  var sess = S;
   setTimeout(function(){
+    if(S !== sess) return; /* 終了・再スタート済みなら旧タイマーは何もしない */
     S.idx++;
     if(S.idx >= S.queue.length) finishSession();
     else renderQuestion();
@@ -7290,15 +7390,15 @@ function finishSession(){
     if(typeof studyGrow === 'function') studyGrow(res.length);
   }catch(e){}
   S = null;
-  $('flRetry').addEventListener('click', function(){ startSession(); });
+  $('flRetry').addEventListener('click', function(){ if(Rank.gameRemaining() <= 0){ if(typeof openAd === 'function') openAd('flash'); return; } startSession(); });
   $('flBack').addEventListener('click', renderSetup);
 }
 
 function openFlash(){ if(Rank.gameRemaining() <= 0){ if(typeof openAd === 'function') openAd('flash'); return; } showScreen('flash'); renderSetup(); }
 var fb = $('flashBtn'); if(fb) fb.addEventListener('click', openFlash);
 var fc = $('flClose'); if(fc) fc.addEventListener('click', function(){
-  if(S && S.results && S.results.length) finishSession();
-  else if(S) renderSetup();
+  /* 途中でやめたら回数は消費しない（結果を見たいときは「設定にもどる」側の導線を使う） */
+  if(S){ S = null; renderSetup(); }
   else showScreen('settings');
 });
 })();
@@ -7316,6 +7416,7 @@ function R(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
 function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
 function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
 function sgn(n){ return n >= 0 ? ' + ' + n : ' − ' + (-n); }
+function tm(n, suf){ if(!n) return ''; var c = Math.abs(n) === 1 && suf ? '' : Math.abs(n); return (n > 0 ? ' + ' : ' − ') + c + suf; }
 function gcd(a,b){ return b ? gcd(b, a%b) : a; }
 function fracStr(n,d){ var g=gcd(Math.abs(n),Math.abs(d)); n/=g; d/=g; return d===1 ? ''+n : n+'/'+d; }
 var ROUND_N = 20;
@@ -7326,13 +7427,13 @@ var GENS = [
 { cat:'因数分解', make:function(){ var a=R(2,12); return {q:'x² − '+(a*a)+' = (x + '+a+')(x − □) の □ は ?', ans:a, calc:''+a}; } },
 { cat:'因数分解', make:function(){ var a=R(2,9), b=R(2,9); if(a===b) b++; return {q:'x² − '+(a+b)+'x + '+(a*b)+' = (x − a)(x − b) のとき、a + b = ?', ans:a+b, calc:a+'+'+b}; } },
 { cat:'因数分解', make:function(){ var a=pick([2,3,4,5,6]), b=R(2,9); return {q:(a)+'x + '+(a*b)+' = '+a+'(x + □) の □ は ?', ans:b, calc:''+b}; } },
-{ cat:'因数分解', make:function(){ var a=R(1,6), b=R(1,6); return {q:'x² + '+(2*a)+'x + '+(a*a-b*b)+' = (x + '+(a-b)+')(x + □) の □ は ?', ans:a+b, calc:a+'+'+b}; } },
+{ cat:'因数分解', make:function(){ var a=R(1,6), b=R(1,6); return {q:'x² + '+(2*a)+'x'+sgn(a*a-b*b)+' = (x'+sgn(a-b)+')(x + □) の □ は ?', ans:a+b, calc:a+'+'+b}; } },
 { cat:'まる桁のかけ算', make:function(){ var a=pick([20,30,40,50,60,70,80,90,200,300,400,600]), b=pick([20,30,40,50,60,70,80,90,200,300,400]); return {q:a+' × '+b+' = ?', ans:a*b, calc:a+'*'+b}; } },
 { cat:'まる桁のかけ算', make:function(){ var t=pick([[25,16],[25,24],[25,36],[125,8],[125,16],[50,24],[50,18],[25,48],[125,24],[15,40]]); return {q:t[0]+' × '+t[1]+' = ?', ans:t[0]*t[1], calc:t[0]+'*'+t[1]}; } },
 { cat:'まる桁のかけ算', make:function(){ var a=pick([99,98,101,102,999]), b=R(3,9); return {q:a+' × '+b+' = ?', ans:a*b, calc:a+'*'+b}; } },
-{ cat:'多項式の割り算', make:function(){ var a=R(-3,4)||2, b=R(-5,6), c=R(-6,8); var rem=a*a+b*a+c; return {q:'(x²'+sgn(b)+'x'+sgn(c)+') ÷ (x'+sgn(-a)+') の余りは ?', ans:rem, calc:'('+a+')*('+a+')+('+b+')*('+a+')+('+c+')'}; } },
-{ cat:'多項式の割り算', make:function(){ var a=R(-2,3)||1, b=R(-4,5), c=R(-5,6), d=R(-6,8); var rem=a*a*a+b*a*a+c*a+d; return {q:'(x³'+sgn(b)+'x²'+sgn(c)+'x'+sgn(d)+') ÷ (x'+sgn(-a)+') の余りは ?', ans:rem, calc:'('+a+')*('+a+')*('+a+')+('+b+')*('+a+')*('+a+')+('+c+')*('+a+')+('+d+')'}; } },
-{ cat:'多項式の割り算', make:function(){ var a=R(1,5), q=R(-4,6), r=R(-5,9); var b=q+a, c=a*q+r; return {q:'(x²'+sgn(b)+'x'+sgn(c)+') ÷ (x + '+a+') = x + □ あまり '+r+' の □ は ?', ans:q, calc:''+q}; } },
+{ cat:'多項式の割り算', make:function(){ var a=R(-3,4)||2, b=R(-5,6), c=R(-6,8); var rem=a*a+b*a+c; return {q:'(x²'+tm(b,'x')+tm(c,'')+') ÷ (x'+sgn(-a)+') の余りは ?', ans:rem, calc:'('+a+')*('+a+')+('+b+')*('+a+')+('+c+')'}; } },
+{ cat:'多項式の割り算', make:function(){ var a=R(-2,3)||1, b=R(-4,5), c=R(-5,6), d=R(-6,8); var rem=a*a*a+b*a*a+c*a+d; return {q:'(x³'+tm(b,'x²')+tm(c,'x')+tm(d,'')+') ÷ (x'+sgn(-a)+') の余りは ?', ans:rem, calc:'('+a+')*('+a+')*('+a+')+('+b+')*('+a+')*('+a+')+('+c+')*('+a+')+('+d+')'}; } },
+{ cat:'多項式の割り算', make:function(){ var a=R(1,5), q=R(-4,6), r=R(-5,9); var b=q+a, c=a*q+r; return {q:'(x²'+tm(b,'x')+tm(c,'')+') ÷ (x + '+a+') = x + □ あまり '+(r<0?'−'+(-r):r)+' の □ は ?', ans:q, calc:''+q}; } },
 { cat:'2桁×2桁', make:function(){ var a=R(12,29), b=R(11,19); return {q:a+' × '+b+' = ?', ans:a*b, calc:a+'*'+b}; } },
 { cat:'2桁×2桁', make:function(){ var a=R(21,49), b=pick([11,21,31]); return {q:a+' × '+b+' = ?', ans:a*b, calc:a+'*'+b}; } },
 { cat:'平方数・平方根', make:function(){ var n=R(11,25); return {q:n+'² = ?', ans:n*n, calc:n+'*'+n}; } },
@@ -7449,8 +7550,9 @@ function submitAnswer(){
   ansEl.classList.add(ok ? 'ok' : 'ng');
   fb.className = 'fl-feedback ' + (ok ? 'ok' : 'ng');
   fb.textContent = ok ? '○ 正解！' : '× 正解は ' + cur.ansDisp;
+  var round = AZ;
   setTimeout(function(){
-    if(!AZ) return;
+    if(AZ !== round) return; /* 終了・再スタート済みなら旧タイマーは何もしない */
     AZ.idx++;
     if(AZ.idx >= AZ.queue.length) finishRound();
     else renderQuestion();
@@ -7736,16 +7838,17 @@ function finishPrep(){
     + '<button type="button" class="start-btn" id="ppBack">ホームに戻る</button></div>';
   try{
     if(typeof Act !== 'undefined' && Act.post) Act.post('prep', res.length, correct, 'target1000');
+    if(typeof studyGrow === 'function') studyGrow(res.length); /* フラッシュ/暗算と同じく学習量に数える（履歴集計と揃える） */
   }catch(e){}
   PP = null;
-  $('ppRetry').addEventListener('click', function(){ startRound(poolCache); });
+  $('ppRetry').addEventListener('click', function(){ if(Rank.gameRemaining() <= 0){ if(typeof openAd === 'function') openAd('prep'); return; } startRound(poolCache); });
   $('ppBack').addEventListener('click', function(){ showScreen('settings'); });
 }
 
 var pb = $('prepBtn'); if(pb) pb.addEventListener('click', openPrep);
 var pc = $('ppClose'); if(pc) pc.addEventListener('click', function(){
-  if(PP && PP.results && PP.results.length) finishPrep();
-  else { PP = null; showScreen('settings'); }
+  /* 途中でやめたら回数は消費しない */
+  PP = null; showScreen('settings');
 });
 })();
 
