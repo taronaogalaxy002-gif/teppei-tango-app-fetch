@@ -652,7 +652,7 @@
   .lst-back .hy-ura{padding:8px 10px;}
   #quizRevealAnswer.hy-back, .quiz-question.hy-back{font-family:var(--font-sans); font-weight:500; font-size:1rem; line-height:1.75; text-align:left;}
   /* 情報系(情報/Python/HTML/Excel/モールス)の裏面: 百人一首式に左寄せ・行間広め、コードは帯で分ける */
-  #screen-card .card-text.code-back, #screen-card .card-text.info-back{font-family:var(--font-sans); font-weight:500; font-size:clamp(.98rem,4.4vw,1.1rem); line-height:1.75; text-align:left; width:100%;}
+  #screen-card .card-text.code-back, #screen-card .card-text.info-back, #screen-card .card-text.ai-back{font-family:var(--font-sans); font-weight:500; font-size:clamp(.98rem,4.4vw,1.1rem); line-height:1.75; text-align:left; width:100%;}
   .cd-lead{margin:0; font-weight:600;}
   .cd-sec{margin-top:.95em;}
   .cd-h{display:inline-block; font-weight:800; font-size:.78em; line-height:1.5; color:var(--accent); border:1.3px solid var(--accent); border-radius:20px; padding:0 10px; margin-bottom:.45em; letter-spacing:.08em;}
@@ -660,12 +660,27 @@
   .cd-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.86em; line-height:1.65; white-space:pre-wrap; overflow-wrap:anywhere; text-align:left; background:color-mix(in srgb, var(--accent) 7%, transparent); border:1px solid color-mix(in srgb, var(--accent) 28%, transparent); border-radius:12px; padding:10px 12px;}
   .cd-out{margin-top:.5em; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.9em; font-weight:700; line-height:1.6; color:var(--accent-2); overflow-wrap:anywhere;}
   #screen-card .card-text.morse-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-weight:700; font-size:clamp(1.7rem,8vw,2.5rem); letter-spacing:.16em; line-height:1.5;}
-  #quizRevealAnswer.code-back, #quizRevealAnswer.info-back, .quiz-question.code-back, .quiz-question.info-back{font-family:var(--font-sans); font-weight:500; font-size:1rem; line-height:1.75; text-align:left;}
+  #quizRevealAnswer.code-back, #quizRevealAnswer.info-back, #quizRevealAnswer.ai-back, .quiz-question.code-back, .quiz-question.info-back, .quiz-question.ai-back{font-family:var(--font-sans); font-weight:500; font-size:1rem; line-height:1.75; text-align:left;}
   #quizRevealAnswer.morse-code, .quiz-question.morse-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-weight:700; letter-spacing:.16em;}
-  .lst-back.code-back, .lst-back.info-back{line-height:1.65;}
+  .lst-back.code-back, .lst-back.info-back, .lst-back.ai-back{line-height:1.65;}
   .lst-back .cd-sec{margin-top:.7em;}
   .lst-back .cd-code{padding:8px 10px;}
   .lst-back.morse-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-weight:700; font-size:1.05rem; letter-spacing:.14em;}
+  /* AIモデル帳: 特徴文と数値ブロックを分け、数値は項目名|値の表形式で整列 */
+  .ai-lead{margin:0; font-weight:600;}
+  .ai-stats{margin-top:.8em; background:color-mix(in srgb, var(--accent) 6%, transparent); border:1px solid color-mix(in srgb, var(--accent) 26%, transparent); border-radius:12px; padding:2px 12px 6px; font-size:.94em;}
+  .ai-row{display:grid; grid-template-columns:6.4em 1fr; gap:10px; align-items:baseline; padding:7px 0; border-top:1px dashed color-mix(in srgb, var(--accent) 30%, transparent);}
+  .ai-row:first-child{border-top:none;}
+  .ai-k{font-weight:800; font-size:.82em; color:var(--accent); letter-spacing:.04em; white-space:nowrap;}
+  .ai-v{font-weight:700; font-variant-numeric:tabular-nums; overflow-wrap:anywhere;}
+  .ai-v .ai-num{font-size:1.08em;}
+  .ai-io{display:inline-block; margin-right:6px; white-space:nowrap;}
+  .ai-io .ai-io-k{font-size:.78em; font-weight:800; color:var(--text-sub); margin-right:3px;}
+  .ai-note{display:block; font-size:.78em; font-weight:500; color:var(--text-sub); line-height:1.5; margin-top:2px;}
+  .ai-cap{font-size:.72em; color:var(--text-sub); text-align:right; margin-top:4px;}
+  .lst-back .ai-stats{margin-top:.55em; padding:0 10px 4px;}
+  .lst-back .ai-row{padding:5px 0;}
+
 
   /* ---- テストモード ---- */
   .quiz-header{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;}
@@ -3527,7 +3542,7 @@ document.getElementById('helpOverlay').addEventListener('click', (e)=>{ if(e.tar
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
-  {date:'2026-12-14', items:['情報タブに新しい本「AIモデル」（全31モデル）を追加。Gemini・GPT・Claude・Grok・DeepSeek・Qwen・Llama/Muse・Kimi・MiniMaxの系統ごとに範囲分けし、各カードに特徴と数値データ（コンテキスト長・パラメータ数・API価格、2026年12月時点）を表示します。価格は100万トークンあたりの米ドルです','ランク特典を追加。パス単・シス単テーマはゴールドランク以上で解放（ゴールド未満ではロック中表示。選択中のまま降格した場合はそのテーマのまま使えます）。プラチナランク以上はホーム画面の広告を「✕ 閉じる」で閉じられるようになった（再読み込みで再表示）','週間ランクの週替わり判定を修正。数週間開かなかった場合も週ごとに判定するようになり、保存データが欠けていてもランク表示が止まらなくなった。前週分の未送信記録が週替わり後に回収されたときは昇格分も反映される','履歴の週合計からB’z発売日当て（生き残り数）を除外し、前置詞穴埋めも学習量に数えるようにして、履歴のランク色と自分のランクの集計を揃えた','月曜0時を跨いで開きっぱなしでも、ランクとゲーム残り回数の表示が自動で更新されるようになった','ゲーム回数のバグを修正。広告の追加分が毎週永久に上乗せされていた問題、フラッシュ計算・前置詞穴埋めで「もう一度」から回数制限を迂回できた問題、途中終了で回数が減っていた問題を直した','暗算ゲームの問題文の表記（+ -16 や + 0x など）を整えた','引き継ぎコードが勝手に変わる競合、同期の取りこぼし、木の枯れ判定を開きっぱなしで回避できてしまう問題など、全体のデバッグで見つけた不具合をまとめて修正','B’z発売日当てに「ゲーム終了」ボタンを追加。途中で終わらせてそこまでの結果が見られるようになり、完全正解だけのまま終了すればゲーム回数が減らなくなった。履歴には「やったこと」だけが残るようにした','広告ボーナスの残高を適正化。差し引き修正前に溜まった分が残ってゲーム枠が多すぎた問題を直した（正当な未使用分は消えない）','履歴の人物集計を統一。uid導入前の記録や名前変更・コード引き直しがあっても、ログ・ランキング・個人詳細で同じ人物として同じ数字になるようにした。前置詞穴埋めと語彙力診断も学習量の合計に含めるよう揃えた']},
+  {date:'2026-12-14', items:['AIモデル帳の数値データを表形式に整えた。特徴文と数値ブロックを分け、コンテキスト長・最大出力・パラメータ数・価格（入力／出力）を項目ごとに整列表示します','情報タブに新しい本「AIモデル」（全31モデル）を追加。Gemini・GPT・Claude・Grok・DeepSeek・Qwen・Llama/Muse・Kimi・MiniMaxの系統ごとに範囲分けし、各カードに特徴と数値データ（コンテキスト長・パラメータ数・API価格、2026年12月時点）を表示します。価格は100万トークンあたりの米ドルです','ランク特典を追加。パス単・シス単テーマはゴールドランク以上で解放（ゴールド未満ではロック中表示。選択中のまま降格した場合はそのテーマのまま使えます）。プラチナランク以上はホーム画面の広告を「✕ 閉じる」で閉じられるようになった（再読み込みで再表示）','週間ランクの週替わり判定を修正。数週間開かなかった場合も週ごとに判定するようになり、保存データが欠けていてもランク表示が止まらなくなった。前週分の未送信記録が週替わり後に回収されたときは昇格分も反映される','履歴の週合計からB’z発売日当て（生き残り数）を除外し、前置詞穴埋めも学習量に数えるようにして、履歴のランク色と自分のランクの集計を揃えた','月曜0時を跨いで開きっぱなしでも、ランクとゲーム残り回数の表示が自動で更新されるようになった','ゲーム回数のバグを修正。広告の追加分が毎週永久に上乗せされていた問題、フラッシュ計算・前置詞穴埋めで「もう一度」から回数制限を迂回できた問題、途中終了で回数が減っていた問題を直した','暗算ゲームの問題文の表記（+ -16 や + 0x など）を整えた','引き継ぎコードが勝手に変わる競合、同期の取りこぼし、木の枯れ判定を開きっぱなしで回避できてしまう問題など、全体のデバッグで見つけた不具合をまとめて修正','B’z発売日当てに「ゲーム終了」ボタンを追加。途中で終わらせてそこまでの結果が見られるようになり、完全正解だけのまま終了すればゲーム回数が減らなくなった。履歴には「やったこと」だけが残るようにした','広告ボーナスの残高を適正化。差し引き修正前に溜まった分が残ってゲーム枠が多すぎた問題を直した（正当な未使用分は消えない）','履歴の人物集計を統一。uid導入前の記録や名前変更・コード引き直しがあっても、ログ・ランキング・個人詳細で同じ人物として同じ数字になるようにした。前置詞穴埋めと語彙力診断も学習量の合計に含めるよう揃えた']},
   {date:'2026-12-13', items:['ホーム画面で下に引っ張るリロード（pull-to-refresh）ができるように修正。お知らせの流れる文字もさらにゆっくりにしました','ホーム画面を整理。ゲーム欄はタップで開く折りたたみ式になり、更新履歴は日付ごとに折りたたみ表示、広告は出題範囲の上へ移動、お知らせの流れる速度もゆっくりにしました','B\'z発売日当てで年月日ぴったりの完全正解をすると、卵が100個増えるようになった（上限なし）','画面からはみ出しているのにスクロールできない問題を修正。全ての画面で、はみ出す場合はスクロールできるようになりました','補足を大幅拡充。★イディオムは鉄壁474語・ターゲット1900 459語・単熟語EX 94語・シス単426語に、新しく「📝 補足」（用法の注意・コロケーション・紛らわしい語との違い等）を鉄壁260語・ターゲット1900 235語・単熟語EX 96語・シス単247語に追加。対象はこの4冊で、カード裏面では折りたたみ表示（タップで開閉、カードはめくれません）','カードのタップ／スクロール判定を改善。タップは今まで通り優先しつつ、縦に大きく動かしたときはスクロールとして扱ってカードがめくれないようにした。カードを替えたときスクロール位置も先頭に戻ります','アカウント引き継ぎコード（数字4桁）を追加。「名前を変える」画面に自分のコードが表示され、別端末で入力すると名前・ランク・木などの記録を引き継げます。勉強記録の人物識別はコードが主キーになり、名前を変えても履歴は同じ人物として続きます（名前が同じでもコードが違えば別人）','背景に週間ランクの柄を追加。ブロンズはほぼ無地で、ランクが上がるほど少しずつ豪華になります（シルバー=ドット、ゴールド=金色の格子、プラチナ=ダイヤ柄、マスター=紫の光＋ダイヤ柄）','ホームの育成の木の下に、右から左へ流れるお知らせを追加。昇格・ランク維持まであと何語か、ゲームの残り回数、木の成長などを今の記録から計算して表示します（タップで一時停止）','週間ランクの降格ルールを変更。ゴールド以上は、1個下のランクの基準を割ったときだけ降格するようになった（例：ゴールドは週350未満でシルバーへ。ブロンズ・シルバーは今まで通り）','「鉄壁」と「ターゲット1900」のカード裏面（クイズの解答・一覧にも）に、重要イディオムを「★ イディオム（意味）」で表示するようになった（鉄壁293語・ターゲット1900 270語に収録）','ホームのゲーム欄に「麻雀何切る」への外部リンク（↗）を追加。新しいタブで開きます。ゲーム回数は消費しません']},
   {date:'2026-12-12', items:['「暗算ゲーム」を追加（1回20問。因数分解・まる桁のかけ算・多項式の割り算の余り・2桁×2桁・平方数・分数・対数などからランダム出題、電卓風キーで入力）','全てのゲームで全問正解（満点）だった回は、週のゲーム回数を消費しないようになった','広告の残り秒数を大きく見やすく表示するようにした（上部に固定表示＋進み具合バー付き）','前置詞穴埋めゲームの解説・結果復習と「熟語ターゲット1000」カード裏面・一覧で、その句の前置詞が何の用法かをマークするようにした（用法ベクトルの番号に丸＋「今回の用法」表示、全695問分類済み。固定表現はその旨を表示）','前置詞穴埋めゲームの解説と「熟語ターゲット1000」カード裏面・一覧に、前置詞のコアイメージ（日本語名＋英語スキーマ名）と用法ベクトルを表示するようにした']},
   {date:'2026-12-10', items:['育成の木が「木」段階（2,000pt）まで育ったら、枯れるまでの猶予が5日から10日に延びるようになった（サンゴも同じ段階から10日）','育成の木が完成したら1本としてカウントされ、完成した木は枯れなくなった。次はサンゴを育てて、完成したらまた木、と交互に育てられます','みんなの勉強記録の「名前を変える」の横に「？」ボタンを追加。押すとランク・ゲーム回数・育成の木などユーザー設定の解説が表示されます','ホームのゲーム欄に「英文法ブロック工房」への外部リンク（↗）を追加。新しいタブで開きます','「重要古文単語315」に「共テレベルのみ表示」を追加。優先度：高★★★の112語だけに絞れます（カード・テスト・一覧に反映）','新しい本「LaTeX関数」（文書構造・数式記号・行列・表と図・参照・マクロなど主要コマンド106項目）を情報ジャンルに追加','情報系の本（情報・Python・HTML・Excel関数・モールス信号）のカード裏面を見やすく整えた（説明は左寄せ、書式・例は見出し付き、コードは色帯、出力は→で表示。クイズの解答と一覧にも反映）','ジャンルを再編。「数学」と「理科」を「数学・理科」にまとめ、新しく「情報」ジャンルを作って「情報」「モールス信号」を移しました', '新しい本「Python」（共テ基礎41項目＋発展53項目）を情報ジャンルに追加。「共テレベルのみ」で基礎だけに絞れます。randintは両端を含む、rangeは終端を含まないなど、境界の注意も明記しています', '新しい本「HTML」（主要タグ・属性など73項目）を情報ジャンルに追加', '新しい本「Excel関数」（Excel・Googleスプレッドシート共通中心、基本30項目＋発展62項目）を情報ジャンルに追加。「共テレベルのみ」で基本だけに絞れます']},
@@ -3609,6 +3624,7 @@ function jaBackMode(bookKey){
   const cb = baseBookKey(bookKey);
   if(cb === 'python' || cb === 'html' || cb === 'excel' || cb === 'latex') return 'code';
   if(cb === 'jouhou') return 'info';
+  if(cb === 'aimodel') return 'aimodel';
   if(cb === 'morse') return 'morse';
   return '';
 }
@@ -3644,14 +3660,98 @@ function codeBackHtml(text){
   if(sec) html += '</div>';
   return html;
 }
+
+/* AIモデル帳のja面: 1行目の特徴文と、📊/💰/🔒 の数値行を分け、
+   数値は「項目名 | 値」の表形式にする。数値・注記は原文のまま(表示だけ変更) */
+function aiModelBackHtml(text){
+  const lead = [], rows = [];
+  let hasPrice = false;
+  const noteSplit = (v) => {
+    const m = String(v).match(/^(.*?)[（(]([^（）()]*)[）)]\s*$/);
+    return m ? [m[1].trim(), m[2].trim()] : [String(v).trim(), ''];
+  };
+  const pushRow = (k, vHtml, note) => rows.push({k, vHtml, note: note || ''});
+  const numHtml = (v) => escA(v).replace(/(\$?[\d,]+(?:\.\d+)?[KM]?(?:兆|億)?)/g, '<span class="ai-num">$1</span>');
+  String(text).split('\n').forEach(line => {
+    const t = line.trim();
+    if(!t) return;
+    const head = t.slice(0, 2);
+    if(head !== '📊' && head !== '💰' && head !== '🔒'){ lead.push(t); return; }
+    const s = t.slice(2).trim();
+    if(head === '💰'){
+      const m = s.match(/入力(\$[\d.]+)\s*\/\s*出力(\$[\d.]+)/);
+      if(m){
+        hasPrice = true;
+        const prefix = s.slice(0, m.index).replace(/[（(]\s*$/, '').trim();
+        let rest = s.slice(m.index + m[0].length).trim();
+        rest = rest.replace(/^[）)]/, '').trim();
+        const rn = noteSplit(rest.startsWith('（') || rest.startsWith('(') ? 'x' + rest : rest);
+        const note = [prefix, rn[0] === 'x' ? '' : rn[0], rn[1]].filter(Boolean).join('／');
+        pushRow('💰 価格',
+          '<span class="ai-io"><span class="ai-io-k">入力</span><span class="ai-num">' + escA(m[1]) + '</span></span>'
+          + '<span class="ai-io"><span class="ai-io-k">出力</span><span class="ai-num">' + escA(m[2]) + '</span></span>', note);
+        return;
+      }
+      const wm = s.match(/^重み公開[（(]([^（）()]*)[）)]$/);
+      if(wm){ pushRow('重み', '公開', wm[1]); return; }
+      const nv = noteSplit(s);
+      pushRow('💰 価格', numHtml(nv[0]), nv[1]);
+      return;
+    }
+    if(head === '🔒'){
+      s.split('／').forEach(part => {
+        const p = part.trim();
+        if(!p) return;
+        const mm = p.match(/^(パラメータ数|重み)\s*(.*)$/);
+        if(mm) pushRow(mm[1] === 'パラメータ数' ? 'パラメータ' : '重み', escA(mm[2] || p));
+        else pushRow('🔒', escA(p));
+      });
+      return;
+    }
+    /* 📊 */
+    if(s.startsWith('コンテキスト')){
+      const body = s.slice('コンテキスト'.length).trim();
+      const parts = body.split('／最大出力');
+      const ctx = noteSplit(parts[0]);
+      pushRow('コンテキスト', numHtml(ctx[0] + (/トークン$/.test(ctx[0]) ? '' : 'トークン')), ctx[1]);
+      if(parts[1] != null){
+        const out = noteSplit(parts[1].trim());
+        pushRow('最大出力', numHtml(out[0] + (/トークン$/.test(out[0]) ? '' : 'トークン')), out[1]);
+      }
+      return;
+    }
+    if(s.startsWith('パラメータ')){
+      const body = s.slice('パラメータ'.length).trim();
+      const nv = noteSplit(body);
+      pushRow('パラメータ', numHtml(nv[0]), nv[1]);
+      return;
+    }
+    const sp = s.indexOf(' ');
+    if(sp > 0){ const nv = noteSplit(s.slice(sp + 1)); pushRow(s.slice(0, sp), numHtml(nv[0]), nv[1]); }
+    else pushRow('📊', numHtml(s));
+  });
+  let html = lead.map(l => '<p class="ai-lead">' + escA(l) + '</p>').join('');
+  if(rows.length){
+    html += '<div class="ai-stats">' + rows.map(r =>
+      '<div class="ai-row"><span class="ai-k">' + escA(r.k) + '</span>'
+      + '<span class="ai-v">' + r.vHtml
+      + (r.note ? '<span class="ai-note">' + escA(r.note) + '</span>' : '')
+      + '</span></div>').join('')
+      + (hasPrice ? '<div class="ai-cap">価格は100万トークンあたり・米ドル</div>' : '')
+      + '</div>';
+  }
+  return html;
+}
 /* 情報系のja面を要素へ描画したらtrue。クイズ・解答表示でも共用 */
 function applyJaBack(el, text, bookKey){
   const mode = jaBackMode(bookKey);
   el.classList.toggle('code-back', mode === 'code');
   el.classList.toggle('info-back', mode === 'info');
   el.classList.toggle('morse-code', mode === 'morse');
+  el.classList.toggle('ai-back', mode === 'aimodel');
   if(!mode) return false;
   if(mode === 'code') el.innerHTML = codeBackHtml(text);
+  else if(mode === 'aimodel') el.innerHTML = aiModelBackHtml(text);
   else el.textContent = text;
   el.style.whiteSpace = '';
   return true;
@@ -3663,9 +3763,11 @@ function setCardText(el, text, structured, capPre, hyMode, jaMode){
   el.classList.toggle('code-back', jaMode === 'code');
   el.classList.toggle('info-back', jaMode === 'info');
   el.classList.toggle('morse-code', jaMode === 'morse');
+  el.classList.toggle('ai-back', jaMode === 'aimodel');
   if(hyMode === 'back'){ el.innerHTML = hyakuninBackHtml(text); el.style.whiteSpace = ''; }
   else if(structured){ el.innerHTML = structuredHtml(text); el.style.whiteSpace = ''; }
   else if(jaMode === 'code'){ el.innerHTML = codeBackHtml(text); el.style.whiteSpace = ''; }
+  else if(jaMode === 'aimodel'){ el.innerHTML = aiModelBackHtml(text); el.style.whiteSpace = ''; }
   else if(jaMode){ el.textContent = text; el.style.whiteSpace = ''; }
   else if(String(text).indexOf(';') !== -1 || String(text).indexOf('；') !== -1){ el.innerHTML = semiHtml(text); el.style.whiteSpace = capPre; }
   else{ el.textContent = text; el.style.whiteSpace = capPre; }
@@ -5903,13 +6005,13 @@ function renderQuizQuestion(){
   if(curBook === 'hyakunin' && subField === 'ja'){
     quizQEl.innerHTML = hyakuninBackHtml(questionText);
     quizQEl.classList.add('hy-back');
-    quizQEl.classList.remove('code-back','info-back','morse-code');
+    quizQEl.classList.remove('code-back','info-back','morse-code','ai-back');
     quizQEl.style.whiteSpace = '';
   } else if(subField === 'ja' && applyJaBack(quizQEl, questionText, word._src || curBook)){
     quizQEl.classList.remove('hy-back');
   } else {
     quizQEl.textContent = questionText;
-    quizQEl.classList.remove('hy-back','code-back','info-back','morse-code');
+    quizQEl.classList.remove('hy-back','code-back','info-back','morse-code','ai-back');
     quizQEl.style.whiteSpace = (curBook === 'capital' || curBook === 'coffee' || curBook === 'hyakunin' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math' || isCodeBookKey(curBook)) ? 'pre-line' : '';
   }
   document.getElementById('quizProgressText').textContent = `${quizState.index+1} / ${quizState.deck.length}`;
@@ -5925,7 +6027,7 @@ function renderQuizQuestion(){
   choicesEl.innerHTML = choiceWords.map((w,i)=>`
     <button type="button" class="quiz-choice" data-idx="${i}" data-correct="${w.id===word.id}">
       <span class="qc-num">${i+1}.</span>
-      <span class="qc-text"><span class="qc-main">${isCodeBookKey(curBook) ? escA(answerField === 'ja' ? String(w.ja).split('\n')[0] : w[answerField]) : ((curBook === 'capital' || curBook === 'coffee' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math') && answerField === 'ja' ? String(w.ja).split('\n')[0] : w[answerField])}</span><span class="qc-sub" style="display:none;"></span></span>
+      <span class="qc-text"><span class="qc-main">${(isCodeBookKey(curBook) || curBook === 'aimodel') ? escA(answerField === 'ja' ? String(w.ja).split('\n')[0] : w[answerField]) : ((curBook === 'capital' || curBook === 'coffee' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math') && answerField === 'ja' ? String(w.ja).split('\n')[0] : w[answerField])}</span><span class="qc-sub" style="display:none;"></span></span>
     </button>`).join('') +
     `<button type="button" class="quiz-choice" data-idx="none" data-correct="${noneCorrect ? 'true' : 'false'}">
       <span class="qc-num">・</span><span class="qc-text"><span class="qc-main">1〜4に正解なし</span></span>
@@ -5985,8 +6087,8 @@ function finishQuizQuestion(pickedBtn){
     if(idx !== 'none'){
       const w = choiceWords[parseInt(idx,10)];
       const sub = btn.querySelector('.qc-sub');
-      const subVal = (curBook === 'capital' || curBook === 'coffee' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math' || isCodeBookKey(curBook)) && subField === 'ja' ? String(w.ja).split('\n')[0] : w[subField];
-      sub.innerHTML = '(' + (isCodeBookKey(curBook) ? escA(subVal) : semiHtml(subVal)) + ')';
+      const subVal = (curBook === 'capital' || curBook === 'coffee' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math' || isCodeBookKey(curBook) || curBook === 'aimodel') && subField === 'ja' ? String(w.ja).split('\n')[0] : w[subField];
+      sub.innerHTML = '(' + ((isCodeBookKey(curBook) || curBook === 'aimodel') ? escA(subVal) : semiHtml(subVal)) + ')';
       sub.style.display = 'block';
     }
   });
@@ -6000,13 +6102,13 @@ function finishQuizQuestion(pickedBtn){
   if(curBook === 'hyakunin' && answerField === 'ja'){
     revealEl.innerHTML = hyakuninBackHtml(word.ja);
     revealEl.classList.add('hy-back');
-    revealEl.classList.remove('code-back','info-back','morse-code');
+    revealEl.classList.remove('code-back','info-back','morse-code','ai-back');
     revealEl.style.whiteSpace = '';
   } else if(answerField === 'ja' && applyJaBack(revealEl, word.ja, word._src || curBook)){
     revealEl.classList.remove('hy-back');
   } else {
     revealEl.innerHTML = isCodeBookKey(curBook) ? escA(word[answerField]) : semiHtml(word[answerField]);
-    revealEl.classList.remove('hy-back','code-back','info-back','morse-code');
+    revealEl.classList.remove('hy-back','code-back','info-back','morse-code','ai-back');
     revealEl.style.whiteSpace = (curBook === 'capital' || curBook === 'coffee' || curBook === 'hyakunin' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math' || isCodeBookKey(curBook)) ? 'pre-line' : '';
   }
   document.getElementById('quizRevealTime').textContent = `回答時間: ${elapsed}秒`;
@@ -9005,9 +9107,10 @@ function backHtml(w){
   if(curBook === 'hyakunin') h = hyakuninBackHtml(t);
   else if(structuredBook) h = structuredHtml(t);
   else if(jaMode === 'code') h = codeBackHtml(t);
+  else if(jaMode === 'aimodel') h = aiModelBackHtml(t);
   else if((String(t).indexOf(';') !== -1 || String(t).indexOf('；') !== -1) && !(typeof isCodeBookKey === 'function' && (isCodeBookKey(curBook) || isCodeBookKey(w._src)))) h = semiHtml(t);
   else h = escA(t);
-  var cls = curBook === 'hyakunin' ? ' hy-back' : jaMode === 'code' ? ' code-back' : jaMode === 'info' ? ' info-back' : jaMode === 'morse' ? ' morse-code' : '';
+  var cls = curBook === 'hyakunin' ? ' hy-back' : jaMode === 'code' ? ' code-back' : jaMode === 'info' ? ' info-back' : jaMode === 'morse' ? ' morse-code' : jaMode === 'aimodel' ? ' ai-back' : '';
   return '<div class="lst-back' + cls + '"' + (capPre && !structuredBook && curBook !== 'hyakunin' && !jaMode ? ' style="white-space:pre-line"' : '') + '>' + h + '</div>';
 }
 /* タップで開く詳細部分（例文・成り立ち・語呂・コア・類義語/反対語・#id等）。
