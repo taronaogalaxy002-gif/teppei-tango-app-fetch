@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>単語帳 — 全2176語</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1f3a5f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="単語帳">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%231f3a5f%27%2F%3E%3Crect%20x%3D%2717%27%20y%3D%2712%27%20width%3D%2730%27%20height%3D%2740%27%20rx%3D%276%27%20fill%3D%27none%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%275%27%2F%3E%3Cpath%20d%3D%27M24%2025h16M24%2035h16%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%275%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fsvg%3E">
 <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAADHElEQVR42u3cy3WcQBBAUeijPOQ45GDk0JSM8nAmeKGND2ZGfE1X1X1LbUzDdTVoxIzTNA0X9+Pnr0Fn9/vz4+p/YrwIBxAJoJyMg4lMSs7BwURKJUdxYJGYSCMjcQcv0M7JgUWFEdLIMELOmRxYlBohjQwj5CgOMgr6aGTwsR8HGWV9NDL42IODjOI+Ghl8nPAoq2o1Y0OPLncjQ48uum1Fq7cVY8PwWMZBBh+2FW3cVowNzRiYHFp9QyrNcdhT9O/OYnLItqJ9OOwpWtxZTA7ZVgSHTmx8fXsPd9D/4XtLrns+hIOJDEpi4MjBIhyRRoZFhZwcKVkEGiGNDMv0KKssOIqMjc4X25wsS7atKD6OgmOj24WbHIJD0XGU3VP6XP5L3FMZ5ROsuOIbGQ7VPYfgEByCQ3AIDsEhOASH4JDgEByCQ3Dojl4SrGH2BxN3fUTeyWHAsXw9nvzwrmMLTaQlk+Eg4Yh00v2ZoDytCA4JDsEhOASH4BAc+/I6JBzhT3roz1Zif/D2der7/P20T2VdBvccgkOCQ3AIDsEhOASH4BAcgkNwSMPgXdl8hwHH8vV48sO7js27sh3JcJBweFcWDsEhOASH4BAcgkOCQ/lxeFcWjvAn3buyN59678rCkfky2FYEh+AQHIJDgkNwCA7BITgEh+AQHIJDcEhwCA7BITgEh+AQHIJDcAgOybcJOtTHBX4dMvRXfJocmyv+1mtvy3fPITiUAEfZnaXDhZscCoWj4PDoc8nNybJY24oS4SgyPHpe5vj69t756cv6m9D+9Tcn0aICT45kIySQ9Ug4QiuJOP/GaZp8yasW/wd6lFXkG1LBoS5x+JMqLd7ymxyyrWg3DjuLZnuKySHbig7isLNoxsDk0LptxfAwNp7dc/BBhm1Fu55WDA9j49nk4IMM24o2biuGh7Hx/eTgo7KM77cVPsrKWHXPwUdNGWtvSPkoKGPD0wof1WRse5Tlo5SM4eulpq3/gJeg0rPYPDmMkFIydk4OIyQ9i/2TwwipIOPo5DBCsrI4EwclmUxchYOSBCYuxwFKUBB/9we9iTqazNU9ZgAAAABJRU5ErkJggg==">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3436,6 +3442,13 @@ function tickerMessages(){
   if(saved.weak) Object.keys(saved.weak).forEach(k => { if(Array.isArray(saved.weak[k])) weakTotal += saved.weak[k].length; });
   if(weakTotal > 0) push('⚠ 苦手チェックが' + fmt(weakTotal) + '語たまっています。今日は' + Math.min(10, weakTotal) + '語だけ復習しませんか');
 
+  /* ホーム画面追加の案内（インストール済み＝standalone表示では出さない） */
+  const installed = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  if(!installed){
+    push('📱 iPhoneの方は、Safariの共有ボタンから「ホーム画面に追加」いたしますと、アプリみたいに開けます。毎日開くなら入れておくのがおすすめです');
+    push('📱 Androidの方は、Chromeのメニューから「アプリをインストール」いたしますと、ホーム画面からすぐ開けます。開くまでの手間が減ります');
+  }
+
   /* 締めのひと押し（数字の主張なし） */
   push('✏️ まずは10語だけ、と決めて始めるのが続けるコツです。始めてしまえば意外と進みます');
   return msgs;
@@ -4024,7 +4037,7 @@ document.getElementById('helpOverlay').addEventListener('click', (e)=>{ if(e.tar
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
-  {date:'2026-12-16', items:['ブラウザのタブに表示されるアイコン（ファビコン）を付けました。濃紺の地に白い線で描いた単語カードの図柄です','ゲーム選択画面で右側のタイルが画面からはみ出していたのを直しました。あわせて、テーマ選択が横スクロールなしで全部見えるようにし、数学フラッシュ計算と前置詞穴埋めの画面を詰めて、スクロールしなくても収まるようにしました。スクロール自体は今まで通りどこでもできます。機能は変わっていません','ボタンと余白のバランスを調整しました。全選択・全解除などの小さいボタンと、パネルの中の余白を詰めて、出題方向・並び順の切り替えやセクションのタイルも少しコンパクトにしました。機能は変わっていません','視認性をさらに上げました。改行の位置を整えて不自然な折り返しを減らし、補助文字を濃くし、カード画面ではカード本体を大きく表示できるよう周りの余白と操作列を詰めました。機能は変わっていません','画面のデザインを整えました。紫のグラデーションを単色に、余白を8の倍数に、文字の左端を揃え、ボタンなどの絵文字アイコンを線アイコンに、カードの影や枠を控えめにし、補助文字のコントラストやボタンのタップ領域も見直しました。機能は変わっていません','情報タブに新しい本「UI部品帳」（全28語）を追加。ハンバーガーメニュー・パンくずリスト・カルーセル・モーダルなど、Webサイトの部品の正式名称・特徴・対象者／使う場面・AIへの指示例をカードにまとめました。AIにサイト制作を頼むときに用語で指示できるようになります','ゲーム欄に「ドパガキ卒業ゲーム」を追加。ボタンを押すと、静かな草原を羊が1匹だけ、めっちゃゆっくり右から左へ歩いていきます。それ以外は何もありません。渡りきった羊の数は記録に残ります（学習量やゲーム回数には影響しません）','ゲーム欄に「共通テスト自己採点」への外部リンク（↗）を追加。新しいタブで開きます。ゲーム回数は消費しません','ドラゴンイングリッシュ解説の見出しを全て書き換え。「〜は？」のような抽象的な見出しを、その文の日本語を入れた「『結婚するかどうか』はwhether toで言う？」の形にして、英作文でどう判断するか一目で分かるようにしました', '英語・その他タブに新しい本「英作文副詞」（全84語）を追加。結果・逆接・追加・程度・頻度・確信・様態の7分野で、表は難しい日本語、その下の付箋をタップで剥がすと易しい意味が見えます。裏面は英語・例文・関連語です']},
+  {date:'2026-12-16', items:['ホーム画面に追加してアプリみたいに使えるようになりました（PWA化）。iPhoneはSafariの共有ボタン→「ホーム画面に追加」、AndroidはChromeのメニュー→「アプリをインストール」です。オフラインでも直近のデータで開けます','ブラウザのタブに表示されるアイコン（ファビコン）を付けました。濃紺の地に白い線で描いた単語カードの図柄です','ゲーム選択画面で右側のタイルが画面からはみ出していたのを直しました。あわせて、テーマ選択が横スクロールなしで全部見えるようにし、数学フラッシュ計算と前置詞穴埋めの画面を詰めて、スクロールしなくても収まるようにしました。スクロール自体は今まで通りどこでもできます。機能は変わっていません','ボタンと余白のバランスを調整しました。全選択・全解除などの小さいボタンと、パネルの中の余白を詰めて、出題方向・並び順の切り替えやセクションのタイルも少しコンパクトにしました。機能は変わっていません','視認性をさらに上げました。改行の位置を整えて不自然な折り返しを減らし、補助文字を濃くし、カード画面ではカード本体を大きく表示できるよう周りの余白と操作列を詰めました。機能は変わっていません','画面のデザインを整えました。紫のグラデーションを単色に、余白を8の倍数に、文字の左端を揃え、ボタンなどの絵文字アイコンを線アイコンに、カードの影や枠を控えめにし、補助文字のコントラストやボタンのタップ領域も見直しました。機能は変わっていません','情報タブに新しい本「UI部品帳」（全28語）を追加。ハンバーガーメニュー・パンくずリスト・カルーセル・モーダルなど、Webサイトの部品の正式名称・特徴・対象者／使う場面・AIへの指示例をカードにまとめました。AIにサイト制作を頼むときに用語で指示できるようになります','ゲーム欄に「ドパガキ卒業ゲーム」を追加。ボタンを押すと、静かな草原を羊が1匹だけ、めっちゃゆっくり右から左へ歩いていきます。それ以外は何もありません。渡りきった羊の数は記録に残ります（学習量やゲーム回数には影響しません）','ゲーム欄に「共通テスト自己採点」への外部リンク（↗）を追加。新しいタブで開きます。ゲーム回数は消費しません','ドラゴンイングリッシュ解説の見出しを全て書き換え。「〜は？」のような抽象的な見出しを、その文の日本語を入れた「『結婚するかどうか』はwhether toで言う？」の形にして、英作文でどう判断するか一目で分かるようにしました', '英語・その他タブに新しい本「英作文副詞」（全84語）を追加。結果・逆接・追加・程度・頻度・確信・様態の7分野で、表は難しい日本語、その下の付箋をタップで剥がすと易しい意味が見えます。裏面は英語・例文・関連語です']},
   {date:'2026-12-15', items:['ドラゴンイングリッシュ全100文に解説を追加。カード裏（クイズの解答・一覧の詳細にも）に「現実か仮想か？」のような疑問形の見出しが並び、タップすると要約解説と別解（言い換え）が開きます']},
   {date:'2026-12-14', items:['AIモデル帳の数値データを表形式に整えた。特徴文と数値ブロックを分け、コンテキスト長・最大出力・パラメータ数・価格（入力／出力）を項目ごとに整列表示します','情報タブに新しい本「AIモデル」（全31モデル）を追加。Gemini・GPT・Claude・Grok・DeepSeek・Qwen・Llama/Muse・Kimi・MiniMaxの系統ごとに範囲分けし、各カードに特徴と数値データ（コンテキスト長・パラメータ数・API価格、2026年12月時点）を表示します。価格は100万トークンあたりの米ドルです','ランク特典を追加。パス単・シス単テーマはゴールドランク以上で解放（ゴールド未満ではロック中表示。選択中のまま降格した場合はそのテーマのまま使えます）。プラチナランク以上はホーム画面の広告を「✕ 閉じる」で閉じられるようになった（再読み込みで再表示）','週間ランクの週替わり判定を修正。数週間開かなかった場合も週ごとに判定するようになり、保存データが欠けていてもランク表示が止まらなくなった。前週分の未送信記録が週替わり後に回収されたときは昇格分も反映される','履歴の週合計からB’z発売日当て（生き残り数）を除外し、前置詞穴埋めも学習量に数えるようにして、履歴のランク色と自分のランクの集計を揃えた','月曜0時を跨いで開きっぱなしでも、ランクとゲーム残り回数の表示が自動で更新されるようになった','ゲーム回数のバグを修正。広告の追加分が毎週永久に上乗せされていた問題、フラッシュ計算・前置詞穴埋めで「もう一度」から回数制限を迂回できた問題、途中終了で回数が減っていた問題を直した','暗算ゲームの問題文の表記（+ -16 や + 0x など）を整えた','引き継ぎコードが勝手に変わる競合、同期の取りこぼし、木の枯れ判定を開きっぱなしで回避できてしまう問題など、全体のデバッグで見つけた不具合をまとめて修正','B’z発売日当てに「ゲーム終了」ボタンを追加。途中で終わらせてそこまでの結果が見られるようになり、完全正解だけのまま終了すればゲーム回数が減らなくなった。履歴には「やったこと」だけが残るようにした','広告ボーナスの残高を適正化。差し引き修正前に溜まった分が残ってゲーム枠が多すぎた問題を直した（正当な未使用分は消えない）','履歴の人物集計を統一。uid導入前の記録や名前変更・コード引き直しがあっても、ログ・ランキング・個人詳細で同じ人物として同じ数字になるようにした。前置詞穴埋めと語彙力診断も学習量の合計に含めるよう揃えた']},
   {date:'2026-12-13', items:['ホーム画面で下に引っ張るリロード（pull-to-refresh）ができるように修正。お知らせの流れる文字もさらにゆっくりにしました','ホーム画面を整理。ゲーム欄はタップで開く折りたたみ式になり、更新履歴は日付ごとに折りたたみ表示、広告は出題範囲の上へ移動、お知らせの流れる速度もゆっくりにしました','B\'z発売日当てで年月日ぴったりの完全正解をすると、卵が100個増えるようになった（上限なし）','画面からはみ出しているのにスクロールできない問題を修正。全ての画面で、はみ出す場合はスクロールできるようになりました','補足を大幅拡充。★イディオムは鉄壁474語・ターゲット1900 459語・単熟語EX 94語・シス単426語に、新しく「📝 補足」（用法の注意・コロケーション・紛らわしい語との違い等）を鉄壁260語・ターゲット1900 235語・単熟語EX 96語・シス単247語に追加。対象はこの4冊で、カード裏面では折りたたみ表示（タップで開閉、カードはめくれません）','カードのタップ／スクロール判定を改善。タップは今まで通り優先しつつ、縦に大きく動かしたときはスクロールとして扱ってカードがめくれないようにした。カードを替えたときスクロール位置も先頭に戻ります','アカウント引き継ぎコード（数字4桁）を追加。「名前を変える」画面に自分のコードが表示され、別端末で入力すると名前・ランク・木などの記録を引き継げます。勉強記録の人物識別はコードが主キーになり、名前を変えても履歴は同じ人物として続きます（名前が同じでもコードが違えば別人）','背景に週間ランクの柄を追加。ブロンズはほぼ無地で、ランクが上がるほど少しずつ豪華になります（シルバー=ドット、ゴールド=金色の格子、プラチナ=ダイヤ柄、マスター=紫の光＋ダイヤ柄）','ホームの育成の木の下に、右から左へ流れるお知らせを追加。昇格・ランク維持まであと何語か、ゲームの残り回数、木の成長などを今の記録から計算して表示します（タップで一時停止）','週間ランクの降格ルールを変更。ゴールド以上は、1個下のランクの基準を割ったときだけ降格するようになった（例：ゴールドは週350未満でシルバーへ。ブロンズ・シルバーは今まで通り）','「鉄壁」と「ターゲット1900」のカード裏面（クイズの解答・一覧にも）に、重要イディオムを「★ イディオム（意味）」で表示するようになった（鉄壁293語・ターゲット1900 270語に収録）','ホームのゲーム欄に「麻雀何切る」への外部リンク（↗）を追加。新しいタブで開きます。ゲーム回数は消費しません']},
@@ -10353,6 +10366,18 @@ if(close) close.addEventListener('click', function(){ reset(); showScreen('setti
 window.__sheep = { isWalking: function(){ return walking; }, total: total, durationMs: DURATION_MS, finish: finish, go: go };
 })();
 
+</script>
+<script>
+/* PWA: Service Worker登録（非対応・file://等では何もしない。失敗してもアプリは通常動作） */
+(function(){
+  try{
+    if(!('serviceWorker' in navigator)) return;
+    if(location.protocol !== 'https:' && location.hostname !== 'localhost') return;
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('sw.js').catch(function(){});
+    });
+  }catch(e){}
+})();
 </script>
 </body>
 </html>
