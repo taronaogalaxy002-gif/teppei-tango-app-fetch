@@ -1015,6 +1015,28 @@
   .tips-body li{margin:3px 0; line-height:1.55;}
   .tips-body p{line-height:1.55; color:var(--text-sub); font-size:.82rem;}
   .tips-close-btn{margin-top:12px; padding:11px; font-size:.95rem; font-weight:700; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg); color:var(--text-main); cursor:pointer;}
+  /* ---------- ポーズモーダル（カード画面） ---------- */
+  .pause-overlay{position:fixed; inset:0; z-index:998; background:rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center; padding:16px; box-sizing:border-box;}
+  .pause-overlay.hide{display:none;}
+  .pause-card{background:var(--bg-elevated); color:var(--text-main); border:1px solid var(--border); border-radius:12px; max-width:560px; width:100%; max-height:88vh; max-height:88dvh; display:flex; flex-direction:column; padding:16px; box-sizing:border-box; text-align:left;}
+  .pause-card h3{margin:0 0 16px; font-size:1.05rem; display:flex; align-items:center; gap:8px;}
+  .pause-body{overflow-y:auto; -webkit-overflow-scrolling:touch; min-height:0;}
+  .pause-sec{margin-bottom:16px;}
+  .pause-sec h4{margin:0 0 8px; font-size:.88rem; font-weight:800;}
+  .pause-note{margin:8px 0 0; font-size:.75rem; line-height:1.5; color:var(--text-sub);}
+  .pause-card .theme-switcher{flex-wrap:wrap; overflow-x:visible;}
+  .pause-tips{border-top:1px solid var(--border); padding-top:8px;}
+  .pause-tips summary{font-size:.88rem; font-weight:800; cursor:pointer; padding:8px 0; list-style-position:inside;}
+  .pause-tips-body{font-size:.88rem; padding-bottom:8px;}
+  .pause-tips-body h4{margin:16px 0 8px; font-size:.95rem;}
+  .pause-tips-body h4:first-child{margin-top:8px;}
+  .pause-tips-body ul{margin:0 0 8px; padding-left:1.2em;}
+  .pause-tips-body li{margin:4px 0; line-height:1.55;}
+  .pause-tips-body p{line-height:1.55; color:var(--text-sub); font-size:.82rem;}
+  .pause-resume-btn{margin-top:16px; padding:12px; font-size:.95rem; font-weight:800; border:none; border-radius:8px; background:var(--accent); color:var(--btn-text); cursor:pointer; font-family:var(--font-sans);}
+  .pause-resume-btn:active{opacity:.85;}
+  .pause-exit-btn{margin-top:8px; padding:11px; font-size:.9rem; font-weight:700; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text-main); cursor:pointer; font-family:var(--font-sans);}
+  .pause-exit-btn:active{opacity:.7;}
   .learned-btn{align-self:center; margin:0 0 12px; margin-left:8px; padding:8px 16px; border-radius:999px; border:1.5px solid var(--accent); cursor:pointer; font-family:var(--font-sans); font-weight:700; font-size:.9rem; color:var(--accent); background:transparent;}
   .learned-btn.active{background:var(--accent); color:var(--text-inverse);}
   .weak-btn{border-color:#e5484d; color:#e5484d;}
@@ -2320,7 +2342,7 @@
 
   <section id="screen-card" class="screen">
     <header class="card-header">
-      <button type="button" class="icon-btn" id="backBtn">← 設定に戻る</button>
+      <button type="button" class="icon-btn" id="backBtn" aria-haspopup="dialog"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg> ポーズ</button>
       <div class="header-right">
         <div class="auto-ctl">
           <button type="button" class="auto-play-btn" id="autoPlayBtn" title="自動めくり">▶</button>
@@ -2558,6 +2580,33 @@
         </ul>
       </div>
       <button type="button" class="tips-close-btn" id="tipsCloseBtn">閉じる</button>
+    </div>
+  </div>
+
+  <div id="pauseOverlay" class="pause-overlay hide" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+    <div class="pause-card">
+      <h3 id="pauseTitle"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg> ポーズ</h3>
+      <div class="pause-body">
+        <div class="pause-sec">
+          <h4>出題方向</h4>
+          <div class="direction-toggle" id="pauseDirectionToggle">
+            <button type="button" class="dir-btn" data-dir="ja-en">日本語 → 英語</button>
+            <button type="button" class="dir-btn" data-dir="en-ja">英語 → 日本語</button>
+          </div>
+          <p class="pause-note">変えると、今のカードから表裏が入れ替わるよ（表から出し直し）。</p>
+        </div>
+        <div class="pause-sec">
+          <h4>テーマ</h4>
+          <div class="theme-switcher" id="pauseThemeSwitcher"></div>
+          <p class="theme-lock-msg" id="pauseThemeLockMsg" hidden></p>
+        </div>
+        <details class="pause-tips" id="pauseTips">
+          <summary>覚え方のコツ</summary>
+          <div class="pause-tips-body" id="pauseTipsBody"></div>
+        </details>
+      </div>
+      <button type="button" class="pause-resume-btn" id="pauseResumeBtn">▶ 再開する</button>
+      <button type="button" class="pause-exit-btn" id="pauseExitBtn">設定画面に戻る（終了）</button>
     </div>
   </div>
 
@@ -3911,7 +3960,9 @@ let SECTIONS = []; /* wordData のfetch完了後、initApp()内で算出する *
    （別のテーマに変えたあとは、ゴールドに戻るまで再選択できない）。 */
 function themeLocked(t){ return !!(t && t.minRank && Rank.idx() < t.minRank); }
 function renderThemeSwitcher(){
-  const el = document.getElementById('themeSwitcher');
+  ['themeSwitcher','pauseThemeSwitcher'].forEach(id => renderThemeSwitcherInto(document.getElementById(id)));
+}
+function renderThemeSwitcherInto(el){
   if(!el) return;
   el.innerHTML = THEMES.map(t => {
     const locked = themeLocked(t);
@@ -3932,11 +3983,13 @@ function setTheme(themeId, opts){
   /* ロック中テーマへの新規選択は不可。起動時の復元（opts.restore）と
      選択中のテーマそのもの（降格後の継続使用）は許可する */
   if(themeLocked(t) && !(opts && opts.restore) && themeId !== state.theme){
-    const msg = document.getElementById('themeLockMsg');
-    if(msg){
-      msg.textContent = '🔒 ' + t.label + 'テーマはゴールドランク以上で解放されるよ（今は' + RANKS[Rank.idx()].name + '）';
-      msg.hidden = false;
-    }
+    ['themeLockMsg','pauseThemeLockMsg'].forEach(id => {
+      const msg = document.getElementById(id);
+      if(msg){
+        msg.textContent = '🔒 ' + t.label + 'テーマはゴールドランク以上で解放されるよ（今は' + RANKS[Rank.idx()].name + '）';
+        msg.hidden = false;
+      }
+    });
     return false;
   }
   state.theme = themeId;
@@ -3945,8 +3998,10 @@ function setTheme(themeId, opts){
   document.querySelectorAll('.theme-swatch').forEach(b=>{
     b.classList.toggle('active', b.dataset.themeId === themeId);
   });
-  const msg = document.getElementById('themeLockMsg');
-  if(msg) msg.hidden = true;
+  ['themeLockMsg','pauseThemeLockMsg'].forEach(id => {
+    const msg = document.getElementById(id);
+    if(msg) msg.hidden = true;
+  });
   return true;
 }
 
@@ -4014,12 +4069,24 @@ const __mathObs = new MutationObserver(()=>{ if(curBook === 'math' || curBook ==
 window.addEventListener('load', ()=>{ if(curBook === 'math' || curBook === 'weak:math') typesetMath(); });
 
 /* ================= Direction toggle ================= */
-document.querySelectorAll('#directionToggle .dir-btn').forEach(btn=>{
-  btn.addEventListener('click', ()=>{
-    state.direction = btn.dataset.dir;
-    saved.direction = state.direction; persist();
-    document.querySelectorAll('#directionToggle .dir-btn').forEach(b=>b.classList.toggle('active', b===btn));
+function paintDirectionToggles(){
+  /* ポーズ側のラベルは本ごとの表記（設定画面側）に合わせる */
+  const main = {};
+  document.querySelectorAll('#directionToggle .dir-btn').forEach(b=>{ main[b.dataset.dir] = b.textContent; });
+  document.querySelectorAll('#pauseDirectionToggle .dir-btn').forEach(b=>{
+    if(main[b.dataset.dir]) b.textContent = main[b.dataset.dir];
   });
+  document.querySelectorAll('#directionToggle .dir-btn, #pauseDirectionToggle .dir-btn')
+    .forEach(b=>b.classList.toggle('active', b.dataset.dir === state.direction));
+}
+function setDirection(dir){
+  if(dir !== 'ja-en' && dir !== 'en-ja') return;
+  state.direction = dir;
+  saved.direction = dir; persist();
+  paintDirectionToggles();
+}
+document.querySelectorAll('#directionToggle .dir-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=> setDirection(btn.dataset.dir));
 });
 
 /* ================= Order toggle (並び順) ================= */
@@ -4291,7 +4358,44 @@ document.getElementById('startBtn').addEventListener('click', ()=>{
   showScreen('card');
   renderCard();
 });
-document.getElementById('backBtn').addEventListener('click', ()=> showScreen('settings'));
+/* ================= ポーズモーダル（カード画面） =================
+   「ポーズ」を押すと即戻らず簡易設定（出題方向・テーマ・覚え方のコツ）を開く。
+   自動めくり中は一時停止し、「再開する」で続きから再開する。
+   終了はモーダル内の「設定画面に戻る（終了）」から。 */
+let pauseWasAuto = false;
+function openPause(){
+  if(auto.playing){ pauseWasAuto = true; stopAuto(); }
+  paintDirectionToggles();
+  renderThemeSwitcher();
+  const tipsSrc = document.querySelector('#tipsOverlay .tips-body');
+  const tipsDst = document.getElementById('pauseTipsBody');
+  if(tipsSrc && tipsDst && !tipsDst.innerHTML) tipsDst.innerHTML = tipsSrc.innerHTML;
+  document.getElementById('pauseOverlay').classList.remove('hide');
+}
+function closePause(resume){
+  document.getElementById('pauseOverlay').classList.add('hide');
+  if(resume && pauseWasAuto) startAuto();
+  pauseWasAuto = false;
+}
+document.getElementById('backBtn').addEventListener('click', openPause);
+document.getElementById('pauseResumeBtn').addEventListener('click', ()=> closePause(true));
+document.getElementById('pauseExitBtn').addEventListener('click', ()=>{
+  closePause(false);
+  showScreen('settings');
+});
+document.getElementById('pauseOverlay').addEventListener('click', (e)=>{
+  if(e.target.id === 'pauseOverlay') closePause(true);
+});
+document.querySelectorAll('#pauseDirectionToggle .dir-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    if(btn.dataset.dir === state.direction) return;
+    setDirection(btn.dataset.dir);
+    /* 表裏が入れ替わるので、今のカードは表から出し直す */
+    state.flipped = false;
+    document.getElementById('card').classList.remove('flipped');
+    renderCard();
+  });
+});
 
 /* 発音を読み上げる(英語の本は英語、古文単語は日本語で読みを再生) */
 function speakEn(text){
@@ -4399,7 +4503,7 @@ document.getElementById('helpOverlay').addEventListener('click', (e)=>{ if(e.tar
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
-  {date:'2026-12-17', items:['「✓ 覚えた」語の扱いを変えました。今までは出題のときに半分の確率で間引かれて語数が減っていましたが（100語選択中でも97語になる等）、これからは除外せずデッキの後半に回します。表示は選択した語数のままで（例:「1 / 105」）、前半が終わったら回した語が出てきます。間引きの併記表示もなくしました','選択した語数と出題数が食い違う理由を表示するようにしました。「✓ 覚えた」を付けた語は出題のときに半分の確率で間引かれるので、100語選択中でも「1 / 97（3語間引き）」のようになります（間引かれる語は開始するたびに抽選です）。出題範囲の「○語選択中」にも、覚えた語が何語含まれているか出ます。あわせて「覚えた」「苦手」ボタンの文字が状態で伸びないようにし（「（チェック中）」などの表示は廃止、状態は色で分かります）、「覚えた」ボタンの下に小さく「出題率 半分」と書きました','数学カードの裏面を見やすくしました。「公式／定義／使いどころ／例」にラベルを付けて左揃えにし、公式は淡い帯の中で大きく表示します（カード・クイズの解答・一覧で共通）。内容や数式は今まで通りです','前置詞穴埋めの問題文の種類を増やしました。今までは熟語ターゲット1000の句695問だけでしたが、文脈のある例文466文（日常・学校・旅行・科学・社会など場面いろいろ）を追加して合計1,161問になりました。出題の仕組み（選択肢が全部見える方式）は今まで通りです']},
+  {date:'2026-12-17', items:['カード画面の「← 設定に戻る」を「ポーズ」に変えました。押すとすぐ戻らずに簡易設定が開いて、出題方向（表裏の順番）とテーマをその場で変えたり、覚え方のコツを見たりできます。自動めくり中は一時停止して、「再開する」で続きから再開します。終わるときはポーズの中の「設定画面に戻る（終了）」からどうぞ','「✓ 覚えた」語の扱いを変えました。今までは出題のときに半分の確率で間引かれて語数が減っていましたが（100語選択中でも97語になる等）、これからは除外せずデッキの後半に回します。表示は選択した語数のままで（例:「1 / 105」）、前半が終わったら回した語が出てきます。間引きの併記表示もなくしました','選択した語数と出題数が食い違う理由を表示するようにしました。「✓ 覚えた」を付けた語は出題のときに半分の確率で間引かれるので、100語選択中でも「1 / 97（3語間引き）」のようになります（間引かれる語は開始するたびに抽選です）。出題範囲の「○語選択中」にも、覚えた語が何語含まれているか出ます。あわせて「覚えた」「苦手」ボタンの文字が状態で伸びないようにし（「（チェック中）」などの表示は廃止、状態は色で分かります）、「覚えた」ボタンの下に小さく「出題率 半分」と書きました','数学カードの裏面を見やすくしました。「公式／定義／使いどころ／例」にラベルを付けて左揃えにし、公式は淡い帯の中で大きく表示します（カード・クイズの解答・一覧で共通）。内容や数式は今まで通りです','前置詞穴埋めの問題文の種類を増やしました。今までは熟語ターゲット1000の句695問だけでしたが、文脈のある例文466文（日常・学校・旅行・科学・社会など場面いろいろ）を追加して合計1,161問になりました。出題の仕組み（選択肢が全部見える方式）は今まで通りです']},
   {date:'2026-12-16', items:['地理カタカナ集をもう一度全件ファクトチェックし、追加で4語の記述を直しました（スコールは突風が本体、キャッサバは根茎ではなく塊根、グレートディバイディング山脈はマレー・ダーリング水系の支流の水源、ボーキサイトの精錬工程の言い方）','地理カタカナ集（全220語）を全件ファクトチェックし、51語の記述を直しました（例：ブリザードの寒気の経路、サバナ気候の分布、アタカマ砂漠の成因、リチウムの主産地、グリーンランドの自治領など）','範囲選択のツリービューを使いやすくしました。大ジャンルの見出しをタップすると、その大ジャンルの小ジャンルがまとめて選択／解除されます（全部選択中なら全解除、それ以外なら全選択）。見出し右端の∨ボタン（前は「まとめて選択／解除」があった場所）を押すと小ジャンルの一覧が開いたり閉じたりします（最初は全部閉じた状態で、本を切り替えたときも閉じた状態から始まります）。全部選択のときは見出しが色つき＋✓、一部だけのときは－と選択数（例 3/7）で分かります。全選択・全解除は今まで通りです。あわせて育成の木カードの余白と進捗バーの見た目を整えました','画面上部の「単語帳」の帯（テーマの表紙みたいな部分）の色合いと配置を、前のデザインに戻しました。ターゲットの紺×ベージュの斜め分割と大きな透かし数字・「出る順」の円・犬、シス単の空色、鉄壁の黒地、パス単の緑ストライプ、LEAPのアイボリー地など、テーマごとの見た目が復活しています。他の部分のデザインと機能は変わっていません。合計表示の本名併記と、透かし数字が選択中の本に合う仕様はそのままです','画面上部の合計表示を直しました。あの数字はアプリ全体ではなく選択中の本の語数だったので、本名を併記するようにしました（例「鉄壁 全2,176語」）。本を切り替えると数字が変わるのはそのためです。テーマの透かしの数字も選択中の本に合わせ、読み込み前に別の本の語数が出ないようにしました','英語の単語帳にもツリービュー（大ジャンル＋小ジャンル）を付けました。ターゲット1900はPartごと、シス単は本の章（Fundamental／Essential／Advanced／Final Stage）ごと、ドラゴンイングリッシュは本の4部（時制／論理／文の組み立て／その他の重要表現）ごと、ターゲット1200・ターゲット1000・LEAP・パス単1級・単熟語EXも大ジャンルごとに「まとめて選択／解除」できます。前に選んでいた範囲は引き継がれます','化学（全249項目）に手厚い解説を付けました。カード裏面・クイズ回答後・一覧の詳細で「🧪 解説」を開くと、なぜそうなるか（原理）と、色・形があるものは色の絵文字、混同しやすい相手との注意が見られます。あわせて内容をファクトチェックし、硫酸塩の溶け方・MnO4-の還元生成物・遷移元素の範囲・複塩と糖類の定義・熱可塑性の定義の6件を直しました','化学のジャンル分けを細かくしました。大ジャンル（無機化学／天然高分子・生化学／合成高分子）の下に小ジャンル11個を置き、大ジャンルごとに「まとめて選択／解除」もできるようにしました（全選択・全解除は今まで通り）。前に選んでいた範囲は引き継がれます','社会タブに新しい本「地理カタカナ集」（全220語）を追加。共通テスト地理総合・地理探究で出るカタカナ用語と地名（カヴィール砂漠・フェーン・カラハリ砂漠・タクラマカン砂漠・ポドゾルなど）を、気候・風／土壌・植生／砂漠・山脈・河川／農業・産業・資源／都市・民族・言語／地域・地名の6分野で収録。裏面には場所・特徴・出題注意点（混同しやすい相手との違い）を表でまとめました','ホーム画面に追加してアプリみたいに使えるようになりました（PWA化）。iPhoneはSafariの共有ボタン→「ホーム画面に追加」、AndroidはChromeのメニュー→「アプリをインストール」です。オフラインでも直近のデータで開けます','ブラウザのタブに表示されるアイコン（ファビコン）を付けました。濃紺の地に白い線で描いた単語カードの図柄です','ゲーム選択画面で右側のタイルが画面からはみ出していたのを直しました。あわせて、テーマ選択が横スクロールなしで全部見えるようにし、数学フラッシュ計算と前置詞穴埋めの画面を詰めて、スクロールしなくても収まるようにしました。スクロール自体は今まで通りどこでもできます。機能は変わっていません','ボタンと余白のバランスを調整しました。全選択・全解除などの小さいボタンと、パネルの中の余白を詰めて、出題方向・並び順の切り替えやセクションのタイルも少しコンパクトにしました。機能は変わっていません','視認性をさらに上げました。改行の位置を整えて不自然な折り返しを減らし、補助文字を濃くし、カード画面ではカード本体を大きく表示できるよう周りの余白と操作列を詰めました。機能は変わっていません','画面のデザインを整えました。紫のグラデーションを単色に、余白を8の倍数に、文字の左端を揃え、ボタンなどの絵文字アイコンを線アイコンに、カードの影や枠を控えめにし、補助文字のコントラストやボタンのタップ領域も見直しました。機能は変わっていません','情報タブに新しい本「UI部品帳」（全28語）を追加。ハンバーガーメニュー・パンくずリスト・カルーセル・モーダルなど、Webサイトの部品の正式名称・特徴・対象者／使う場面・AIへの指示例をカードにまとめました。AIにサイト制作を頼むときに用語で指示できるようになります','ゲーム欄に「ドパガキ卒業ゲーム」を追加。ボタンを押すと、静かな草原を羊が1匹だけ、めっちゃゆっくり右から左へ歩いていきます。それ以外は何もありません。渡りきった羊の数は記録に残ります（学習量やゲーム回数には影響しません）','ゲーム欄に「共通テスト自己採点」への外部リンク（↗）を追加。新しいタブで開きます。ゲーム回数は消費しません','ドラゴンイングリッシュ解説の見出しを全て書き換え。「〜は？」のような抽象的な見出しを、その文の日本語を入れた「『結婚するかどうか』はwhether toで言う？」の形にして、英作文でどう判断するか一目で分かるようにしました', '英語・その他タブに新しい本「英作文副詞」（全84語）を追加。結果・逆接・追加・程度・頻度・確信・様態の7分野で、表は難しい日本語、その下の付箋をタップで剥がすと易しい意味が見えます。裏面は英語・例文・関連語です']},
   {date:'2026-12-15', items:['ドラゴンイングリッシュ全100文に解説を追加。カード裏（クイズの解答・一覧の詳細にも）に「現実か仮想か？」のような疑問形の見出しが並び、タップすると要約解説と別解（言い換え）が開きます']},
   {date:'2026-12-14', items:['AIモデル帳の数値データを表形式に整えた。特徴文と数値ブロックを分け、コンテキスト長・最大出力・パラメータ数・価格（入力／出力）を項目ごとに整列表示します','情報タブに新しい本「AIモデル」（全31モデル）を追加。Gemini・GPT・Claude・Grok・DeepSeek・Qwen・Llama/Muse・Kimi・MiniMaxの系統ごとに範囲分けし、各カードに特徴と数値データ（コンテキスト長・パラメータ数・API価格、2026年12月時点）を表示します。価格は100万トークンあたりの米ドルです','ランク特典を追加。パス単・シス単テーマはゴールドランク以上で解放（ゴールド未満ではロック中表示。選択中のまま降格した場合はそのテーマのまま使えます）。プラチナランク以上はホーム画面の広告を「✕ 閉じる」で閉じられるようになった（再読み込みで再表示）','週間ランクの週替わり判定を修正。数週間開かなかった場合も週ごとに判定するようになり、保存データが欠けていてもランク表示が止まらなくなった。前週分の未送信記録が週替わり後に回収されたときは昇格分も反映される','履歴の週合計からB’z発売日当て（生き残り数）を除外し、前置詞穴埋めも学習量に数えるようにして、履歴のランク色と自分のランクの集計を揃えた','月曜0時を跨いで開きっぱなしでも、ランクとゲーム残り回数の表示が自動で更新されるようになった','ゲーム回数のバグを修正。広告の追加分が毎週永久に上乗せされていた問題、フラッシュ計算・前置詞穴埋めで「もう一度」から回数制限を迂回できた問題、途中終了で回数が減っていた問題を直した','暗算ゲームの問題文の表記（+ -16 や + 0x など）を整えた','引き継ぎコードが勝手に変わる競合、同期の取りこぼし、木の枯れ判定を開きっぱなしで回避できてしまう問題など、全体のデバッグで見つけた不具合をまとめて修正','B’z発売日当てに「ゲーム終了」ボタンを追加。途中で終わらせてそこまでの結果が見られるようになり、完全正解だけのまま終了すればゲーム回数が減らなくなった。履歴には「やったこと」だけが残るようにした','広告ボーナスの残高を適正化。差し引き修正前に溜まった分が残ってゲーム枠が多すぎた問題を直した（正当な未使用分は消えない）','履歴の人物集計を統一。uid導入前の記録や名前変更・コード引き直しがあっても、ログ・ランキング・個人詳細で同じ人物として同じ数字になるようにした。前置詞穴埋めと語彙力診断も学習量の合計に含めるよう揃えた']},
@@ -7266,7 +7370,7 @@ function initApp(){
   setTheme(saved.theme && THEMES.some(t=>t.id===saved.theme) ? saved.theme : state.theme, {restore:true});
   if(saved.direction === 'ja-en' || saved.direction === 'en-ja'){
     state.direction = saved.direction;
-    document.querySelectorAll('#directionToggle .dir-btn').forEach(b=>b.classList.toggle('active', b.dataset.dir === state.direction));
+    paintDirectionToggles();
   }
   if(typeof paintOrderToggle === 'function') paintOrderToggle();
   loadLearned();
