@@ -462,6 +462,33 @@
   .games-toggle[aria-expanded="true"] .games-chevron{transform:rotate(90deg);}
   .games-body{padding:0 12px 12px;}
   .games-body .mode-grid{margin-top:0;}
+
+  /* ---------- ドパガキ卒業ゲーム（北欧の静かな背景＋羊1匹） ---------- */
+  .sheep-stage{position:relative; overflow:hidden; border-radius:18px; height:min(58dvh,460px); min-height:300px;
+    background:linear-gradient(180deg,#dfe9ec 0%,#e9efe9 55%,#dfe7d8 100%);}
+  .sheep-hill{position:absolute; left:-10%; right:-10%; border-radius:50%; pointer-events:none;}
+  .sheep-hill-far{bottom:16%; height:34%; background:#cdd9c9; opacity:.75;}
+  .sheep-hill-near{bottom:-22%; height:44%; background:#b9cbb0;}
+  .sheep-sun{position:absolute; top:9%; left:10%; width:44px; height:44px; border-radius:50%; background:#f2e8c9; opacity:.9; pointer-events:none;}
+  .sheep-wrap{position:absolute; bottom:13%; right:-150px; width:128px; pointer-events:none; will-change:transform;}
+  .sheep-wrap.walking{animation:sheep-cross 45s linear forwards;}
+  @keyframes sheep-cross{from{transform:translateX(0);} to{transform:translateX(calc(-100vw - 170px));}}
+  .sheep-svg{display:block; width:100%; height:auto;}
+  .sheep-leg{transform-origin:top center;}
+  .sheep-wrap.walking .sheep-leg-a{animation:sheep-step 2.4s ease-in-out infinite;}
+  .sheep-wrap.walking .sheep-leg-b{animation:sheep-step 2.4s ease-in-out -1.2s infinite;}
+  @keyframes sheep-step{0%,100%{transform:rotate(7deg);} 50%{transform:rotate(-7deg);}}
+  .sheep-wrap.walking .sheep-bob{animation:sheep-bob 2.4s ease-in-out infinite;}
+  @keyframes sheep-bob{0%,100%{transform:translateY(0);} 50%{transform:translateY(-2px);}}
+  .sheep-under{display:flex; flex-direction:column; align-items:center; gap:10px; margin-top:16px;}
+  .sheep-btn{border:none; cursor:pointer; font-family:var(--font-sans); font-weight:700; font-size:.95rem;
+    color:#43513f; background:#eef2e6; border:1px solid #c4d2ba; border-radius:999px; padding:12px 34px;}
+  .sheep-btn:active:not(:disabled){transform:scale(.98);}
+  .sheep-btn:disabled{opacity:.45; cursor:default;}
+  .sheep-count{font-size:.82rem; color:var(--text-sub); font-weight:600;}
+  @media (prefers-reduced-motion: reduce){
+    .sheep-wrap.walking .sheep-leg-a,.sheep-wrap.walking .sheep-leg-b,.sheep-wrap.walking .sheep-bob{animation:none;}
+  }
   .util-row{display:flex; gap:7px; margin-bottom:10px;}
   .util-row .tips-open-btn,.util-row .xlink-btn{flex:1; min-width:0; width:auto; margin-bottom:0; padding:9px 4px; font-size:.78rem; font-weight:700; border-radius:var(--radius-sm); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:center; box-sizing:border-box;}
   .opt-row{display:flex; align-items:center; gap:10px;}
@@ -1548,7 +1575,7 @@
     <div class="panel games-panel">
     <button type="button" class="games-toggle" id="gamesToggle" aria-expanded="false" aria-controls="gamesBody">
       <span class="games-toggle-title">🎮 ゲーム</span>
-      <span class="games-toggle-sub">診断・計算・前置詞・B'z など8種</span>
+      <span class="games-toggle-sub">診断・計算・前置詞・B'z など10種</span>
       <span class="games-chevron" aria-hidden="true">▸</span>
     </button>
     <div class="games-body" id="gamesBody" hidden>
@@ -1559,8 +1586,10 @@
     <button type="button" class="start-btn" id="prepBtn">🔤 前置詞穴埋め</button>
     <button type="button" class="start-btn" id="coffeeBtn">☕ コーヒードリップメーカー</button>
     <button type="button" class="start-btn" id="bzBtn">🎸 B'z発売日当て</button>
+    <button type="button" class="start-btn" id="sheepBtn">🐑 ドパガキ卒業ゲーム</button>
     <a class="start-btn" id="eibunpoLink" href="https://taronaogalaxy002-gif.github.io/eibunpo-block-koubou-v2/" target="_blank" rel="noopener">🧱 英文法ブロック工房 ↗</a>
     <a class="start-btn" id="mahjongLink" href="https://taronaogalaxy002-gif.github.io/gachi-mahjong-nanikiru-ai/" target="_blank" rel="noopener">🀄 麻雀何切る ↗</a>
+    <a class="start-btn" id="kyotsuLink" href="https://taronaogalaxy002-gif.github.io/Common_Test_Self-Grading_Tool/" target="_blank" rel="noopener">📝 共通テスト自己採点 ↗</a>
     </div>
     <p class="hint" id="diagSummary" style="text-align:center; margin:6px 0 2px;"></p>
     </div>
@@ -1909,6 +1938,41 @@
     <div id="bzBody"></div>
   </section>
 
+
+  <section id="screen-sheep" class="screen">
+    <header class="quiz-header">
+      <button type="button" class="icon-btn" id="sheepClose">✕ 終了</button>
+      <div class="progress" id="sheepProg"></div>
+    </header>
+    <div class="sheep-stage" id="sheepStage" aria-label="静かな草原">
+      <div class="sheep-sun" aria-hidden="true"></div>
+      <div class="sheep-hill sheep-hill-far" aria-hidden="true"></div>
+      <div class="sheep-hill sheep-hill-near" aria-hidden="true"></div>
+      <div class="sheep-wrap" id="sheepWrap" aria-hidden="true">
+        <svg class="sheep-svg" viewBox="0 0 140 104" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="羊">
+          <g class="sheep-bob">
+            <g class="sheep-leg sheep-leg-a"><rect x="46" y="74" width="7" height="24" rx="3.5" fill="#8a7f72"/></g>
+            <g class="sheep-leg sheep-leg-b"><rect x="92" y="74" width="7" height="24" rx="3.5" fill="#8a7f72"/></g>
+            <g class="sheep-leg sheep-leg-b"><rect x="58" y="74" width="7" height="24" rx="3.5" fill="#a2988a"/></g>
+            <g class="sheep-leg sheep-leg-a"><rect x="104" y="74" width="7" height="24" rx="3.5" fill="#a2988a"/></g>
+            <g fill="#f7f4ec">
+              <circle cx="52" cy="52" r="20"/><circle cx="74" cy="42" r="23"/><circle cx="98" cy="50" r="21"/>
+              <circle cx="64" cy="62" r="19"/><circle cx="90" cy="63" r="19"/><circle cx="112" cy="60" r="14"/>
+            </g>
+            <ellipse cx="30" cy="48" rx="15" ry="12" fill="#6f6459"/>
+            <ellipse cx="38" cy="36" rx="9" ry="6" fill="#6f6459" transform="rotate(-24 38 36)"/>
+            <circle cx="27" cy="46" r="2.4" fill="#2e2a26"/>
+            <g fill="#f7f4ec"><circle cx="34" cy="34" r="8"/><circle cx="44" cy="32" r="7"/></g>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div class="sheep-under">
+      <button type="button" class="sheep-btn" id="sheepGo">羊を動かす</button>
+      <div class="sheep-count" id="sheepCount"></div>
+    </div>
+  </section>
+
   <section id="screen-list" class="screen">
     <header class="quiz-header">
       <button type="button" class="icon-btn" id="lstClose">✕ 終了</button>
@@ -2012,7 +2076,7 @@
         <ul>
           <li>語彙力診断・数学フラッシュ計算・暗算ゲーム・前置詞穴埋め・B'z発売日当ては、ランクで決まる週の回数を共通で使うよ。回数が減るのは結果画面まで行ったときだけ（途中でやめたら減らない）。全問正解（満点）だった回は回数が減らないよ。</li>
           <li>回数を使い切ったら、広告を15秒見ると5回追加される。追加分は週が変わっても、使い切るまで残るよ。プラチナランク以上は、ホーム画面の広告を「✕ 閉じる」で閉じられるよ（再読み込みするとまた出る）。</li>
-          <li>カード・テスト・一覧表示・コーヒードリップメーカー・外部リンク（英文法ブロック工房・麻雀何切るなど）は回数制限なし。</li>
+          <li>カード・テスト・一覧表示・コーヒードリップメーカー・ドパガキ卒業ゲーム・外部リンク（英文法ブロック工房・麻雀何切る・共通テスト自己採点など）は回数制限なし。</li>
         </ul>
         <h4>育成の木とサンゴ</h4>
         <ul>
@@ -3577,7 +3641,7 @@ document.getElementById('helpOverlay').addEventListener('click', (e)=>{ if(e.tar
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
-  {date:'2026-12-16', items:['ドラゴンイングリッシュ解説の見出しを全て書き換え。「〜は？」のような抽象的な見出しを、その文の日本語を入れた「『結婚するかどうか』はwhether toで言う？」の形にして、英作文でどう判断するか一目で分かるようにしました', '英語・その他タブに新しい本「英作文副詞」（全84語）を追加。結果・逆接・追加・程度・頻度・確信・様態の7分野で、表は難しい日本語、その下の付箋をタップで剥がすと易しい意味が見えます。裏面は英語・例文・関連語です']},
+  {date:'2026-12-16', items:['ゲーム欄に「ドパガキ卒業ゲーム」を追加。ボタンを押すと、静かな草原を羊が1匹だけ、めっちゃゆっくり右から左へ歩いていきます。それ以外は何もありません。渡りきった羊の数は記録に残ります（学習量やゲーム回数には影響しません）','ゲーム欄に「共通テスト自己採点」への外部リンク（↗）を追加。新しいタブで開きます。ゲーム回数は消費しません','ドラゴンイングリッシュ解説の見出しを全て書き換え。「〜は？」のような抽象的な見出しを、その文の日本語を入れた「『結婚するかどうか』はwhether toで言う？」の形にして、英作文でどう判断するか一目で分かるようにしました', '英語・その他タブに新しい本「英作文副詞」（全84語）を追加。結果・逆接・追加・程度・頻度・確信・様態の7分野で、表は難しい日本語、その下の付箋をタップで剥がすと易しい意味が見えます。裏面は英語・例文・関連語です']},
   {date:'2026-12-15', items:['ドラゴンイングリッシュ全100文に解説を追加。カード裏（クイズの解答・一覧の詳細にも）に「現実か仮想か？」のような疑問形の見出しが並び、タップすると要約解説と別解（言い換え）が開きます']},
   {date:'2026-12-14', items:['AIモデル帳の数値データを表形式に整えた。特徴文と数値ブロックを分け、コンテキスト長・最大出力・パラメータ数・価格（入力／出力）を項目ごとに整列表示します','情報タブに新しい本「AIモデル」（全31モデル）を追加。Gemini・GPT・Claude・Grok・DeepSeek・Qwen・Llama/Muse・Kimi・MiniMaxの系統ごとに範囲分けし、各カードに特徴と数値データ（コンテキスト長・パラメータ数・API価格、2026年12月時点）を表示します。価格は100万トークンあたりの米ドルです','ランク特典を追加。パス単・シス単テーマはゴールドランク以上で解放（ゴールド未満ではロック中表示。選択中のまま降格した場合はそのテーマのまま使えます）。プラチナランク以上はホーム画面の広告を「✕ 閉じる」で閉じられるようになった（再読み込みで再表示）','週間ランクの週替わり判定を修正。数週間開かなかった場合も週ごとに判定するようになり、保存データが欠けていてもランク表示が止まらなくなった。前週分の未送信記録が週替わり後に回収されたときは昇格分も反映される','履歴の週合計からB’z発売日当て（生き残り数）を除外し、前置詞穴埋めも学習量に数えるようにして、履歴のランク色と自分のランクの集計を揃えた','月曜0時を跨いで開きっぱなしでも、ランクとゲーム残り回数の表示が自動で更新されるようになった','ゲーム回数のバグを修正。広告の追加分が毎週永久に上乗せされていた問題、フラッシュ計算・前置詞穴埋めで「もう一度」から回数制限を迂回できた問題、途中終了で回数が減っていた問題を直した','暗算ゲームの問題文の表記（+ -16 や + 0x など）を整えた','引き継ぎコードが勝手に変わる競合、同期の取りこぼし、木の枯れ判定を開きっぱなしで回避できてしまう問題など、全体のデバッグで見つけた不具合をまとめて修正','B’z発売日当てに「ゲーム終了」ボタンを追加。途中で終わらせてそこまでの結果が見られるようになり、完全正解だけのまま終了すればゲーム回数が減らなくなった。履歴には「やったこと」だけが残るようにした','広告ボーナスの残高を適正化。差し引き修正前に溜まった分が残ってゲーム枠が多すぎた問題を直した（正当な未使用分は消えない）','履歴の人物集計を統一。uid導入前の記録や名前変更・コード引き直しがあっても、ログ・ランキング・個人詳細で同じ人物として同じ数字になるようにした。前置詞穴埋めと語彙力診断も学習量の合計に含めるよう揃えた']},
   {date:'2026-12-13', items:['ホーム画面で下に引っ張るリロード（pull-to-refresh）ができるように修正。お知らせの流れる文字もさらにゆっくりにしました','ホーム画面を整理。ゲーム欄はタップで開く折りたたみ式になり、更新履歴は日付ごとに折りたたみ表示、広告は出題範囲の上へ移動、お知らせの流れる速度もゆっくりにしました','B\'z発売日当てで年月日ぴったりの完全正解をすると、卵が100個増えるようになった（上限なし）','画面からはみ出しているのにスクロールできない問題を修正。全ての画面で、はみ出す場合はスクロールできるようになりました','補足を大幅拡充。★イディオムは鉄壁474語・ターゲット1900 459語・単熟語EX 94語・シス単426語に、新しく「📝 補足」（用法の注意・コロケーション・紛らわしい語との違い等）を鉄壁260語・ターゲット1900 235語・単熟語EX 96語・シス単247語に追加。対象はこの4冊で、カード裏面では折りたたみ表示（タップで開閉、カードはめくれません）','カードのタップ／スクロール判定を改善。タップは今まで通り優先しつつ、縦に大きく動かしたときはスクロールとして扱ってカードがめくれないようにした。カードを替えたときスクロール位置も先頭に戻ります','アカウント引き継ぎコード（数字4桁）を追加。「名前を変える」画面に自分のコードが表示され、別端末で入力すると名前・ランク・木などの記録を引き継げます。勉強記録の人物識別はコードが主キーになり、名前を変えても履歴は同じ人物として続きます（名前が同じでもコードが違えば別人）','背景に週間ランクの柄を追加。ブロンズはほぼ無地で、ランクが上がるほど少しずつ豪華になります（シルバー=ドット、ゴールド=金色の格子、プラチナ=ダイヤ柄、マスター=紫の光＋ダイヤ柄）','ホームの育成の木の下に、右から左へ流れるお知らせを追加。昇格・ランク維持まであと何語か、ゲームの残り回数、木の成長などを今の記録から計算して表示します（タップで一時停止）','週間ランクの降格ルールを変更。ゴールド以上は、1個下のランクの基準を割ったときだけ降格するようになった（例：ゴールドは週350未満でシルバーへ。ブロンズ・シルバーは今まで通り）','「鉄壁」と「ターゲット1900」のカード裏面（クイズの解答・一覧にも）に、重要イディオムを「★ イディオム（意味）」で表示するようになった（鉄壁293語・ターゲット1900 270語に収録）','ホームのゲーム欄に「麻雀何切る」への外部リンク（↗）を追加。新しいタブで開きます。ゲーム回数は消費しません']},
@@ -7075,6 +7139,7 @@ const Act = {
     if(r.kind === 'prep') return r.book + ' 前置詞穴埋め' + r.questions + '問（正解' + r.correct + '）';
     if(r.kind === 'anzan') return r.book + ' 暗算ゲーム' + r.questions + '問（正解' + r.correct + '）';
     if(r.kind === 'bzdate') return (r.book && r.book !== 'bzdate' ? r.book : "B'z発売日当て") + ' をやった';
+    if(r.kind === 'sheep') return 'ドパガキ卒業ゲーム 羊' + r.questions + '匹';
     if(r.kind === 'diag'){
       let s = '語彙力診断 ' + r.questions + '問（正解' + r.correct;
       if(typeof r.est === 'number' && Number.isFinite(r.est)) s += '・推定約' + r.est.toLocaleString() + '語';
@@ -9834,6 +9899,57 @@ function closeAd(){
 }
 var cb = $('adClose'); if(cb) cb.addEventListener('click', closeAd);
 window.openAd = openAd;
+})();
+
+/* ================= ドパガキ卒業ゲーム =================
+   ボタンを押すと羊が1匹だけ、45秒かけて右から左へ歩いて消える。
+   それ以外何もない。渡りきったら記録に「羊1匹」を残す
+   （kind='sheep'。Act.STUDY_KINDS に入れないので学習量・週合計・
+   ランクには混ざらない。ゲーム回数も消費しない＝広告ゲートなし）。 */
+(function(){
+'use strict';
+function $(id){ return document.getElementById(id); }
+var DURATION_MS = 45000;
+var walking = false;
+function total(){ return (typeof saved !== 'undefined' && Number.isFinite(saved.sheepTotal)) ? saved.sheepTotal : 0; }
+function paint(){
+  var c = $('sheepCount'); if(c) c.textContent = '今までに動かした羊：' + total() + '匹';
+  var p = $('sheepProg'); if(p) p.textContent = '🐑 ' + total() + '匹';
+  var b = $('sheepGo'); if(b) b.disabled = walking;
+}
+function reset(){
+  walking = false;
+  var w = $('sheepWrap');
+  if(w){ w.classList.remove('walking'); }
+  paint();
+}
+function finish(){
+  if(!walking) return;
+  reset();
+  if(typeof saved !== 'undefined'){ saved.sheepTotal = total() + 1; if(typeof persist === 'function') persist(); }
+  paint();
+  if(typeof Act !== 'undefined' && Act.post) Act.post('sheep', 1, 0, 'ドパガキ卒業ゲーム');
+}
+function go(){
+  if(walking) return; /* 羊は常に1匹だけ */
+  var w = $('sheepWrap'); if(!w) return;
+  walking = true;
+  w.classList.remove('walking');
+  void w.offsetWidth; /* アニメーションを最初から */
+  w.classList.add('walking');
+  paint();
+}
+function open(){
+  reset();
+  showScreen('sheep');
+  paint();
+}
+var btn = $('sheepBtn'); if(btn) btn.addEventListener('click', open);
+var goBtn = $('sheepGo'); if(goBtn) goBtn.addEventListener('click', go);
+var wrap = $('sheepWrap'); if(wrap) wrap.addEventListener('animationend', function(e){ if(e.animationName === 'sheep-cross') finish(); });
+var close = $('sheepClose');
+if(close) close.addEventListener('click', function(){ reset(); showScreen('settings'); });
+window.__sheep = { isWalking: function(){ return walking; }, total: total, durationMs: DURATION_MS, finish: finish, go: go };
 })();
 
 </script>
