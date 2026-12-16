@@ -1887,6 +1887,86 @@
   .screen{overflow-y:auto; touch-action:pan-y;}
   #screen-card{overflow:hidden;}
 
+
+  /* ============ ヘッダー復元 2026-12-16（なおたろー依頼） ============
+     画面上部の「単語帳」タイトル帯だけ、UI刷新前の色合いと配置に戻す。
+     値は刷新前バックアップ（index.html.bak-uidesign）のテーマ別ヘッダー定義そのまま。
+     ゲームタイル等の他部分は現在のデザインのまま。
+     透かし数字は本日の修正どおり --header-count（選択中の本の語数）に同期したまま、
+     見え方（大きく薄く）だけ元に戻す。 */
+  .app-header{margin-bottom:16px;}
+  .app-header h1{margin:0 0 4px;}
+  .streak-cap{font-size:10px; font-weight:400; color:var(--text-sub);}
+  /* パス単: 緑ストライプ */
+  :root[data-theme="passtan"] .app-header{
+    background: repeating-linear-gradient(135deg, var(--accent) 0 12px, #698c3c 12px 24px);
+    border-radius: 18px; padding: 20px 18px 18px; margin-bottom: 16px;}
+  /* シス単: 空色グラデ＋金の下線＋大きな透かし数字 */
+  :root[data-theme="systan"] .app-header{
+    background: linear-gradient(155deg, #79b0cc 0%, #4f8fb0 55%, #6fa4c2 100%);
+    border-left: 4px solid var(--accent-2);
+    border-radius: 14px; padding: 20px 18px 18px; margin-bottom: 16px;}
+  :root[data-theme="systan"] .app-header::before{
+    font-size: 3.4rem; color: rgba(255,255,255,.16);}
+  /* 鉄壁: 黒地＋単語の壁＋金バッジ */
+  :root[data-theme="teppeki"] .app-header{
+    background: linear-gradient(180deg, #0a0a0a 0%, #0a0a0a 55%, #131b2e 100%);
+    border-radius: 14px; padding: 22px 18px 20px; margin-bottom: 16px;}
+  :root[data-theme="teppeki"] .app-header::before{color: rgba(70,100,150,.20);}
+  :root[data-theme="teppeki"] .app-header::after{box-shadow: 0 2px 6px rgba(0,0,0,.45);}
+  /* ターゲット: 紺×ベージュ斜め分割＋巨大透かし数字＋「出る順」円＋犬 */
+  :root[data-theme="target"] .app-header{
+    background: linear-gradient(105deg, var(--accent) 0%, var(--accent) 62%, #d9c9a8 62%, #d9c9a8 100%);
+    border-radius: 14px; padding: 20px 18px 18px; margin-bottom: 16px;}
+  :root[data-theme="target"] .app-header::before{
+    font-size: 4.6rem; color: rgba(255,255,255,.24);}
+  :root[data-theme="target"] .app-header::after{
+    width:44px; height:44px; box-shadow: 0 2px 6px rgba(0,0,0,.25);}
+  :root[data-theme="target"] .target-dog{
+    width:52px; height:52px; font-size:1.7rem; box-shadow: 0 3px 8px rgba(0,0,0,.3);}
+  /* LEAP: アイボリー地＋ターコイズの地球＋ロケット */
+  :root[data-theme="leap"] .app-header{
+    border-radius: 18px; padding: 20px 18px 56px; margin-bottom: 16px;}
+
+  /* ============ 木カード整え＋ツリービュー アコーディオン 2026-12-16 ============ */
+  /* 育成の木: 左端揃え・余白8倍数・数値は等幅数字、バーは細く単色 */
+  #treeTitle{margin:0 0 8px;}
+  .tree-row{gap:16px; align-items:flex-start;}
+  .tree-emoji{width:64px; height:64px; border-radius:12px;
+    background:color-mix(in srgb, var(--accent) 6%, var(--bg-elevated));}
+  .tree-stage{font-size:1rem; line-height:1.4; margin:0 0 4px;}
+  .tree-prog{font-size:.875rem; line-height:1.6; margin:0 0 8px;
+    font-variant-numeric:tabular-nums; text-wrap:pretty;}
+  .tree-bar{height:8px; border-radius:4px; border:none;
+    background:color-mix(in srgb, var(--text-sub) 18%, var(--bg-elevated));}
+  .tree-bar-fill{border-radius:4px;}
+  #treeDone:empty{display:none;}
+  /* 大ジャンル見出し: アコーディオン（見出し全体がタップ領域、右端に開閉ボタン） */
+  .sec-group-head{display:flex; align-items:center; gap:8px; margin-top:8px;
+    min-height:44px; padding:4px 4px 4px 12px; border-radius:8px; cursor:pointer;
+    border:1px solid transparent; -webkit-tap-highlight-color:transparent;}
+  .sec-group-head:first-child{margin-top:0;}
+  .sec-group-state{flex:0 0 auto; width:20px; text-align:center;
+    font-weight:900; font-size:.9375rem; color:var(--accent-strong);}
+  .sec-group-title{flex:1; min-width:0; font-size:.875rem; font-weight:800;
+    color:var(--text-main); text-align:left; line-height:1.4; overflow-wrap:anywhere;}
+  .sec-group-count{flex:0 0 auto; font-size:.75rem; font-weight:700;
+    color:var(--text-sub); font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .sec-group-toggle{flex:0 0 auto; width:44px; height:40px; padding:0;
+    display:flex; align-items:center; justify-content:center;
+    border:none; border-radius:8px; background:transparent; color:var(--text-sub);
+    cursor:pointer; font-family:var(--font-sans);}
+  .sec-group-toggle .ui-ic{width:20px; height:20px; transition:transform .2s ease;}
+  .sec-group-head.closed .sec-group-toggle .ui-ic{transform:rotate(-90deg);}
+  /* 全部選択: テーマ色の淡い地＋✓（色だけに頼らない）。一部選択: 薄い地＋－ */
+  .sec-group-head.all{background:color-mix(in srgb, var(--accent) 14%, var(--bg-elevated));
+    border-color:color-mix(in srgb, var(--accent) 45%, var(--border));}
+  .sec-group-head.all .sec-group-count{color:var(--accent-strong);}
+  .sec-group-head.some{background:color-mix(in srgb, var(--accent) 6%, var(--bg-elevated));}
+  .sec-group-body{display:flex; flex-direction:column; gap:6px;}
+  /* 不可視チェックボックスがタイル右へ11pxはみ出して横スクロール量を作っていた既存ずれを修正 */
+  .sec-tile input{left:0; top:0;}
+  .sec-group-body[hidden]{display:none;}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -1990,7 +2070,7 @@
           <div id="treeStage" class="tree-stage">種</div>
           <div id="treeProg" class="tree-prog"></div>
           <div class="tree-bar"><div id="treeBarFill" class="tree-bar-fill"></div></div>
-          <div id="treeDone" class="tree-prog" style="margin:6px 0 0;"></div>
+          <div id="treeDone" class="tree-prog" style="margin:8px 0 0;"></div>
         </div>
       </div>
     </div>
@@ -3921,12 +4001,19 @@ function renderSectionGrid(){
   const grid = document.getElementById('sectionGrid');
   const groups = (BOOK_SECTIONS[curBook] && BOOK_SECTIONS[curBook].groups) || null;
   if(groups){
-    /* 大ジャンル見出し＋まとめて選択/解除（全選択・全解除の小さい版）の下に小ジャンルを並べる */
+    /* 大ジャンル見出し（タップで小ジャンル一覧を開閉するアコーディオン）の下に小ジャンルを並べる。
+       初期状態は開いた状態（従来表示）。大ジャンル一括選択は廃止（全選択・全解除は従来通り）。
+       全部選択時は見出しが色つき＋✓、一部選択は－の中間表示（paintSecGroups）。 */
     grid.innerHTML = groups.map((g,gi)=>{
-      const head = `<div class="sec-group-head"><span class="sec-group-title">${g.title}</span>`
-        + `<button type="button" class="sec-group-btn" data-group="${gi}" data-act="on">まとめて選択</button>`
-        + `<button type="button" class="sec-group-btn" data-group="${gi}" data-act="off">解除</button></div>`;
-      return head + g.secs.map(i=>SECTIONS[i] ? secTileHtml(SECTIONS[i]) : '').join('');
+      const head = `<div class="sec-group-head" data-group="${gi}">`
+        + `<span class="sec-group-state" aria-hidden="true"></span>`
+        + `<span class="sec-group-title">${g.title}</span>`
+        + `<span class="sec-group-count"></span>`
+        + `<button type="button" class="sec-group-toggle" data-group="${gi}" aria-expanded="true" aria-label="小ジャンル一覧を開閉">`
+        + `<svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>`;
+      const body = `<div class="sec-group-body" data-group-body="${gi}">`
+        + g.secs.map(i=>SECTIONS[i] ? secTileHtml(SECTIONS[i]) : '').join('') + '</div>';
+      return head + body;
     }).join('');
   } else {
     grid.innerHTML = SECTIONS.map(secTileHtml).join('');
@@ -3938,21 +4025,36 @@ function renderSectionGrid(){
   }
 }
 function onSectionGroupClick(e){
-  const btn = e.target.closest ? e.target.closest('.sec-group-btn') : null;
-  if(!btn) return;
-  const groups = (BOOK_SECTIONS[curBook] && BOOK_SECTIONS[curBook].groups) || [];
-  const g = groups[parseInt(btn.dataset.group,10)];
-  if(!g) return;
-  const on = btn.dataset.act === 'on';
-  g.secs.forEach(i=>{
-    const cb = document.querySelector('.sec-checkbox[data-sec="' + i + '"]');
-    if(!cb || cb.disabled) return;
-    cb.checked = on;
-    cb.closest('.sec-tile').classList.toggle('checked', on);
-    if(on) state.selectedSections.add(i); else state.selectedSections.delete(i);
+  /* 大ジャンル見出し（タイトル部分も含む）タップで小ジャンル一覧を開閉 */
+  const head = e.target.closest ? e.target.closest('.sec-group-head') : null;
+  if(!head) return;
+  const gi = head.dataset.group;
+  const body = document.querySelector('[data-group-body="' + gi + '"]');
+  const btn = head.querySelector('.sec-group-toggle');
+  if(!body || !btn) return;
+  const open = body.hidden;
+  body.hidden = !open;
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  head.classList.toggle('closed', !open);
+}
+/* 大ジャンルの選択状態を見出しに描画: 全部選択=色つき＋✓、一部選択=－、未選択=無地 */
+function paintSecGroups(){
+  const groups = (BOOK_SECTIONS[curBook] && BOOK_SECTIONS[curBook].groups) || null;
+  if(!groups) return;
+  groups.forEach((g,gi)=>{
+    const head = document.querySelector('.sec-group-head[data-group="' + gi + '"]');
+    if(!head) return;
+    const secs = g.secs.filter(i=>SECTIONS[i] && !SECTIONS[i].empty);
+    const sel = secs.filter(i=>state.selectedSections.has(i)).length;
+    const all = secs.length > 0 && sel === secs.length;
+    const some = sel > 0 && !all;
+    head.classList.toggle('all', all);
+    head.classList.toggle('some', some);
+    const st = head.querySelector('.sec-group-state');
+    if(st) st.textContent = all ? '✓' : (some ? '－' : '');
+    const cnt = head.querySelector('.sec-group-count');
+    if(cnt) cnt.textContent = sel + '/' + secs.length;
   });
-  saveSections();
-  updateSelectedCount();
 }
 function onSectionChange(e){
   if(!e.target.matches('.sec-checkbox')) return;
@@ -3974,6 +4076,7 @@ function updateSelectedCount(){
     else total += (s.endIdx - s.startIdx + 1);
   });
   document.getElementById('selectedCount').textContent = `${total}語選択中`;
+  if(typeof paintSecGroups === 'function') paintSecGroups();
   document.getElementById('startBtn').disabled = total === 0;
   document.getElementById('testBtn').disabled = total === 0;
   document.getElementById('listBtn').disabled = total === 0;
@@ -4200,7 +4303,7 @@ document.getElementById('helpOverlay').addEventListener('click', (e)=>{ if(e.tar
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
-  {date:'2026-12-16', items:['画面上部の合計表示を直しました。あの数字はアプリ全体ではなく選択中の本の語数だったので、本名を併記するようにしました（例「鉄壁 全2,176語」）。本を切り替えると数字が変わるのはそのためです。テーマの透かしの数字も選択中の本に合わせ、読み込み前に別の本の語数が出ないようにしました','英語の単語帳にもツリービュー（大ジャンル＋小ジャンル）を付けました。ターゲット1900はPartごと、シス単は本の章（Fundamental／Essential／Advanced／Final Stage）ごと、ドラゴンイングリッシュは本の4部（時制／論理／文の組み立て／その他の重要表現）ごと、ターゲット1200・ターゲット1000・LEAP・パス単1級・単熟語EXも大ジャンルごとに「まとめて選択／解除」できます。前に選んでいた範囲は引き継がれます','化学（全249項目）に手厚い解説を付けました。カード裏面・クイズ回答後・一覧の詳細で「🧪 解説」を開くと、なぜそうなるか（原理）と、色・形があるものは色の絵文字、混同しやすい相手との注意が見られます。あわせて内容をファクトチェックし、硫酸塩の溶け方・MnO4-の還元生成物・遷移元素の範囲・複塩と糖類の定義・熱可塑性の定義の6件を直しました','化学のジャンル分けを細かくしました。大ジャンル（無機化学／天然高分子・生化学／合成高分子）の下に小ジャンル11個を置き、大ジャンルごとに「まとめて選択／解除」もできるようにしました（全選択・全解除は今まで通り）。前に選んでいた範囲は引き継がれます','社会タブに新しい本「地理カタカナ集」（全220語）を追加。共通テスト地理総合・地理探究で出るカタカナ用語と地名（カヴィール砂漠・フェーン・カラハリ砂漠・タクラマカン砂漠・ポドゾルなど）を、気候・風／土壌・植生／砂漠・山脈・河川／農業・産業・資源／都市・民族・言語／地域・地名の6分野で収録。裏面には場所・特徴・出題注意点（混同しやすい相手との違い）を表でまとめました','ホーム画面に追加してアプリみたいに使えるようになりました（PWA化）。iPhoneはSafariの共有ボタン→「ホーム画面に追加」、AndroidはChromeのメニュー→「アプリをインストール」です。オフラインでも直近のデータで開けます','ブラウザのタブに表示されるアイコン（ファビコン）を付けました。濃紺の地に白い線で描いた単語カードの図柄です','ゲーム選択画面で右側のタイルが画面からはみ出していたのを直しました。あわせて、テーマ選択が横スクロールなしで全部見えるようにし、数学フラッシュ計算と前置詞穴埋めの画面を詰めて、スクロールしなくても収まるようにしました。スクロール自体は今まで通りどこでもできます。機能は変わっていません','ボタンと余白のバランスを調整しました。全選択・全解除などの小さいボタンと、パネルの中の余白を詰めて、出題方向・並び順の切り替えやセクションのタイルも少しコンパクトにしました。機能は変わっていません','視認性をさらに上げました。改行の位置を整えて不自然な折り返しを減らし、補助文字を濃くし、カード画面ではカード本体を大きく表示できるよう周りの余白と操作列を詰めました。機能は変わっていません','画面のデザインを整えました。紫のグラデーションを単色に、余白を8の倍数に、文字の左端を揃え、ボタンなどの絵文字アイコンを線アイコンに、カードの影や枠を控えめにし、補助文字のコントラストやボタンのタップ領域も見直しました。機能は変わっていません','情報タブに新しい本「UI部品帳」（全28語）を追加。ハンバーガーメニュー・パンくずリスト・カルーセル・モーダルなど、Webサイトの部品の正式名称・特徴・対象者／使う場面・AIへの指示例をカードにまとめました。AIにサイト制作を頼むときに用語で指示できるようになります','ゲーム欄に「ドパガキ卒業ゲーム」を追加。ボタンを押すと、静かな草原を羊が1匹だけ、めっちゃゆっくり右から左へ歩いていきます。それ以外は何もありません。渡りきった羊の数は記録に残ります（学習量やゲーム回数には影響しません）','ゲーム欄に「共通テスト自己採点」への外部リンク（↗）を追加。新しいタブで開きます。ゲーム回数は消費しません','ドラゴンイングリッシュ解説の見出しを全て書き換え。「〜は？」のような抽象的な見出しを、その文の日本語を入れた「『結婚するかどうか』はwhether toで言う？」の形にして、英作文でどう判断するか一目で分かるようにしました', '英語・その他タブに新しい本「英作文副詞」（全84語）を追加。結果・逆接・追加・程度・頻度・確信・様態の7分野で、表は難しい日本語、その下の付箋をタップで剥がすと易しい意味が見えます。裏面は英語・例文・関連語です']},
+  {date:'2026-12-16', items:['範囲選択のツリービューをアコーディオンにしました。大ジャンルの見出しをタップすると小ジャンルの一覧が開いたり閉じたりします（最初は開いた状態）。大ジャンルごとの「まとめて選択／解除」ボタンは開閉ボタンに変わりました（全選択・全解除は今まで通り）。大ジャンルの小ジャンルが全部選択されているときは見出しが色つき＋✓、一部だけのときは－と選択数（例 3/7）で分かります。あわせて育成の木カードの余白と進捗バーの見た目を整えました','画面上部の「単語帳」の帯（テーマの表紙みたいな部分）の色合いと配置を、前のデザインに戻しました。ターゲットの紺×ベージュの斜め分割と大きな透かし数字・「出る順」の円・犬、シス単の空色、鉄壁の黒地、パス単の緑ストライプ、LEAPのアイボリー地など、テーマごとの見た目が復活しています。他の部分のデザインと機能は変わっていません。合計表示の本名併記と、透かし数字が選択中の本に合う仕様はそのままです','画面上部の合計表示を直しました。あの数字はアプリ全体ではなく選択中の本の語数だったので、本名を併記するようにしました（例「鉄壁 全2,176語」）。本を切り替えると数字が変わるのはそのためです。テーマの透かしの数字も選択中の本に合わせ、読み込み前に別の本の語数が出ないようにしました','英語の単語帳にもツリービュー（大ジャンル＋小ジャンル）を付けました。ターゲット1900はPartごと、シス単は本の章（Fundamental／Essential／Advanced／Final Stage）ごと、ドラゴンイングリッシュは本の4部（時制／論理／文の組み立て／その他の重要表現）ごと、ターゲット1200・ターゲット1000・LEAP・パス単1級・単熟語EXも大ジャンルごとに「まとめて選択／解除」できます。前に選んでいた範囲は引き継がれます','化学（全249項目）に手厚い解説を付けました。カード裏面・クイズ回答後・一覧の詳細で「🧪 解説」を開くと、なぜそうなるか（原理）と、色・形があるものは色の絵文字、混同しやすい相手との注意が見られます。あわせて内容をファクトチェックし、硫酸塩の溶け方・MnO4-の還元生成物・遷移元素の範囲・複塩と糖類の定義・熱可塑性の定義の6件を直しました','化学のジャンル分けを細かくしました。大ジャンル（無機化学／天然高分子・生化学／合成高分子）の下に小ジャンル11個を置き、大ジャンルごとに「まとめて選択／解除」もできるようにしました（全選択・全解除は今まで通り）。前に選んでいた範囲は引き継がれます','社会タブに新しい本「地理カタカナ集」（全220語）を追加。共通テスト地理総合・地理探究で出るカタカナ用語と地名（カヴィール砂漠・フェーン・カラハリ砂漠・タクラマカン砂漠・ポドゾルなど）を、気候・風／土壌・植生／砂漠・山脈・河川／農業・産業・資源／都市・民族・言語／地域・地名の6分野で収録。裏面には場所・特徴・出題注意点（混同しやすい相手との違い）を表でまとめました','ホーム画面に追加してアプリみたいに使えるようになりました（PWA化）。iPhoneはSafariの共有ボタン→「ホーム画面に追加」、AndroidはChromeのメニュー→「アプリをインストール」です。オフラインでも直近のデータで開けます','ブラウザのタブに表示されるアイコン（ファビコン）を付けました。濃紺の地に白い線で描いた単語カードの図柄です','ゲーム選択画面で右側のタイルが画面からはみ出していたのを直しました。あわせて、テーマ選択が横スクロールなしで全部見えるようにし、数学フラッシュ計算と前置詞穴埋めの画面を詰めて、スクロールしなくても収まるようにしました。スクロール自体は今まで通りどこでもできます。機能は変わっていません','ボタンと余白のバランスを調整しました。全選択・全解除などの小さいボタンと、パネルの中の余白を詰めて、出題方向・並び順の切り替えやセクションのタイルも少しコンパクトにしました。機能は変わっていません','視認性をさらに上げました。改行の位置を整えて不自然な折り返しを減らし、補助文字を濃くし、カード画面ではカード本体を大きく表示できるよう周りの余白と操作列を詰めました。機能は変わっていません','画面のデザインを整えました。紫のグラデーションを単色に、余白を8の倍数に、文字の左端を揃え、ボタンなどの絵文字アイコンを線アイコンに、カードの影や枠を控えめにし、補助文字のコントラストやボタンのタップ領域も見直しました。機能は変わっていません','情報タブに新しい本「UI部品帳」（全28語）を追加。ハンバーガーメニュー・パンくずリスト・カルーセル・モーダルなど、Webサイトの部品の正式名称・特徴・対象者／使う場面・AIへの指示例をカードにまとめました。AIにサイト制作を頼むときに用語で指示できるようになります','ゲーム欄に「ドパガキ卒業ゲーム」を追加。ボタンを押すと、静かな草原を羊が1匹だけ、めっちゃゆっくり右から左へ歩いていきます。それ以外は何もありません。渡りきった羊の数は記録に残ります（学習量やゲーム回数には影響しません）','ゲーム欄に「共通テスト自己採点」への外部リンク（↗）を追加。新しいタブで開きます。ゲーム回数は消費しません','ドラゴンイングリッシュ解説の見出しを全て書き換え。「〜は？」のような抽象的な見出しを、その文の日本語を入れた「『結婚するかどうか』はwhether toで言う？」の形にして、英作文でどう判断するか一目で分かるようにしました', '英語・その他タブに新しい本「英作文副詞」（全84語）を追加。結果・逆接・追加・程度・頻度・確信・様態の7分野で、表は難しい日本語、その下の付箋をタップで剥がすと易しい意味が見えます。裏面は英語・例文・関連語です']},
   {date:'2026-12-15', items:['ドラゴンイングリッシュ全100文に解説を追加。カード裏（クイズの解答・一覧の詳細にも）に「現実か仮想か？」のような疑問形の見出しが並び、タップすると要約解説と別解（言い換え）が開きます']},
   {date:'2026-12-14', items:['AIモデル帳の数値データを表形式に整えた。特徴文と数値ブロックを分け、コンテキスト長・最大出力・パラメータ数・価格（入力／出力）を項目ごとに整列表示します','情報タブに新しい本「AIモデル」（全31モデル）を追加。Gemini・GPT・Claude・Grok・DeepSeek・Qwen・Llama/Muse・Kimi・MiniMaxの系統ごとに範囲分けし、各カードに特徴と数値データ（コンテキスト長・パラメータ数・API価格、2026年12月時点）を表示します。価格は100万トークンあたりの米ドルです','ランク特典を追加。パス単・シス単テーマはゴールドランク以上で解放（ゴールド未満ではロック中表示。選択中のまま降格した場合はそのテーマのまま使えます）。プラチナランク以上はホーム画面の広告を「✕ 閉じる」で閉じられるようになった（再読み込みで再表示）','週間ランクの週替わり判定を修正。数週間開かなかった場合も週ごとに判定するようになり、保存データが欠けていてもランク表示が止まらなくなった。前週分の未送信記録が週替わり後に回収されたときは昇格分も反映される','履歴の週合計からB’z発売日当て（生き残り数）を除外し、前置詞穴埋めも学習量に数えるようにして、履歴のランク色と自分のランクの集計を揃えた','月曜0時を跨いで開きっぱなしでも、ランクとゲーム残り回数の表示が自動で更新されるようになった','ゲーム回数のバグを修正。広告の追加分が毎週永久に上乗せされていた問題、フラッシュ計算・前置詞穴埋めで「もう一度」から回数制限を迂回できた問題、途中終了で回数が減っていた問題を直した','暗算ゲームの問題文の表記（+ -16 や + 0x など）を整えた','引き継ぎコードが勝手に変わる競合、同期の取りこぼし、木の枯れ判定を開きっぱなしで回避できてしまう問題など、全体のデバッグで見つけた不具合をまとめて修正','B’z発売日当てに「ゲーム終了」ボタンを追加。途中で終わらせてそこまでの結果が見られるようになり、完全正解だけのまま終了すればゲーム回数が減らなくなった。履歴には「やったこと」だけが残るようにした','広告ボーナスの残高を適正化。差し引き修正前に溜まった分が残ってゲーム枠が多すぎた問題を直した（正当な未使用分は消えない）','履歴の人物集計を統一。uid導入前の記録や名前変更・コード引き直しがあっても、ログ・ランキング・個人詳細で同じ人物として同じ数字になるようにした。前置詞穴埋めと語彙力診断も学習量の合計に含めるよう揃えた']},
   {date:'2026-12-13', items:['ホーム画面で下に引っ張るリロード（pull-to-refresh）ができるように修正。お知らせの流れる文字もさらにゆっくりにしました','ホーム画面を整理。ゲーム欄はタップで開く折りたたみ式になり、更新履歴は日付ごとに折りたたみ表示、広告は出題範囲の上へ移動、お知らせの流れる速度もゆっくりにしました','B\'z発売日当てで年月日ぴったりの完全正解をすると、卵が100個増えるようになった（上限なし）','画面からはみ出しているのにスクロールできない問題を修正。全ての画面で、はみ出す場合はスクロールできるようになりました','補足を大幅拡充。★イディオムは鉄壁474語・ターゲット1900 459語・単熟語EX 94語・シス単426語に、新しく「📝 補足」（用法の注意・コロケーション・紛らわしい語との違い等）を鉄壁260語・ターゲット1900 235語・単熟語EX 96語・シス単247語に追加。対象はこの4冊で、カード裏面では折りたたみ表示（タップで開閉、カードはめくれません）','カードのタップ／スクロール判定を改善。タップは今まで通り優先しつつ、縦に大きく動かしたときはスクロールとして扱ってカードがめくれないようにした。カードを替えたときスクロール位置も先頭に戻ります','アカウント引き継ぎコード（数字4桁）を追加。「名前を変える」画面に自分のコードが表示され、別端末で入力すると名前・ランク・木などの記録を引き継げます。勉強記録の人物識別はコードが主キーになり、名前を変えても履歴は同じ人物として続きます（名前が同じでもコードが違えば別人）','背景に週間ランクの柄を追加。ブロンズはほぼ無地で、ランクが上がるほど少しずつ豪華になります（シルバー=ドット、ゴールド=金色の格子、プラチナ=ダイヤ柄、マスター=紫の光＋ダイヤ柄）','ホームの育成の木の下に、右から左へ流れるお知らせを追加。昇格・ランク維持まであと何語か、ゲームの残り回数、木の成長などを今の記録から計算して表示します（タップで一時停止）','週間ランクの降格ルールを変更。ゴールド以上は、1個下のランクの基準を割ったときだけ降格するようになった（例：ゴールドは週350未満でシルバーへ。ブロンズ・シルバーは今まで通り）','「鉄壁」と「ターゲット1900」のカード裏面（クイズの解答・一覧にも）に、重要イディオムを「★ イディオム（意味）」で表示するようになった（鉄壁293語・ターゲット1900 270語に収録）','ホームのゲーム欄に「麻雀何切る」への外部リンク（↗）を追加。新しいタブで開きます。ゲーム回数は消費しません']},
