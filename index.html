@@ -1500,6 +1500,191 @@
   .bz-pop-loss{margin-top:10px; padding:9px 10px; border-radius:var(--radius-sm); background:rgba(192,57,43,.12); font-weight:800; line-height:1.65;}
   .bz-pop-loss.bz-perfect{background:rgba(61,158,77,.16); color:#2f7a3c;}
   .bz-result-big{font-size:1.55rem; font-weight:900; text-align:center; line-height:1.5;}
+
+  /* ============ UI改善 2026-12-16（デザイン基準） ============
+     1 紫グラデ→単色 / 2 余白は8の倍数 / 3 左端揃え / 4 絵文字→線アイコン
+     5 強弱は濃淡 / 6 カード控えめ・影は浮く要素だけ / 7 キャッチコピーなし
+     追加: 角丸の統一（面=12px・部品=8px・小物=4px）、入れ子カードの枠削減、
+     発光・ガラス・意味のないアニメーションの削減、長文は左揃え */
+  :root{--radius:12px; --radius-sm:8px;}
+  /* 影は弱く。浮いている要素（固定バー・ポップアップ・広告カウント）だけ残す */
+  :root[data-theme="teppeki"]{--shadow:0 8px 24px rgba(0,0,0,.45);}
+  :root[data-theme="target"]{--shadow:0 8px 24px rgba(21,40,64,.12);}
+  :root[data-theme="passtan"]{--shadow:0 8px 24px rgba(84,106,48,.12);}
+  :root[data-theme="systan"]{--shadow:0 8px 24px rgba(60,108,133,.12);}
+  :root[data-theme="leap"]{--shadow:0 8px 24px rgba(43,36,29,.10);}
+  .panel,.ticker,.card-face,.quiz-question,.bz-card,.ad-img,.ad-home-img{box-shadow:none;}
+  .start-btn{box-shadow:none;}
+  .start-bar .start-btn{box-shadow:var(--shadow);} /* 固定バーは浮いているので影あり */
+  /* 1: 紫の光（マスターランク背景）を金＋無彩色の濃淡へ */
+  body[data-rank="4"]{
+    --rank-pattern:
+      repeating-linear-gradient(45deg, rgba(175,142,76,.08) 0 1px, transparent 1px 16px),
+      repeating-linear-gradient(-45deg, rgba(175,142,76,.06) 0 1px, transparent 1px 16px),
+      radial-gradient(rgba(175,142,76,.18) 1.2px, transparent 1.6px);
+    --rank-pattern-size:auto, auto, 32px 32px;}
+  /* 1: テーマヘッダーのグラデーションを単色へ（表紙モチーフの色は残す） */
+  :root[data-theme="systan"] .app-header{background:#4f8fb0; padding:16px; border-radius:12px;}
+  :root[data-theme="teppeki"] .app-header{background:#0a0a0a; padding:16px; border-radius:12px;}
+  :root[data-theme="target"] .app-header{background:var(--accent); padding:16px; border-radius:12px;}
+  :root[data-theme="passtan"] .app-header{padding:16px; border-radius:12px;}
+  :root[data-theme="leap"] .app-header{border-radius:12px; padding:16px 16px 56px;}
+  :root[data-theme="passtan"] .start-btn{background:var(--accent);}
+  /* 育成の木の進捗バー: 緑グラデ→単色 */
+  .tree-bar-fill{background:#3d8b4f;}
+  /* 2: 余白を8の倍数へ（主要な面・行・ボタン） */
+  .screen{padding:16px 16px calc(16px + env(safe-area-inset-bottom));}
+  .panel{padding:16px; margin-bottom:16px;}
+  .app-header{margin-bottom:16px;}
+  .app-header h1{margin:0 0 8px;}
+  .panel-title{margin:0 0 8px;}
+  .panel-title-row{margin-bottom:8px;}
+  .games-toggle{padding:16px;}
+  .games-body{padding:0 16px 16px;}
+  .mode-grid{gap:8px; margin-top:8px;}
+  .mode-grid .start-btn{padding:16px 8px;}
+  .util-row{gap:8px; margin-bottom:16px;}
+  .util-row .tips-open-btn,.util-row .xlink-btn{padding:8px 4px;}
+  .book-tabs{gap:8px; margin-bottom:8px;}
+  .book-tab{padding:16px 4px;}
+  .bk-picker{padding:16px;}
+  .bk-step-label{margin:0 0 8px;}
+  .bk-current{margin:8px 0 0;}
+  #bookToggle .dir-btn.bk-en,#bookToggle .dir-btn.bk-soc,#bookToggle .dir-btn.bk-kobun,
+  #bookToggle .dir-btn.bk-weak,#bookToggle .dir-btn.bk-math,#bookToggle .dir-btn.bk-sci,
+  #bookToggle .dir-btn.bk-info{padding:8px 8px 8px 16px;}
+  .section-grid{gap:8px;}
+  .sec-tile{padding:8px 16px; gap:8px;}
+  .start-bar{gap:8px; margin-top:16px; bottom:16px;}
+  .start-btn{padding:16px;}
+  .ticker{margin:0 0 16px;}
+  .card-header{margin-bottom:16px;}
+  .nav-buttons{gap:8px; margin-top:16px;}
+  .theme-switcher{gap:8px;}
+  .theme-swatch{padding:8px;}
+  /* 3: 左端揃え（見出し・パネル・一覧系）。単語そのものや数値の中央揃えは残す */
+  .panel-title,.bk-step-label,.bk-current,.games-toggle{text-align:left;}
+  .fl-title,.fl-note{text-align:left;}
+  .dg-est-label,.dg-level,.dg-avg{text-align:left;}
+  .bz-steplabel,.bz-stage-cap{text-align:left;}
+  .ad-home-cap{text-align:left;}
+  /* 長文の中央揃え→左揃え（ヒント・注意書き類） */
+  .hint{text-align:left;}
+  .bz-diff-note{text-align:left;}
+  /* 4: 線アイコン */
+  .ui-ic{width:1.15em; height:1.15em; vertical-align:-.22em; flex:none;}
+  #actBtn{display:flex; align-items:center; justify-content:center;}
+  #actBtn .ui-ic{width:22px; height:22px;}
+  .mode-grid .start-btn{display:flex; align-items:center; justify-content:center; gap:8px;}
+  .util-row .tips-open-btn,.util-row .xlink-btn{display:flex; align-items:center; justify-content:center; gap:8px;}
+  .games-toggle-title{display:inline-flex; align-items:center; gap:8px;}
+  .speak-btn{display:inline-flex; align-items:center; gap:8px;}
+  .auto-play-btn{display:inline-flex; align-items:center;}
+  .auto-play-btn .ui-ic{width:16px; height:16px;}
+  /* 5: 強弱は濃淡。ジャンル色は帯と点だけに絞り、タブ地色の色味を弱める */
+  .book-tab.tab-en-words,.book-tab.tab-en-other,.book-tab.tab-kokugo,.book-tab.tab-math-sci,
+  .book-tab.tab-info,.book-tab.tab-soc,.book-tab.tab-weak{
+    background:color-mix(in srgb, var(--genre) 8%, var(--bg-elevated));
+    color:var(--text-main);}
+  .book-tab.active{box-shadow:none;}
+  /* 6: カード控えめ・入れ子の枠削減（カード裏の例文ボックスは枠なし・薄い地だけ） */
+  .ex-phrase,.ex-etym,.ex-core{border:none; border-radius:8px; padding:8px 16px;
+    background:rgba(127,127,127,.08);}
+  .bk-picker{border:none; background:transparent; padding:0;}
+  .direction-toggle{padding:4px;}
+  .progress,.auto-ctl{border-radius:8px;}
+  .badge,.ex-tag{border-radius:8px;}
+  /* 角丸の統一: ポップアップ等の大きな角丸も面の12pxへ */
+  .pp-pop-card,.bz-pop-card{border-radius:12px; border-width:1px; padding:16px;}
+  .sheep-stage{border-radius:12px;}
+  /* 発光の削減（B'zステージのグロー） */
+  .bz-stage.bz-glow{box-shadow:0 0 0 2px rgba(61,158,77,.55);}
+
+  /* ============ UI改善 追加 2026-12-16（視認性・操作性） ============ */
+  body{font-size:16px; line-height:1.5;}
+  /* コントラスト: 補助文字を4.5:1以上へ（シス単の補助文字、鉄壁の強調文字色） */
+  :root[data-theme="systan"]{--text-sub:#556a78;}
+  :root[data-theme="teppeki"]{--accent-strong:#d65a52;}
+  .prep-schema{opacity:1;}
+  .lv-axis2 span{opacity:1;}
+  /* 小さすぎる本文・注記を底上げ（レイアウトが崩れない範囲） */
+  .hint{font-size:.8125rem; line-height:1.6;}
+  .note-line{font-size:.875rem; line-height:1.6;}
+  #updBody{font-size:.875rem;}
+  #updBody li{line-height:1.6;}
+  .games-toggle-sub{font-size:.75rem;}
+  .bk-step-label{font-size:.8125rem;}
+  #bookToggle .bk-count{font-size:.75rem;}
+  .sec-tile .sec-title{font-size:.875rem;}
+  .sec-tile .sec-range{font-size:.75rem;}
+  .sec-tile .sec-note{font-size:.75rem;}
+  .theme-swatch{font-size:.75rem; width:72px;}
+  .theme-lock-note{font-size:.75rem;}
+  .theme-lock-msg{font-size:.8125rem;}
+  .auto-speed-val{font-size:.75rem; min-width:32px;}
+  .card-meta{font-size:.75rem;}
+  /* タップ領域44px以上（当たり判定をpadding/min-heightで確保） */
+  .dir-btn,.book-tab,.bulk-buttons button,.icon-btn,.speak-btn,.learned-btn,
+  .nav-btn,.test-btn,.quiz-choice,.dg-choice,.sec-tile,.games-toggle,
+  .theme-swatch,.util-row .tips-open-btn,.util-row .xlink-btn,
+  .mode-grid .start-btn,.encore-btn{min-height:44px;}
+  .icon-btn{min-width:44px; padding:8px;}
+  .bulk-buttons button{padding:8px 16px;}
+  .auto-play-btn{min-width:44px; min-height:44px; justify-content:center;}
+  .note-details summary,.supp-fold>summary{padding:8px 0; min-height:44px; display:flex; align-items:center;}
+  #updBody summary{padding:8px 0; min-height:44px;}
+  .lv-toggle{min-height:44px;}
+  /* 主要アクションは塗り1つに絞る: ゲームのタイルは面色＋枠の副次ボタンへ */
+  .mode-grid .start-btn{background:var(--bg-elevated); color:var(--text-main);
+    border:1px solid var(--border);}
+  /* 色だけで状態を伝えない: 正誤に✓/✕、選択中タイルに✓、タブ/方向に下線 */
+  .quiz-choice.correct::after,.dg-choice.correct::after{content:"✓"; margin-left:auto;
+    font-weight:900; color:var(--badge-syn-text);}
+  .quiz-choice.wrong::after,.dg-choice.wrong::after{content:"✕"; margin-left:auto;
+    font-weight:900; color:var(--badge-ant-text);}
+  .sec-tile{padding-right:40px;}
+  .sec-tile.checked::after{content:"✓"; position:absolute; right:16px; top:50%;
+    transform:translateY(-50%); font-weight:900; color:var(--btn-text);}
+  .book-tab.active{box-shadow:inset 0 -3px 0 var(--btn-text);}
+  .dir-btn.active{box-shadow:inset 0 -3px 0 var(--btn-text);}
+  #bookToggle .dir-btn.active{box-shadow:inset 0 -3px 0 var(--btn-text);}
+  /* フォーカス枠は消さない */
+  button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,
+  summary:focus-visible,[tabindex]:focus-visible,.np-none.sel:focus-visible{
+    outline:2px solid var(--accent); outline-offset:2px;}
+
+  /* ============ UI改善 追加2 2026-12-16（ホーム重点） ============ */
+  /* ゲームタイル: 控えめな面＋枠、左揃え、角丸は部品の8px */
+  .mode-grid .start-btn{justify-content:flex-start; text-align:left;
+    padding:16px; border-radius:8px; font-weight:600;}
+  .mode-grid a.start-btn{justify-content:flex-start; text-align:left;}
+  /* ヘッダー装飾を控えめに（表紙モチーフは残し、透かし・バッジを小さく薄く） */
+  :root[data-theme="target"] .app-header::before{font-size:3.2rem; color:rgba(255,255,255,.14);}
+  :root[data-theme="target"] .app-header::after{width:36px; height:36px; box-shadow:none;}
+  :root[data-theme="target"] .target-dog{width:40px; height:40px; font-size:1.3rem; box-shadow:none;}
+  :root[data-theme="systan"] .app-header::before{font-size:2.4rem; color:rgba(255,255,255,.12);}
+  :root[data-theme="teppeki"] .app-header::before{color:rgba(70,100,150,.12);}
+  :root[data-theme="teppeki"] .app-header::after{box-shadow:none;}
+  /* 色付きヘッダー上の「連続日数」キャプションのコントラスト */
+  :root[data-theme="target"] .streak-cap,:root[data-theme="passtan"] .streak-cap,
+  :root[data-theme="systan"] .streak-cap,:root[data-theme="teppeki"] .streak-cap{
+    color:rgba(255,255,255,.85);}
+  /* ティッカー: 警告は意味を残して濃淡で（全面の鮮やかな赤をやめる） */
+  .ticker-item{font-size:.875rem; padding:0 16px;}
+  .ticker-track{padding:8px 0;}
+  .ticker-item .tk-urgent{color:#b3261e; font-weight:800;}
+  .ticker-item .tk-good{color:#1e7a45;}
+  :root[data-theme="teppeki"] .ticker-item .tk-urgent{color:#f08a80;}
+  :root[data-theme="teppeki"] .ticker-item .tk-good{color:#7bc98f;}
+  /* 平均・ランク表示は左揃え */
+  #diagSummary{text-align:left !important; margin:8px 0 0 !important;}
+  /* スタート塗り1つ、テスト/一覧は輪郭（文字色はコントラストの取れる濃い側） */
+  .start-bar .start-btn,.start-bar .test-btn{border-radius:8px; padding:16px;}
+  .test-btn{color:var(--accent-strong); border-color:var(--accent-strong);}
+  /* 育成の木まわり */
+  .tree-row{gap:16px;}
+  .tree-emoji{border-radius:12px;}
+  .tree-prog{font-size:.875rem; line-height:1.6; margin:0 0 8px;}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -1508,7 +1693,7 @@
 <body>
 <div id="app">
 
-  <button type="button" id="actBtn" aria-label="みんなの勉強記録" hidden>👥</button>
+  <button type="button" id="actBtn" aria-label="みんなの勉強記録" hidden><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S13.9 16 14.5 19"/><path d="M15.5 5.4a3.2 3.2 0 0 1 0 5.9M17.6 14.8c1.7.6 2.7 2 3 4.2"/></svg></button>
   <div id="actToast" hidden></div>
   <div id="actPanel" hidden>
     <div class="act-box">
@@ -1574,29 +1759,29 @@
 
     <div class="panel games-panel">
     <button type="button" class="games-toggle" id="gamesToggle" aria-expanded="false" aria-controls="gamesBody">
-      <span class="games-toggle-title">🎮 ゲーム</span>
+      <span class="games-toggle-title"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8h10a5 5 0 0 1 5 5c0 2-1.6 3.5-3.4 3.5-1 0-1.9-.5-2.6-1.3H8c-.7.8-1.6 1.3-2.6 1.3C3.6 16.5 2 15 2 13a5 5 0 0 1 5-5Z"/><path d="M7.5 11v4M5.5 13h4"/><circle cx="16" cy="11.5" r=".6" fill="currentColor"/><circle cx="18.2" cy="13.7" r=".6" fill="currentColor"/></svg> ゲーム</span>
       <span class="games-toggle-sub">診断・計算・前置詞・B'z など10種</span>
       <span class="games-chevron" aria-hidden="true">▸</span>
     </button>
     <div class="games-body" id="gamesBody" hidden>
     <div class="mode-grid">
-    <button type="button" class="start-btn" id="diagBtn">📊 語彙力診断（25問）</button>
-    <button type="button" class="start-btn" id="flashBtn">🧮 数学フラッシュ計算</button>
-    <button type="button" class="start-btn" id="azBtn">🧠 暗算ゲーム（20問）</button>
-    <button type="button" class="start-btn" id="prepBtn">🔤 前置詞穴埋め</button>
-    <button type="button" class="start-btn" id="coffeeBtn">☕ コーヒードリップメーカー</button>
-    <button type="button" class="start-btn" id="bzBtn">🎸 B'z発売日当て</button>
-    <button type="button" class="start-btn" id="sheepBtn">🐑 ドパガキ卒業ゲーム</button>
-    <a class="start-btn" id="eibunpoLink" href="https://taronaogalaxy002-gif.github.io/eibunpo-block-koubou-v2/" target="_blank" rel="noopener">🧱 英文法ブロック工房 ↗</a>
-    <a class="start-btn" id="mahjongLink" href="https://taronaogalaxy002-gif.github.io/gachi-mahjong-nanikiru-ai/" target="_blank" rel="noopener">🀄 麻雀何切る ↗</a>
-    <a class="start-btn" id="kyotsuLink" href="https://taronaogalaxy002-gif.github.io/Common_Test_Self-Grading_Tool/" target="_blank" rel="noopener">📝 共通テスト自己採点 ↗</a>
+    <button type="button" class="start-btn" id="diagBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16"/><path d="M8 16v-5M12 16V8M16 16v-8"/></svg> 語彙力診断（25問）</button>
+    <button type="button" class="start-btn" id="flashBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 7h6"/><path d="M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg> 数学フラッシュ計算</button>
+    <button type="button" class="start-btn" id="azBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg> 暗算ゲーム（20問）</button>
+    <button type="button" class="start-btn" id="prepBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><text x="12" y="16.5" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" stroke="none">Aa</text></svg> 前置詞穴埋め</button>
+    <button type="button" class="start-btn" id="coffeeBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5Z"/><path d="M16 11h1.5a2.8 2.8 0 0 1 0 5.6H16"/><path d="M8.5 6.5c0-1 .8-1.2.8-2.2M12 6.5c0-1 .8-1.2.8-2.2"/></svg> コーヒードリップメーカー</button>
+    <button type="button" class="start-btn" id="bzBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg> B'z発売日当て</button>
+    <button type="button" class="start-btn" id="sheepBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="10" r="3"/><circle cx="12.5" cy="8.5" r="3.4"/><circle cx="16.5" cy="11" r="2.8"/><path d="M8 15v4M15.5 15v4"/></svg> ドパガキ卒業ゲーム</button>
+    <a class="start-btn" id="eibunpoLink" href="https://taronaogalaxy002-gif.github.io/eibunpo-block-koubou-v2/" target="_blank" rel="noopener"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/><rect x="8.5" y="4" width="7" height="7" rx="1"/></svg> 英文法ブロック工房 ↗</a>
+    <a class="start-btn" id="mahjongLink" href="https://taronaogalaxy002-gif.github.io/gachi-mahjong-nanikiru-ai/" target="_blank" rel="noopener"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3.5" width="12" height="17" rx="2"/><circle cx="12" cy="12" r="3.4"/></svg> 麻雀何切る ↗</a>
+    <a class="start-btn" id="kyotsuLink" href="https://taronaogalaxy002-gif.github.io/Common_Test_Self-Grading_Tool/" target="_blank" rel="noopener"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4.5" width="12" height="16" rx="2"/><path d="M9.5 4.5a2.5 2.5 0 0 1 5 0"/><path d="m9.5 14 2 2 3.5-4"/></svg> 共通テスト自己採点 ↗</a>
     </div>
     <p class="hint" id="diagSummary" style="text-align:center; margin:6px 0 2px;"></p>
     </div>
     </div>
 
     <div class="panel">
-      <h2 class="panel-title" id="treeTitle">🌳 育成の木</h2>
+      <h2 class="panel-title" id="treeTitle">育成の木</h2>
       <div class="tree-row">
         <div id="treeEmoji" class="tree-emoji">🌰</div>
         <div class="tree-info">
@@ -1617,9 +1802,9 @@
     </div>
 
     <div class="util-row">
-      <button type="button" class="tips-open-btn" id="tipsOpenBtn">📖 覚え方のコツ</button>
-      <button type="button" class="tips-open-btn" id="updOpenBtn">📢 更新履歴</button>
-      <a class="xlink-btn" href="https://taronaogalaxy002-gif.github.io/tango-combat/" target="_blank" rel="noopener">⚔️ 単語バトル ↗</a>
+      <button type="button" class="tips-open-btn" id="tipsOpenBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-1.8-1.4-4-2-7-2v14c3 0 5.2.6 7 2 1.8-1.4 4-2 7-2V4c-3 0-5.2.6-7 2Z"/><path d="M12 6v14"/></svg> 覚え方のコツ</button>
+      <button type="button" class="tips-open-btn" id="updOpenBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 11 13-5v12L4 13Z"/><path d="M7 13.5V18a1.8 1.8 0 0 0 3.6 0v-3.2"/></svg> 更新履歴</button>
+      <a class="xlink-btn" href="https://taronaogalaxy002-gif.github.io/tango-combat/" target="_blank" rel="noopener"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4l11 11M19 4L8 15"/><path d="M4 15l5 5M20 15l-5 5"/></svg> 単語バトル ↗</a>
     </div>
 
     <div class="panel">
@@ -1681,7 +1866,7 @@
       </div>
       
       <div class="lv-wrap">
-        <button type="button" class="lv-title lv-toggle" id="lvToggle" aria-expanded="false">📊 レベルマップ（詳しい版）<span class="lv-chevron">▸</span></button>
+        <button type="button" class="lv-title lv-toggle" id="lvToggle" aria-expanded="false"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16"/><path d="M8 16v-5M12 16V8M16 16v-8"/></svg> レベルマップ（詳しい版）<span class="lv-chevron">▸</span></button>
         <div class="lv-body" id="lvBody" hidden>
         <div class="lv-map" id="lvMap">
         <div class="lv-avg-line" id="lvAvgLine" hidden><span class="lv-avg-tag" id="lvAvgTag"></span></div>
@@ -1796,7 +1981,7 @@
     <div class="start-bar">
       <button type="button" class="start-btn" id="startBtn" disabled>スタート</button>
       <button type="button" class="test-btn" id="testBtn" disabled>テスト</button>
-      <button type="button" class="test-btn" id="listBtn" disabled>📋 一覧表示</button>
+      <button type="button" class="test-btn" id="listBtn" disabled><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg> 一覧表示</button>
     </div>
       <details class="note-details"><summary>収録データについて</summary><p class="lv-note">※ パス単1級は単語編2,100語を全収録（Section 2・7・10は別の公開データで補完したため、意味の表記が少し簡潔です）、熟語編は300語のうち69語のみです。単熟語EXは全2,412語を収録しています（ブログ掲載の第2版リストより）。シス単は全2,027語を収録しています（ブログ掲載の5訂版リストより）。リンガメタリカは、公開されているデータが本の一部のみのため、収録が足りていません（497フレーズ）。データは有志の転記をもとに、明らかな誤字を一部修正しています。速読英熟語は熟語875＋構文209の全1,084項目を収録しています（受かる英語の改訂版一覧より）。世界史B用語は、有志の自作クイズの用語問題728語を収録しています。日本史B用語は、有志の自作クイズの用語問題842語を収録しています。ドラゴンイングリッシュは基本英文100文を収録しています。英語のことわざは111選、会話表現は134フレーズを収録しています。化学は、無機化学の暗記項目148と高分子101の計249項目を収録しています。生物は、生物基礎・生物の重要用語390語を10単元（細胞・代謝・遺伝情報・発生・体内環境・免疫・生態・進化など）別に収録しています。国と首都は、Wikipedia「首都の一覧」をもとに195ヶ国を州別に収録し、裏面に有名都市・名物・位置を表示します（★有名国のみ表示で共テ範囲に絞れます）。地理用語は、高校地理の重要用語375語を地理総合・地理探究の単元別に収録しています。コーヒー図鑑は、銘柄・ブレンド・抽出方法・基礎知識の全62項目を収録し、銘柄カードの裏面に原産地・味の特徴・位置、左上に高級度（★）、下部に味の理由を表示します。古文・漢文・現代文・数学は、総合学習カード（Claude製）の内容を分野別に収録しています（古文267・漢文189・現代文297・数学273、重要度★付き）。ゴロゴ古文単語は古文単語600語（A185・B240・C175）を収録し、裏面にオリジナルの語呂合わせ、左上にランクを表示します。百人一首は小倉百人一首の全100首を収録し、表に和歌、裏に作者・全訳と入試ポイント（掛詞・係り結び・助動詞と語彙）、その歌の裏話を表示します。情報は共通テスト情報Iの用語160項目と、HTML・CSS・JavaScriptなどの発展110項目の計270項目を8分野別に収録し、「共テレベルのみ」で情報Iの範囲だけに絞れます。モールス信号は英語・数字・記号の国際モールスと、和文モールス（カナ48字＋濁点・半濁点・長音・句読点）の計107項目を収録しています。Pythonは共通テスト情報Iのプログラミング範囲に相当する基礎41項目と、文字列操作・辞書・内包表記などの発展53項目の計94項目を収録し、「共テレベルのみ」で基礎だけに絞れます（randintの両端を含む／含まないなど、境界の注意も明記）。HTMLは主要タグ・属性・セマンティック要素など73項目を収録しています。Excel関数はExcelとGoogleスプレッドシートで共通する関数を中心に、情報Iのデータ活用で使う基本30項目と、VLOOKUP・SUMIFSなどの発展62項目の計92項目を収録し、「共テレベルのみ」で基本だけに絞れます。LaTeX関数は文書構造・文字装飾・数式記号・行列・表と図・参照・マクロなど主要コマンド106項目を10分野別に収録しています。</p></details>
   </section>
@@ -1807,7 +1992,7 @@
       <div class="header-right">
         <div class="auto-ctl">
           <button type="button" class="auto-play-btn" id="autoPlayBtn" title="自動めくり">▶</button>
-          <button type="button" class="auto-play-btn" id="autoSoundBtn" title="自動めくり中の発音オン/オフ">🔊</button>
+          <button type="button" class="auto-play-btn" id="autoSoundBtn" title="自動めくり中の発音オン/オフ"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3.5L12 18V6L7.5 10Z"/><path d="M15.5 9.5a3.6 3.6 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg></button>
           <input type="range" class="auto-speed" id="autoSpeed" min="1" max="8" step="0.5" value="3">
           <span class="auto-speed-val" id="autoSpeedVal">3秒</span>
         </div>
@@ -1816,7 +2001,7 @@
     </header>
 
     <div class="card-actions">
-      <button type="button" class="speak-btn" id="speakBtnCard">🔊 発音</button><button type="button" class="speak-btn" id="morsePlayBtnCard" style="display:none;">🔊 音で聞く</button><button type="button" class="learned-btn" id="learnedBtnCard">✓ 覚えた</button><button type="button" class="learned-btn weak-btn" id="weakBtnCard">⚠ 苦手</button>
+      <button type="button" class="speak-btn" id="speakBtnCard"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3.5L12 18V6L7.5 10Z"/><path d="M15.5 9.5a3.6 3.6 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg> 発音</button><button type="button" class="speak-btn" id="morsePlayBtnCard" style="display:none;"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3.5L12 18V6L7.5 10Z"/><path d="M15.5 9.5a3.6 3.6 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg> 音で聞く</button><button type="button" class="learned-btn" id="learnedBtnCard">✓ 覚えた</button><button type="button" class="learned-btn weak-btn" id="weakBtnCard">⚠ 苦手</button>
     </div>
 
     <div id="comboCard" class="combo-badge" hidden></div>
@@ -1859,7 +2044,7 @@
       <div class="progress" id="quizProgressText">0 / 0</div>
     </header>
 
-    <button type="button" class="speak-btn" id="speakBtnQuiz">🔊 発音</button><button type="button" class="learned-btn" id="learnedBtnQuiz">✓ 覚えた</button><button type="button" class="learned-btn weak-btn" id="weakBtnQuiz">⚠ 苦手</button>
+    <button type="button" class="speak-btn" id="speakBtnQuiz"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3.5L12 18V6L7.5 10Z"/><path d="M15.5 9.5a3.6 3.6 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg> 発音</button><button type="button" class="learned-btn" id="learnedBtnQuiz">✓ 覚えた</button><button type="button" class="learned-btn weak-btn" id="weakBtnQuiz">⚠ 苦手</button>
 
     <div class="quiz-body">
       <div id="comboQuiz" class="combo-badge" hidden></div>
@@ -1876,7 +2061,7 @@
           <div class="related-area" id="quizRelatedArea"></div>
           <div class="quiz-reveal-time" id="quizRevealTime"></div>
         </div>
-        <button type="button" class="speak-btn" id="morsePlayBtnQuiz" style="display:none; margin:10px auto 0;">🔊 音で聞く</button>
+        <button type="button" class="speak-btn" id="morsePlayBtnQuiz" style="display:none; margin:10px auto 0;"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3.5L12 18V6L7.5 10Z"/><path d="M15.5 9.5a3.6 3.6 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg> 音で聞く</button>
         <button type="button" class="start-btn" id="quizNextBtn">次へ →</button>
       </div>
     </div>
@@ -1997,7 +2182,7 @@
 
   <div id="tipsOverlay" class="tips-overlay hide">
     <div class="tips-card">
-      <h3>📖 単語の覚え方のコツ</h3>
+      <h3>単語の覚え方のコツ</h3>
       <div class="tips-body">
         <h4>レベル別・必要な単語数の目安</h4>
         <ul>
@@ -2046,7 +2231,7 @@
 
   <div id="updOverlay" class="tips-overlay hide">
     <div class="tips-card">
-      <h3>📢 更新履歴</h3>
+      <h3>更新履歴</h3>
       <div class="tips-body" id="updBody"></div>
       <button type="button" class="tips-close-btn" id="updCloseBtn">閉じる</button>
     </div>
@@ -2085,7 +2270,7 @@
           <li>木が完成したら「完成した木」として1本カウントされて、完成した木は枯れないよ。次はサンゴを同じように育てて、サンゴが完成したらまた新しい木、と交互に育てていく。</li>
           <li>育てている途中の木・サンゴは、学習しない期間が続くと枯れてポイントは0に戻る（「木」段階まで育つ前は5日、「木」段階＝2,000pt以上まで育ったら10日。サンゴも同じ段階から10日）。勉強すると最初から始まるよ（完成済みの分は減らない）。</li>
         </ul>
-        <h4>連続日数（🔥）</h4>
+        <h4>連続日数</h4>
         <ul>
           <li>アプリを開いた日が続くと増えるよ。24時間あくと途切れて、次に開いた日から1日目に戻る。</li>
         </ul>
@@ -3587,7 +3772,7 @@ function stopMorse(){
   morseAudio.playing = false;
   ['morsePlayBtnCard','morsePlayBtnQuiz'].forEach(id=>{
     const b = document.getElementById(id);
-    if(b) b.textContent = '🔊 音で聞く';
+    if(b) b.innerHTML = '<svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3.5L12 18V6L7.5 10Z"/><path d="M15.5 9.5a3.6 3.6 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg> 音で聞く';
   });
 }
 function playMorseCurrent(){
@@ -3649,7 +3834,7 @@ document.getElementById('helpOverlay').addEventListener('click', (e)=>{ if(e.tar
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
-  {date:'2026-12-16', items:['情報タブに新しい本「UI部品帳」（全28語）を追加。ハンバーガーメニュー・パンくずリスト・カルーセル・モーダルなど、Webサイトの部品の正式名称・特徴・対象者／使う場面・AIへの指示例をカードにまとめました。AIにサイト制作を頼むときに用語で指示できるようになります','ゲーム欄に「ドパガキ卒業ゲーム」を追加。ボタンを押すと、静かな草原を羊が1匹だけ、めっちゃゆっくり右から左へ歩いていきます。それ以外は何もありません。渡りきった羊の数は記録に残ります（学習量やゲーム回数には影響しません）','ゲーム欄に「共通テスト自己採点」への外部リンク（↗）を追加。新しいタブで開きます。ゲーム回数は消費しません','ドラゴンイングリッシュ解説の見出しを全て書き換え。「〜は？」のような抽象的な見出しを、その文の日本語を入れた「『結婚するかどうか』はwhether toで言う？」の形にして、英作文でどう判断するか一目で分かるようにしました', '英語・その他タブに新しい本「英作文副詞」（全84語）を追加。結果・逆接・追加・程度・頻度・確信・様態の7分野で、表は難しい日本語、その下の付箋をタップで剥がすと易しい意味が見えます。裏面は英語・例文・関連語です']},
+  {date:'2026-12-16', items:['画面のデザインを整えました。紫のグラデーションを単色に、余白を8の倍数に、文字の左端を揃え、ボタンなどの絵文字アイコンを線アイコンに、カードの影や枠を控えめにし、補助文字のコントラストやボタンのタップ領域も見直しました。機能は変わっていません','情報タブに新しい本「UI部品帳」（全28語）を追加。ハンバーガーメニュー・パンくずリスト・カルーセル・モーダルなど、Webサイトの部品の正式名称・特徴・対象者／使う場面・AIへの指示例をカードにまとめました。AIにサイト制作を頼むときに用語で指示できるようになります','ゲーム欄に「ドパガキ卒業ゲーム」を追加。ボタンを押すと、静かな草原を羊が1匹だけ、めっちゃゆっくり右から左へ歩いていきます。それ以外は何もありません。渡りきった羊の数は記録に残ります（学習量やゲーム回数には影響しません）','ゲーム欄に「共通テスト自己採点」への外部リンク（↗）を追加。新しいタブで開きます。ゲーム回数は消費しません','ドラゴンイングリッシュ解説の見出しを全て書き換え。「〜は？」のような抽象的な見出しを、その文の日本語を入れた「『結婚するかどうか』はwhether toで言う？」の形にして、英作文でどう判断するか一目で分かるようにしました', '英語・その他タブに新しい本「英作文副詞」（全84語）を追加。結果・逆接・追加・程度・頻度・確信・様態の7分野で、表は難しい日本語、その下の付箋をタップで剥がすと易しい意味が見えます。裏面は英語・例文・関連語です']},
   {date:'2026-12-15', items:['ドラゴンイングリッシュ全100文に解説を追加。カード裏（クイズの解答・一覧の詳細にも）に「現実か仮想か？」のような疑問形の見出しが並び、タップすると要約解説と別解（言い換え）が開きます']},
   {date:'2026-12-14', items:['AIモデル帳の数値データを表形式に整えた。特徴文と数値ブロックを分け、コンテキスト長・最大出力・パラメータ数・価格（入力／出力）を項目ごとに整列表示します','情報タブに新しい本「AIモデル」（全31モデル）を追加。Gemini・GPT・Claude・Grok・DeepSeek・Qwen・Llama/Muse・Kimi・MiniMaxの系統ごとに範囲分けし、各カードに特徴と数値データ（コンテキスト長・パラメータ数・API価格、2026年12月時点）を表示します。価格は100万トークンあたりの米ドルです','ランク特典を追加。パス単・シス単テーマはゴールドランク以上で解放（ゴールド未満ではロック中表示。選択中のまま降格した場合はそのテーマのまま使えます）。プラチナランク以上はホーム画面の広告を「✕ 閉じる」で閉じられるようになった（再読み込みで再表示）','週間ランクの週替わり判定を修正。数週間開かなかった場合も週ごとに判定するようになり、保存データが欠けていてもランク表示が止まらなくなった。前週分の未送信記録が週替わり後に回収されたときは昇格分も反映される','履歴の週合計からB’z発売日当て（生き残り数）を除外し、前置詞穴埋めも学習量に数えるようにして、履歴のランク色と自分のランクの集計を揃えた','月曜0時を跨いで開きっぱなしでも、ランクとゲーム残り回数の表示が自動で更新されるようになった','ゲーム回数のバグを修正。広告の追加分が毎週永久に上乗せされていた問題、フラッシュ計算・前置詞穴埋めで「もう一度」から回数制限を迂回できた問題、途中終了で回数が減っていた問題を直した','暗算ゲームの問題文の表記（+ -16 や + 0x など）を整えた','引き継ぎコードが勝手に変わる競合、同期の取りこぼし、木の枯れ判定を開きっぱなしで回避できてしまう問題など、全体のデバッグで見つけた不具合をまとめて修正','B’z発売日当てに「ゲーム終了」ボタンを追加。途中で終わらせてそこまでの結果が見られるようになり、完全正解だけのまま終了すればゲーム回数が減らなくなった。履歴には「やったこと」だけが残るようにした','広告ボーナスの残高を適正化。差し引き修正前に溜まった分が残ってゲーム枠が多すぎた問題を直した（正当な未使用分は消えない）','履歴の人物集計を統一。uid導入前の記録や名前変更・コード引き直しがあっても、ログ・ランキング・個人詳細で同じ人物として同じ数字になるようにした。前置詞穴埋めと語彙力診断も学習量の合計に含めるよう揃えた']},
   {date:'2026-12-13', items:['ホーム画面で下に引っ張るリロード（pull-to-refresh）ができるように修正。お知らせの流れる文字もさらにゆっくりにしました','ホーム画面を整理。ゲーム欄はタップで開く折りたたみ式になり、更新履歴は日付ごとに折りたたみ表示、広告は出題範囲の上へ移動、お知らせの流れる速度もゆっくりにしました','B\'z発売日当てで年月日ぴったりの完全正解をすると、卵が100個増えるようになった（上限なし）','画面からはみ出しているのにスクロールできない問題を修正。全ての画面で、はみ出す場合はスクロールできるようになりました','補足を大幅拡充。★イディオムは鉄壁474語・ターゲット1900 459語・単熟語EX 94語・シス単426語に、新しく「📝 補足」（用法の注意・コロケーション・紛らわしい語との違い等）を鉄壁260語・ターゲット1900 235語・単熟語EX 96語・シス単247語に追加。対象はこの4冊で、カード裏面では折りたたみ表示（タップで開閉、カードはめくれません）','カードのタップ／スクロール判定を改善。タップは今まで通り優先しつつ、縦に大きく動かしたときはスクロールとして扱ってカードがめくれないようにした。カードを替えたときスクロール位置も先頭に戻ります','アカウント引き継ぎコード（数字4桁）を追加。「名前を変える」画面に自分のコードが表示され、別端末で入力すると名前・ランク・木などの記録を引き継げます。勉強記録の人物識別はコードが主キーになり、名前を変えても履歴は同じ人物として続きます（名前が同じでもコードが違えば別人）','背景に週間ランクの柄を追加。ブロンズはほぼ無地で、ランクが上がるほど少しずつ豪華になります（シルバー=ドット、ゴールド=金色の格子、プラチナ=ダイヤ柄、マスター=紫の光＋ダイヤ柄）','ホームの育成の木の下に、右から左へ流れるお知らせを追加。昇格・ランク維持まであと何語か、ゲームの残り回数、木の成長などを今の記録から計算して表示します（タップで一時停止）','週間ランクの降格ルールを変更。ゴールド以上は、1個下のランクの基準を割ったときだけ降格するようになった（例：ゴールドは週350未満でシルバーへ。ブロンズ・シルバーは今まで通り）','「鉄壁」と「ターゲット1900」のカード裏面（クイズの解答・一覧にも）に、重要イディオムを「★ イディオム（意味）」で表示するようになった（鉄壁293語・ターゲット1900 270語に収録）','ホームのゲーム欄に「麻雀何切る」への外部リンク（↗）を追加。新しいタブで開きます。ゲーム回数は消費しません']},
@@ -6115,7 +6300,7 @@ autoSpeedEl.addEventListener('input', ()=>{
   if(auto.playing) autoSchedule();
 });
 const autoSoundBtn = document.getElementById('autoSoundBtn');
-function paintAutoSound(){ if(!autoSoundBtn) return; autoSoundBtn.textContent = auto.sound ? '🔊' : '🔇'; autoSoundBtn.style.opacity = auto.sound ? '1' : '.5'; }
+function paintAutoSound(){ if(!autoSoundBtn) return; autoSoundBtn.innerHTML = auto.sound ? '<svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3.5L12 18V6L7.5 10Z"/><path d="M15.5 9.5a3.6 3.6 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg>' : '<svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3.5L12 18V6L7.5 10Z"/><path d="m16 10 5 5M21 10l-5 5"/></svg>'; autoSoundBtn.style.opacity = auto.sound ? '1' : '.5'; }
 if(autoSoundBtn) autoSoundBtn.addEventListener('click', ()=>{
   auto.sound = !auto.sound;
   saved.autoSound = auto.sound;
