@@ -719,6 +719,21 @@
   #quizRevealAnswer.hy-back, .quiz-question.hy-back{font-family:var(--font-sans); font-weight:500; font-size:1rem; line-height:1.75; text-align:left;}
   /* 情報系(情報/Python/HTML/Excel/モールス)の裏面: 百人一首式に左寄せ・行間広め、コードは帯で分ける */
   #screen-card .card-text.code-back, #screen-card .card-text.info-back, #screen-card .card-text.ai-back{font-family:var(--font-sans); font-weight:500; font-size:clamp(.98rem,4.4vw,1.1rem); line-height:1.75; text-align:left; width:100%;}
+  /* 数学の裏面: 公式/定義/使いどころ/例 をラベル付きで左揃え。公式は淡い帯で中央・大きめ */
+  #screen-card .card-text.math-back{font-family:var(--font-sans); font-weight:500; font-size:clamp(.98rem,4.4vw,1.1rem); line-height:1.65; text-align:left; width:100%; min-width:0; padding-top:16px;}
+  .mt-sec{margin-top:16px; min-width:0;}
+  .mt-sec:first-child{margin-top:0;}
+  .mt-h{display:inline-block; font-weight:800; font-size:.78em; line-height:1.5; color:var(--accent); border:1.3px solid var(--accent); border-radius:20px; padding:0 10px; margin-bottom:8px; letter-spacing:.08em;}
+  .mt-sec p{margin:0; overflow-wrap:break-word;}
+  .mt-formula .mt-h{background:var(--accent); border-color:transparent; color:var(--btn-text);}
+  .mt-f{background:color-mix(in srgb, var(--accent) 7%, transparent); border:1px solid color-mix(in srgb, var(--accent) 28%, transparent); border-radius:12px; padding:8px 12px; text-align:center; overflow-x:auto; overflow-y:hidden; max-width:100%; scrollbar-width:thin;}
+  .mt-f .katex-display{margin:0; padding:2px 0;}
+  .math-back .katex{font-size:1.12em;}
+  .mt-ex p{background:rgba(127,127,127,.07); border:1px solid rgba(127,127,127,.20); border-radius:12px; padding:8px 12px;}
+  #quizRevealAnswer.math-back, .quiz-question.math-back{font-family:var(--font-sans); font-weight:500; font-size:1rem; line-height:1.65; text-align:left;}
+  .lst-back.math-back{line-height:1.6;}
+  .lst-back .mt-sec{margin-top:12px;}
+  .lst-back .mt-f{padding:4px 8px;}
   .cd-lead{margin:0; font-weight:600;}
   .cd-sec{margin-top:.95em;}
   .cd-h{display:inline-block; font-weight:800; font-size:.78em; line-height:1.5; color:var(--accent); border:1.3px solid var(--accent); border-radius:20px; padding:0 10px; margin-bottom:.45em; letter-spacing:.08em;}
@@ -4339,7 +4354,7 @@ document.getElementById('helpOverlay').addEventListener('click', (e)=>{ if(e.tar
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
-  {date:'2026-12-17', items:['前置詞穴埋めの問題文の種類を増やしました。今までは熟語ターゲット1000の句695問だけでしたが、文脈のある例文466文（日常・学校・旅行・科学・社会など場面いろいろ）を追加して合計1,161問になりました。出題の仕組み（選択肢が全部見える方式）は今まで通りです']},
+  {date:'2026-12-17', items:['数学カードの裏面を見やすくしました。「公式／定義／使いどころ／例」にラベルを付けて左揃えにし、公式は淡い帯の中で大きく表示します（カード・クイズの解答・一覧で共通）。内容や数式は今まで通りです','前置詞穴埋めの問題文の種類を増やしました。今までは熟語ターゲット1000の句695問だけでしたが、文脈のある例文466文（日常・学校・旅行・科学・社会など場面いろいろ）を追加して合計1,161問になりました。出題の仕組み（選択肢が全部見える方式）は今まで通りです']},
   {date:'2026-12-16', items:['地理カタカナ集をもう一度全件ファクトチェックし、追加で4語の記述を直しました（スコールは突風が本体、キャッサバは根茎ではなく塊根、グレートディバイディング山脈はマレー・ダーリング水系の支流の水源、ボーキサイトの精錬工程の言い方）','地理カタカナ集（全220語）を全件ファクトチェックし、51語の記述を直しました（例：ブリザードの寒気の経路、サバナ気候の分布、アタカマ砂漠の成因、リチウムの主産地、グリーンランドの自治領など）','範囲選択のツリービューを使いやすくしました。大ジャンルの見出しをタップすると、その大ジャンルの小ジャンルがまとめて選択／解除されます（全部選択中なら全解除、それ以外なら全選択）。見出し右端の∨ボタン（前は「まとめて選択／解除」があった場所）を押すと小ジャンルの一覧が開いたり閉じたりします（最初は全部閉じた状態で、本を切り替えたときも閉じた状態から始まります）。全部選択のときは見出しが色つき＋✓、一部だけのときは－と選択数（例 3/7）で分かります。全選択・全解除は今まで通りです。あわせて育成の木カードの余白と進捗バーの見た目を整えました','画面上部の「単語帳」の帯（テーマの表紙みたいな部分）の色合いと配置を、前のデザインに戻しました。ターゲットの紺×ベージュの斜め分割と大きな透かし数字・「出る順」の円・犬、シス単の空色、鉄壁の黒地、パス単の緑ストライプ、LEAPのアイボリー地など、テーマごとの見た目が復活しています。他の部分のデザインと機能は変わっていません。合計表示の本名併記と、透かし数字が選択中の本に合う仕様はそのままです','画面上部の合計表示を直しました。あの数字はアプリ全体ではなく選択中の本の語数だったので、本名を併記するようにしました（例「鉄壁 全2,176語」）。本を切り替えると数字が変わるのはそのためです。テーマの透かしの数字も選択中の本に合わせ、読み込み前に別の本の語数が出ないようにしました','英語の単語帳にもツリービュー（大ジャンル＋小ジャンル）を付けました。ターゲット1900はPartごと、シス単は本の章（Fundamental／Essential／Advanced／Final Stage）ごと、ドラゴンイングリッシュは本の4部（時制／論理／文の組み立て／その他の重要表現）ごと、ターゲット1200・ターゲット1000・LEAP・パス単1級・単熟語EXも大ジャンルごとに「まとめて選択／解除」できます。前に選んでいた範囲は引き継がれます','化学（全249項目）に手厚い解説を付けました。カード裏面・クイズ回答後・一覧の詳細で「🧪 解説」を開くと、なぜそうなるか（原理）と、色・形があるものは色の絵文字、混同しやすい相手との注意が見られます。あわせて内容をファクトチェックし、硫酸塩の溶け方・MnO4-の還元生成物・遷移元素の範囲・複塩と糖類の定義・熱可塑性の定義の6件を直しました','化学のジャンル分けを細かくしました。大ジャンル（無機化学／天然高分子・生化学／合成高分子）の下に小ジャンル11個を置き、大ジャンルごとに「まとめて選択／解除」もできるようにしました（全選択・全解除は今まで通り）。前に選んでいた範囲は引き継がれます','社会タブに新しい本「地理カタカナ集」（全220語）を追加。共通テスト地理総合・地理探究で出るカタカナ用語と地名（カヴィール砂漠・フェーン・カラハリ砂漠・タクラマカン砂漠・ポドゾルなど）を、気候・風／土壌・植生／砂漠・山脈・河川／農業・産業・資源／都市・民族・言語／地域・地名の6分野で収録。裏面には場所・特徴・出題注意点（混同しやすい相手との違い）を表でまとめました','ホーム画面に追加してアプリみたいに使えるようになりました（PWA化）。iPhoneはSafariの共有ボタン→「ホーム画面に追加」、AndroidはChromeのメニュー→「アプリをインストール」です。オフラインでも直近のデータで開けます','ブラウザのタブに表示されるアイコン（ファビコン）を付けました。濃紺の地に白い線で描いた単語カードの図柄です','ゲーム選択画面で右側のタイルが画面からはみ出していたのを直しました。あわせて、テーマ選択が横スクロールなしで全部見えるようにし、数学フラッシュ計算と前置詞穴埋めの画面を詰めて、スクロールしなくても収まるようにしました。スクロール自体は今まで通りどこでもできます。機能は変わっていません','ボタンと余白のバランスを調整しました。全選択・全解除などの小さいボタンと、パネルの中の余白を詰めて、出題方向・並び順の切り替えやセクションのタイルも少しコンパクトにしました。機能は変わっていません','視認性をさらに上げました。改行の位置を整えて不自然な折り返しを減らし、補助文字を濃くし、カード画面ではカード本体を大きく表示できるよう周りの余白と操作列を詰めました。機能は変わっていません','画面のデザインを整えました。紫のグラデーションを単色に、余白を8の倍数に、文字の左端を揃え、ボタンなどの絵文字アイコンを線アイコンに、カードの影や枠を控えめにし、補助文字のコントラストやボタンのタップ領域も見直しました。機能は変わっていません','情報タブに新しい本「UI部品帳」（全28語）を追加。ハンバーガーメニュー・パンくずリスト・カルーセル・モーダルなど、Webサイトの部品の正式名称・特徴・対象者／使う場面・AIへの指示例をカードにまとめました。AIにサイト制作を頼むときに用語で指示できるようになります','ゲーム欄に「ドパガキ卒業ゲーム」を追加。ボタンを押すと、静かな草原を羊が1匹だけ、めっちゃゆっくり右から左へ歩いていきます。それ以外は何もありません。渡りきった羊の数は記録に残ります（学習量やゲーム回数には影響しません）','ゲーム欄に「共通テスト自己採点」への外部リンク（↗）を追加。新しいタブで開きます。ゲーム回数は消費しません','ドラゴンイングリッシュ解説の見出しを全て書き換え。「〜は？」のような抽象的な見出しを、その文の日本語を入れた「『結婚するかどうか』はwhether toで言う？」の形にして、英作文でどう判断するか一目で分かるようにしました', '英語・その他タブに新しい本「英作文副詞」（全84語）を追加。結果・逆接・追加・程度・頻度・確信・様態の7分野で、表は難しい日本語、その下の付箋をタップで剥がすと易しい意味が見えます。裏面は英語・例文・関連語です']},
   {date:'2026-12-15', items:['ドラゴンイングリッシュ全100文に解説を追加。カード裏（クイズの解答・一覧の詳細にも）に「現実か仮想か？」のような疑問形の見出しが並び、タップすると要約解説と別解（言い換え）が開きます']},
   {date:'2026-12-14', items:['AIモデル帳の数値データを表形式に整えた。特徴文と数値ブロックを分け、コンテキスト長・最大出力・パラメータ数・価格（入力／出力）を項目ごとに整列表示します','情報タブに新しい本「AIモデル」（全31モデル）を追加。Gemini・GPT・Claude・Grok・DeepSeek・Qwen・Llama/Muse・Kimi・MiniMaxの系統ごとに範囲分けし、各カードに特徴と数値データ（コンテキスト長・パラメータ数・API価格、2026年12月時点）を表示します。価格は100万トークンあたりの米ドルです','ランク特典を追加。パス単・シス単テーマはゴールドランク以上で解放（ゴールド未満ではロック中表示。選択中のまま降格した場合はそのテーマのまま使えます）。プラチナランク以上はホーム画面の広告を「✕ 閉じる」で閉じられるようになった（再読み込みで再表示）','週間ランクの週替わり判定を修正。数週間開かなかった場合も週ごとに判定するようになり、保存データが欠けていてもランク表示が止まらなくなった。前週分の未送信記録が週替わり後に回収されたときは昇格分も反映される','履歴の週合計からB’z発売日当て（生き残り数）を除外し、前置詞穴埋めも学習量に数えるようにして、履歴のランク色と自分のランクの集計を揃えた','月曜0時を跨いで開きっぱなしでも、ランクとゲーム残り回数の表示が自動で更新されるようになった','ゲーム回数のバグを修正。広告の追加分が毎週永久に上乗せされていた問題、フラッシュ計算・前置詞穴埋めで「もう一度」から回数制限を迂回できた問題、途中終了で回数が減っていた問題を直した','暗算ゲームの問題文の表記（+ -16 や + 0x など）を整えた','引き継ぎコードが勝手に変わる競合、同期の取りこぼし、木の枯れ判定を開きっぱなしで回避できてしまう問題など、全体のデバッグで見つけた不具合をまとめて修正','B’z発売日当てに「ゲーム終了」ボタンを追加。途中で終わらせてそこまでの結果が見られるようになり、完全正解だけのまま終了すればゲーム回数が減らなくなった。履歴には「やったこと」だけが残るようにした','広告ボーナスの残高を適正化。差し引き修正前に溜まった分が残ってゲーム枠が多すぎた問題を直した（正当な未使用分は消えない）','履歴の人物集計を統一。uid導入前の記録や名前変更・コード引き直しがあっても、ログ・ランキング・個人詳細で同じ人物として同じ数字になるようにした。前置詞穴埋めと語彙力診断も学習量の合計に含めるよう揃えた']},
@@ -4427,6 +4442,7 @@ function jaBackMode(bookKey){
   if(cb === 'aimodel') return 'aimodel';
   if(cb === 'uibook') return 'uibook';
   if(cb === 'geokata') return 'geokata';
+  if(cb === 'math') return 'math';
   if(cb === 'morse') return 'morse';
   return '';
 }
@@ -4572,6 +4588,24 @@ function geoKataBackHtml(text){
     '<div class="ai-row"><span class="ai-k">' + escA(r.k) + '</span>'
     + '<span class="ai-v" style="font-weight:600;">' + escA(r.v) + '</span></div>').join('') + '</div>';
 }
+/* 数学のja面: 「公式：$$…$$／定義：…／使いどころ：…／例：…」をラベル付きブロックに。
+   公式の $$…$$ はそのまま残し、KaTeX(typesetMath)に描画させる。内容は変えない */
+function mathBackHtml(text){
+  const secs = [];
+  String(text).split('\n').forEach(line => {
+    const t = line.trim(); if(!t) return;
+    const m = t.match(/^(公式|定義|使いどころ|例)[：:]\s*([\s\S]*)$/);
+    if(m) secs.push({k: m[1], v: m[2]});
+    else secs.push({k: '', v: t});
+  });
+  if(!secs.length) return escA(text);
+  return secs.map(sec => {
+    if(sec.k === '公式') return '<div class="mt-sec mt-formula"><span class="mt-h">公式</span><div class="mt-f">' + escA(sec.v) + '</div></div>';
+    if(sec.k === '例') return '<div class="mt-sec mt-ex"><span class="mt-h">例</span><p>' + escA(sec.v) + '</p></div>';
+    if(sec.k) return '<div class="mt-sec"><span class="mt-h">' + escA(sec.k) + '</span><p>' + escA(sec.v) + '</p></div>';
+    return '<div class="mt-sec"><p>' + escA(sec.v) + '</p></div>';
+  }).join('');
+}
 /* 情報系のja面を要素へ描画したらtrue。クイズ・解答表示でも共用 */
 function applyJaBack(el, text, bookKey){
   const mode = jaBackMode(bookKey);
@@ -4579,11 +4613,13 @@ function applyJaBack(el, text, bookKey){
   el.classList.toggle('info-back', mode === 'info');
   el.classList.toggle('morse-code', mode === 'morse');
   el.classList.toggle('ai-back', mode === 'aimodel' || mode === 'uibook' || mode === 'geokata');
+  el.classList.toggle('math-back', mode === 'math');
   if(!mode) return false;
   if(mode === 'code') el.innerHTML = codeBackHtml(text);
   else if(mode === 'aimodel') el.innerHTML = aiModelBackHtml(text);
   else if(mode === 'uibook') el.innerHTML = uiBookBackHtml(text);
   else if(mode === 'geokata') el.innerHTML = geoKataBackHtml(text);
+  else if(mode === 'math') el.innerHTML = mathBackHtml(text);
   else el.textContent = text;
   el.style.whiteSpace = '';
   return true;
@@ -4596,12 +4632,14 @@ function setCardText(el, text, structured, capPre, hyMode, jaMode){
   el.classList.toggle('info-back', jaMode === 'info');
   el.classList.toggle('morse-code', jaMode === 'morse');
   el.classList.toggle('ai-back', jaMode === 'aimodel' || jaMode === 'uibook' || jaMode === 'geokata');
+  el.classList.toggle('math-back', jaMode === 'math');
   if(hyMode === 'back'){ el.innerHTML = hyakuninBackHtml(text); el.style.whiteSpace = ''; }
   else if(structured){ el.innerHTML = structuredHtml(text); el.style.whiteSpace = ''; }
   else if(jaMode === 'code'){ el.innerHTML = codeBackHtml(text); el.style.whiteSpace = ''; }
   else if(jaMode === 'aimodel'){ el.innerHTML = aiModelBackHtml(text); el.style.whiteSpace = ''; }
   else if(jaMode === 'uibook'){ el.innerHTML = uiBookBackHtml(text); el.style.whiteSpace = ''; }
   else if(jaMode === 'geokata'){ el.innerHTML = geoKataBackHtml(text); el.style.whiteSpace = ''; }
+  else if(jaMode === 'math'){ el.innerHTML = mathBackHtml(text); el.style.whiteSpace = ''; }
   else if(jaMode){ el.textContent = text; el.style.whiteSpace = ''; }
   else if(String(text).indexOf(';') !== -1 || String(text).indexOf('；') !== -1){ el.innerHTML = semiHtml(text); el.style.whiteSpace = capPre; }
   else{ el.textContent = text; el.style.whiteSpace = capPre; }
@@ -6899,13 +6937,13 @@ function renderQuizQuestion(){
   if(curBook === 'hyakunin' && subField === 'ja'){
     quizQEl.innerHTML = hyakuninBackHtml(questionText);
     quizQEl.classList.add('hy-back');
-    quizQEl.classList.remove('code-back','info-back','morse-code','ai-back');
+    quizQEl.classList.remove('code-back','info-back','morse-code','ai-back','math-back');
     quizQEl.style.whiteSpace = '';
   } else if(subField === 'ja' && applyJaBack(quizQEl, questionText, word._src || curBook)){
     quizQEl.classList.remove('hy-back');
   } else {
     quizQEl.textContent = questionText;
-    quizQEl.classList.remove('hy-back','code-back','info-back','morse-code','ai-back');
+    quizQEl.classList.remove('hy-back','code-back','info-back','morse-code','ai-back','math-back');
     quizQEl.style.whiteSpace = (curBook === 'capital' || curBook === 'coffee' || curBook === 'hyakunin' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math' || isCodeBookKey(curBook)) ? 'pre-line' : '';
   }
   document.getElementById('quizProgressText').textContent = `${quizState.index+1} / ${quizState.deck.length}`;
@@ -6996,13 +7034,13 @@ function finishQuizQuestion(pickedBtn){
   if(curBook === 'hyakunin' && answerField === 'ja'){
     revealEl.innerHTML = hyakuninBackHtml(word.ja);
     revealEl.classList.add('hy-back');
-    revealEl.classList.remove('code-back','info-back','morse-code','ai-back');
+    revealEl.classList.remove('code-back','info-back','morse-code','ai-back','math-back');
     revealEl.style.whiteSpace = '';
   } else if(answerField === 'ja' && applyJaBack(revealEl, word.ja, word._src || curBook)){
     revealEl.classList.remove('hy-back');
   } else {
     revealEl.innerHTML = isCodeBookKey(curBook) ? escA(word[answerField]) : semiHtml(word[answerField]);
-    revealEl.classList.remove('hy-back','code-back','info-back','morse-code','ai-back');
+    revealEl.classList.remove('hy-back','code-back','info-back','morse-code','ai-back','math-back');
     revealEl.style.whiteSpace = (curBook === 'capital' || curBook === 'coffee' || curBook === 'hyakunin' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math' || isCodeBookKey(curBook)) ? 'pre-line' : '';
   }
   document.getElementById('quizRevealTime').textContent = `回答時間: ${elapsed}秒`;
@@ -10017,9 +10055,10 @@ function backHtml(w){
   else if(jaMode === 'aimodel') h = aiModelBackHtml(t);
   else if(jaMode === 'uibook') h = uiBookBackHtml(t);
   else if(jaMode === 'geokata') h = geoKataBackHtml(t);
+  else if(jaMode === 'math') h = mathBackHtml(t);
   else if((String(t).indexOf(';') !== -1 || String(t).indexOf('；') !== -1) && !(typeof isCodeBookKey === 'function' && (isCodeBookKey(curBook) || isCodeBookKey(w._src)))) h = semiHtml(t);
   else h = escA(t);
-  var cls = curBook === 'hyakunin' ? ' hy-back' : jaMode === 'code' ? ' code-back' : jaMode === 'info' ? ' info-back' : jaMode === 'morse' ? ' morse-code' : (jaMode === 'aimodel' || jaMode === 'uibook' || jaMode === 'geokata') ? ' ai-back' : '';
+  var cls = curBook === 'hyakunin' ? ' hy-back' : jaMode === 'code' ? ' code-back' : jaMode === 'info' ? ' info-back' : jaMode === 'morse' ? ' morse-code' : jaMode === 'math' ? ' math-back' : (jaMode === 'aimodel' || jaMode === 'uibook' || jaMode === 'geokata') ? ' ai-back' : '';
   return '<div class="lst-back' + cls + '"' + (capPre && !structuredBook && curBook !== 'hyakunin' && !jaMode ? ' style="white-space:pre-line"' : '') + '>' + h + '</div>';
 }
 /* タップで開く詳細部分（例文・成り立ち・語呂・コア・類義語/反対語・#id等）。
