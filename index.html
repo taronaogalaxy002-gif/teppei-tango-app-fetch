@@ -1685,6 +1685,97 @@
   .tree-row{gap:16px;}
   .tree-emoji{border-radius:12px;}
   .tree-prog{font-size:.875rem; line-height:1.6; margin:0 0 8px;}
+
+  /* ============ UI改善 追加3 2026-12-16（視認性・改行・カード拡大） ============ */
+  /* --- 改行: 日本語の不自然な折り返しを避ける ---
+     line-break:strict で禁則を厳密に、overflow-wrap は単語単位を優先し、
+     見出し・ボタン名は balance/pretty で行の長さを揃える（1文字だけ次行を防ぐ） */
+  body{line-break:strict; overflow-wrap:break-word;}
+  h1,h2,h3,.panel-title,.games-toggle-title,.bk-name,.sec-title,
+  .mode-grid .start-btn,.book-tab,.dir-btn,.nav-btn,.start-btn,.test-btn{
+    text-wrap:balance; word-break:auto-phrase;}
+  .hint,.note-line,.tree-prog,.bk-current,.lv-note,.card-why,.ex-phrase,
+  .ex-etym,.ex-core,#diagSummary{text-wrap:pretty;}
+  /* 長いタイル名・ボタン名: アイコンと文字の塊を崩さず、文字だけ自然に折る */
+  .mode-grid .start-btn{line-height:1.4; min-height:56px; padding:8px 16px;}
+  .mode-grid .start-btn .ui-ic{flex:none;}
+  .book-tab{line-height:1.35; padding:8px 4px;}
+  .dir-btn{line-height:1.35;}
+  #bookToggle .bk-name{line-height:1.35;}
+  .sec-tile .sec-title{line-height:1.45;}
+  /* 数値・範囲表示は途中で割らない */
+  .sec-range,.bk-count,.progress,.auto-speed-val{white-space:nowrap;
+    font-variant-numeric:tabular-nums;}
+  /* --- コントラスト追加: 補助文字をさらに濃く（全テーマで4.5:1目安） --- */
+  :root[data-theme="teppeki"]{--text-sub:#b3a582;}
+  :root[data-theme="target"]{--text-sub:#4a5870;}
+  :root[data-theme="passtan"]{--text-sub:#55663e;}
+  :root[data-theme="systan"]{--text-sub:#4c6170;}
+  :root[data-theme="leap"]{--text-sub:#66594a;}
+  .games-toggle-sub{color:var(--text-sub); font-size:.8125rem;}
+  .streak-cap{font-size:.6875rem; font-weight:600;}
+  .card-meta{font-size:.75rem;}
+  .related-label,.ex-tag{font-size:.75rem;}
+  /* --- ホームのスクロール量を詰める（余白は8の倍数維持） --- */
+  .panel{margin-bottom:8px;}
+  .app-header{margin-bottom:8px;}
+  .ticker{margin:0 0 8px;}
+  .util-row{margin-bottom:8px;}
+  .games-toggle{padding:8px 16px;}
+  .games-body{padding:0 16px 16px;}
+  .tree-row{gap:16px;}
+  /* --- カード画面: カード本体を主役に大きく ---
+     画面余白・ヘッダー・操作列・ナビを圧縮し、その分をカードへ回す。
+     タップ領域44pxは維持。 */
+  #screen-card{padding:calc(8px + env(safe-area-inset-top)) 8px
+    calc(8px + env(safe-area-inset-bottom));}
+  #screen-card .card-header{flex-wrap:nowrap; row-gap:0; margin-bottom:8px;
+    padding-right:52px; min-height:44px;}
+  #screen-card .icon-btn{white-space:nowrap; padding:8px 4px; font-size:.875rem;}
+  #screen-card .header-right{gap:8px; flex:none;}
+  #screen-card .auto-ctl{padding:0 8px; gap:0; min-height:44px;}
+  #screen-card .auto-speed{width:48px;}
+  #screen-card .progress{padding:8px; font-size:.875rem;}
+  /* 操作列（発音/覚えた/苦手）は1行に収め、高さ44pxちょうどに */
+  #screen-card .card-actions{flex-wrap:nowrap; margin-bottom:8px;}
+  #screen-card .card-actions .speak-btn,
+  #screen-card .card-actions .learned-btn{
+    flex:1 1 0; min-width:0; height:44px; min-height:44px; margin:0;
+    padding:0 8px; white-space:nowrap; display:inline-flex;
+    align-items:center; justify-content:center; gap:8px; font-size:.9375rem;}
+  /* カード本体: 幅は画面いっぱい近く、高さ上限を撤廃して残り全部を使う */
+  .card-stage{gap:8px;}
+  .card-wrap{max-width:560px; max-height:none; width:100%;}
+  .card-face{padding:24px 16px; border-radius:16px;}
+  /* ヒントは小さく1行（カードを圧迫しない） */
+  #screen-card .hint{font-size:.75rem; line-height:1.4; text-align:center;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;}
+  /* もう一度＋前後は高さ44pxに圧縮 */
+  #screen-card .encore-btn{margin-top:8px; height:44px; min-height:44px;
+    padding:0 16px; font-size:.875rem;}
+  #screen-card .nav-buttons{margin-top:8px;}
+  #screen-card .nav-btn{height:48px; min-height:48px; padding:0 16px;
+    font-size:1rem;}
+  /* カード内の文字: 大きく、改行は自然に。長文は左揃えで読みやすく */
+  .card-text{text-wrap:balance; overflow-wrap:break-word; line-height:1.5;}
+  .card-back .card-text{text-wrap:pretty; line-height:1.6;}
+  .card-why{font-size:.8125rem; line-height:1.7;}
+  .ex-phrase{font-size:1rem; line-height:1.65;}
+  .ex-etym,.ex-core{font-size:.875rem; line-height:1.65;}
+  .ex-trans{font-size:.8125rem; line-height:1.6;}
+  .badge{font-size:.8125rem; padding:4px 8px;}
+  /* 狭い画面でもヘッダーを1行に（自動めくりスライダーを少し短く） */
+  @media (max-width:400px){
+    #screen-card .header-right{flex-basis:auto; justify-content:flex-end;}
+    #screen-card .auto-speed{width:32px;}
+    #screen-card .icon-btn{font-size:.8125rem;}
+  }
+  /* 低い画面（横向き等）でもカード優先 */
+  @media (max-height:480px){
+    #screen-card .card-face{padding:16px;}
+    #screen-card .encore-btn{height:44px; padding:0 16px;}
+    #screen-card .nav-btn{height:44px; min-height:44px; padding:0 16px;}
+  }
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -3834,7 +3925,7 @@ document.getElementById('helpOverlay').addEventListener('click', (e)=>{ if(e.tar
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
-  {date:'2026-12-16', items:['画面のデザインを整えました。紫のグラデーションを単色に、余白を8の倍数に、文字の左端を揃え、ボタンなどの絵文字アイコンを線アイコンに、カードの影や枠を控えめにし、補助文字のコントラストやボタンのタップ領域も見直しました。機能は変わっていません','情報タブに新しい本「UI部品帳」（全28語）を追加。ハンバーガーメニュー・パンくずリスト・カルーセル・モーダルなど、Webサイトの部品の正式名称・特徴・対象者／使う場面・AIへの指示例をカードにまとめました。AIにサイト制作を頼むときに用語で指示できるようになります','ゲーム欄に「ドパガキ卒業ゲーム」を追加。ボタンを押すと、静かな草原を羊が1匹だけ、めっちゃゆっくり右から左へ歩いていきます。それ以外は何もありません。渡りきった羊の数は記録に残ります（学習量やゲーム回数には影響しません）','ゲーム欄に「共通テスト自己採点」への外部リンク（↗）を追加。新しいタブで開きます。ゲーム回数は消費しません','ドラゴンイングリッシュ解説の見出しを全て書き換え。「〜は？」のような抽象的な見出しを、その文の日本語を入れた「『結婚するかどうか』はwhether toで言う？」の形にして、英作文でどう判断するか一目で分かるようにしました', '英語・その他タブに新しい本「英作文副詞」（全84語）を追加。結果・逆接・追加・程度・頻度・確信・様態の7分野で、表は難しい日本語、その下の付箋をタップで剥がすと易しい意味が見えます。裏面は英語・例文・関連語です']},
+  {date:'2026-12-16', items:['視認性をさらに上げました。改行の位置を整えて不自然な折り返しを減らし、補助文字を濃くし、カード画面ではカード本体を大きく表示できるよう周りの余白と操作列を詰めました。機能は変わっていません','画面のデザインを整えました。紫のグラデーションを単色に、余白を8の倍数に、文字の左端を揃え、ボタンなどの絵文字アイコンを線アイコンに、カードの影や枠を控えめにし、補助文字のコントラストやボタンのタップ領域も見直しました。機能は変わっていません','情報タブに新しい本「UI部品帳」（全28語）を追加。ハンバーガーメニュー・パンくずリスト・カルーセル・モーダルなど、Webサイトの部品の正式名称・特徴・対象者／使う場面・AIへの指示例をカードにまとめました。AIにサイト制作を頼むときに用語で指示できるようになります','ゲーム欄に「ドパガキ卒業ゲーム」を追加。ボタンを押すと、静かな草原を羊が1匹だけ、めっちゃゆっくり右から左へ歩いていきます。それ以外は何もありません。渡りきった羊の数は記録に残ります（学習量やゲーム回数には影響しません）','ゲーム欄に「共通テスト自己採点」への外部リンク（↗）を追加。新しいタブで開きます。ゲーム回数は消費しません','ドラゴンイングリッシュ解説の見出しを全て書き換え。「〜は？」のような抽象的な見出しを、その文の日本語を入れた「『結婚するかどうか』はwhether toで言う？」の形にして、英作文でどう判断するか一目で分かるようにしました', '英語・その他タブに新しい本「英作文副詞」（全84語）を追加。結果・逆接・追加・程度・頻度・確信・様態の7分野で、表は難しい日本語、その下の付箋をタップで剥がすと易しい意味が見えます。裏面は英語・例文・関連語です']},
   {date:'2026-12-15', items:['ドラゴンイングリッシュ全100文に解説を追加。カード裏（クイズの解答・一覧の詳細にも）に「現実か仮想か？」のような疑問形の見出しが並び、タップすると要約解説と別解（言い換え）が開きます']},
   {date:'2026-12-14', items:['AIモデル帳の数値データを表形式に整えた。特徴文と数値ブロックを分け、コンテキスト長・最大出力・パラメータ数・価格（入力／出力）を項目ごとに整列表示します','情報タブに新しい本「AIモデル」（全31モデル）を追加。Gemini・GPT・Claude・Grok・DeepSeek・Qwen・Llama/Muse・Kimi・MiniMaxの系統ごとに範囲分けし、各カードに特徴と数値データ（コンテキスト長・パラメータ数・API価格、2026年12月時点）を表示します。価格は100万トークンあたりの米ドルです','ランク特典を追加。パス単・シス単テーマはゴールドランク以上で解放（ゴールド未満ではロック中表示。選択中のまま降格した場合はそのテーマのまま使えます）。プラチナランク以上はホーム画面の広告を「✕ 閉じる」で閉じられるようになった（再読み込みで再表示）','週間ランクの週替わり判定を修正。数週間開かなかった場合も週ごとに判定するようになり、保存データが欠けていてもランク表示が止まらなくなった。前週分の未送信記録が週替わり後に回収されたときは昇格分も反映される','履歴の週合計からB’z発売日当て（生き残り数）を除外し、前置詞穴埋めも学習量に数えるようにして、履歴のランク色と自分のランクの集計を揃えた','月曜0時を跨いで開きっぱなしでも、ランクとゲーム残り回数の表示が自動で更新されるようになった','ゲーム回数のバグを修正。広告の追加分が毎週永久に上乗せされていた問題、フラッシュ計算・前置詞穴埋めで「もう一度」から回数制限を迂回できた問題、途中終了で回数が減っていた問題を直した','暗算ゲームの問題文の表記（+ -16 や + 0x など）を整えた','引き継ぎコードが勝手に変わる競合、同期の取りこぼし、木の枯れ判定を開きっぱなしで回避できてしまう問題など、全体のデバッグで見つけた不具合をまとめて修正','B’z発売日当てに「ゲーム終了」ボタンを追加。途中で終わらせてそこまでの結果が見られるようになり、完全正解だけのまま終了すればゲーム回数が減らなくなった。履歴には「やったこと」だけが残るようにした','広告ボーナスの残高を適正化。差し引き修正前に溜まった分が残ってゲーム枠が多すぎた問題を直した（正当な未使用分は消えない）','履歴の人物集計を統一。uid導入前の記録や名前変更・コード引き直しがあっても、ログ・ランキング・個人詳細で同じ人物として同じ数字になるようにした。前置詞穴埋めと語彙力診断も学習量の合計に含めるよう揃えた']},
   {date:'2026-12-13', items:['ホーム画面で下に引っ張るリロード（pull-to-refresh）ができるように修正。お知らせの流れる文字もさらにゆっくりにしました','ホーム画面を整理。ゲーム欄はタップで開く折りたたみ式になり、更新履歴は日付ごとに折りたたみ表示、広告は出題範囲の上へ移動、お知らせの流れる速度もゆっくりにしました','B\'z発売日当てで年月日ぴったりの完全正解をすると、卵が100個増えるようになった（上限なし）','画面からはみ出しているのにスクロールできない問題を修正。全ての画面で、はみ出す場合はスクロールできるようになりました','補足を大幅拡充。★イディオムは鉄壁474語・ターゲット1900 459語・単熟語EX 94語・シス単426語に、新しく「📝 補足」（用法の注意・コロケーション・紛らわしい語との違い等）を鉄壁260語・ターゲット1900 235語・単熟語EX 96語・シス単247語に追加。対象はこの4冊で、カード裏面では折りたたみ表示（タップで開閉、カードはめくれません）','カードのタップ／スクロール判定を改善。タップは今まで通り優先しつつ、縦に大きく動かしたときはスクロールとして扱ってカードがめくれないようにした。カードを替えたときスクロール位置も先頭に戻ります','アカウント引き継ぎコード（数字4桁）を追加。「名前を変える」画面に自分のコードが表示され、別端末で入力すると名前・ランク・木などの記録を引き継げます。勉強記録の人物識別はコードが主キーになり、名前を変えても履歴は同じ人物として続きます（名前が同じでもコードが違えば別人）','背景に週間ランクの柄を追加。ブロンズはほぼ無地で、ランクが上がるほど少しずつ豪華になります（シルバー=ドット、ゴールド=金色の格子、プラチナ=ダイヤ柄、マスター=紫の光＋ダイヤ柄）','ホームの育成の木の下に、右から左へ流れるお知らせを追加。昇格・ランク維持まであと何語か、ゲームの残り回数、木の成長などを今の記録から計算して表示します（タップで一時停止）','週間ランクの降格ルールを変更。ゴールド以上は、1個下のランクの基準を割ったときだけ降格するようになった（例：ゴールドは週350未満でシルバーへ。ブロンズ・シルバーは今まで通り）','「鉄壁」と「ターゲット1900」のカード裏面（クイズの解答・一覧にも）に、重要イディオムを「★ イディオム（意味）」で表示するようになった（鉄壁293語・ターゲット1900 270語に収録）','ホームのゲーム欄に「麻雀何切る」への外部リンク（↗）を追加。新しいタブで開きます。ゲーム回数は消費しません']},
