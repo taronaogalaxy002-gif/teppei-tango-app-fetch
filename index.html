@@ -1070,38 +1070,24 @@
   .lv-row.rec .lv-bar{background:#e5484d; color:#fff;}
   .lv-row.rec .lv-name{color:#e5484d;}
   .lv-name span.lv-rec-badge{display:inline-block; background:#e5484d; color:#fff; font-size:.6rem; font-weight:700; padding:1px 7px; border-radius:99px; margin-left:6px;}
-  /* ---------- 広告ゲート・ホーム広告（荘厳な動画広告風 2026-12-17） ---------- */
-  #screen-ad{overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; background:#0a0a0c; border-radius:4px; box-sizing:border-box; max-width:100%;}
-  #screen-ad .quiz-header{margin-bottom:16px;}
-  #screen-ad .progress{color:rgba(240,234,220,.55); letter-spacing:.32em; font-size:.72rem;}
-  #adClose{background:transparent; border:1px solid rgba(240,234,220,.4); color:#f0eadc; border-radius:99px; padding:8px 16px; letter-spacing:.08em;}
-  .ad-stage{position:relative; overflow:hidden; border-radius:4px; color:#f0eadc; min-height:min(72dvh,560px); display:flex; flex-direction:column; box-sizing:border-box; max-width:100%;}
-  .ad-stage-watch{background:#0b0e14;}
-  .ad-stage-perfume{background:#101010;}
-  .ad-stage-hotel{background:#0a1428;}
-  .ad-stage-pen{background:#14100c;}
-  .ad-stage-art{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none;}
-  .ad-stage-art svg{width:min(78%,340px); height:auto; opacity:.9; animation:adSlowZoom 15s ease-out forwards;}
-  @keyframes adSlowZoom{from{transform:scale(1);} to{transform:scale(1.07);}}
-  .ad-stage-veil{position:absolute; inset:0; background:rgba(0,0,0,.28); pointer-events:none;}
-  .ad-count-wrap{position:relative; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px; box-sizing:border-box;}
-  .ad-badge{font-size:.68rem; letter-spacing:.32em; color:rgba(240,234,220,.75); border:1px solid rgba(240,234,220,.35); padding:4px 8px 4px 12px; border-radius:2px;}
-  .ad-count{font-size:.8rem; letter-spacing:.16em; color:rgba(240,234,220,.85); white-space:nowrap; font-variant-numeric:tabular-nums;}
-  .ad-stage-center{position:relative; z-index:2; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:32px 24px; box-sizing:border-box; min-width:0;}
-  .ad-brand{font-family:Georgia,'Times New Roman','Hiragino Mincho ProN','Yu Mincho',serif; font-size:1.05rem; letter-spacing:.48em; text-indent:.48em; color:#f0eadc; animation:adFadeUp 2.4s ease-out both;}
-  .ad-rule{width:48px; height:1px; background:#c9a86a; margin:24px auto; animation:adFadeUp 2.4s ease-out .4s both;}
-  .ad-copy{font-family:'Hiragino Mincho ProN','Yu Mincho',Georgia,serif; font-size:clamp(1.35rem,6vw,1.9rem); line-height:1.7; letter-spacing:.14em; margin:0; overflow-wrap:anywhere; animation:adFadeUp 2.4s ease-out .8s both;}
-  .ad-sub{margin:24px 0 0; font-size:.72rem; letter-spacing:.28em; color:rgba(240,234,220,.6); animation:adFadeUp 2.4s ease-out 1.2s both;}
-  @keyframes adFadeUp{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:none;}}
-  .ad-stage-bottom{position:relative; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px; box-sizing:border-box;}
-  .ad-cta{background:transparent; border:1px solid rgba(240,234,220,.55); color:#f0eadc; border-radius:2px; padding:8px 24px; font-size:.8rem; letter-spacing:.24em; text-indent:.24em; cursor:pointer;}
-  .ad-vol{color:rgba(240,234,220,.6); display:inline-flex;}
-  .ad-vol svg{width:20px; height:20px;}
-  .ad-count-bar{position:relative; z-index:2; height:2px; background:rgba(240,234,220,.18); overflow:hidden;}
-  .ad-count-bar-fill{height:100%; width:0; background:#c9a86a; transition:width 1s linear;}
-  .ad-note{color:rgba(240,234,220,.55); font-size:.78rem; line-height:1.8; letter-spacing:.04em; margin:16px 0 0; text-align:left;}
+  /* ---------- 広告ゲート・ホーム広告 ---------- */
+  #screen-ad{overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;}
+  /* 左上の丸い枠: リングが減っていき、終わるとそのまま×ボタンになる */
+  #screen-ad .quiz-header{justify-content:flex-start; gap:12px;}
+  #screen-ad .progress{font-size:.72rem; letter-spacing:.24em; color:var(--text-sub);}
+  #adClose{position:relative; width:48px; height:48px; min-width:48px; min-height:48px; padding:0; flex:0 0 auto;
+    border:none; border-radius:50%; background:rgba(0,0,0,.55); color:#fff;
+    display:inline-flex; align-items:center; justify-content:center;}
+  #adClose .ad-ring{position:absolute; inset:0; width:48px; height:48px; transform:rotate(-90deg); pointer-events:none;}
+  #adClose .ad-ring circle{fill:none; stroke-width:2.5;}
+  #adClose .ad-ring-track{stroke:rgba(255,255,255,.28);}
+  #adClose .ad-ring-fg{stroke:#fff; stroke-linecap:round; transition:stroke-dashoffset 1s linear;}
+  #adCount{font-size:1rem; font-weight:700; line-height:1; font-variant-numeric:tabular-nums;}
+  #adClose .ad-close-x{display:none; pointer-events:none;}
+  #adClose.done #adCount{display:none;}
+  #adClose.done .ad-close-x{display:block;}
   @media (prefers-reduced-motion: reduce){
-    .ad-stage-art svg,.ad-brand,.ad-rule,.ad-copy,.ad-sub{animation:none;}
+    #adClose .ad-ring-fg{transition:none;}
   }
   .az-rev-row{border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg-elevated); padding:10px 12px; margin:8px 0; text-align:left;}
   .az-rev-q{font-weight:800;}
@@ -1109,13 +1095,13 @@
   .ad-list{display:flex; flex-direction:column; gap:12px; margin:14px 0;}
   .ad-img{display:block; width:100%; border-radius:var(--radius); box-shadow:var(--shadow);}
   .ad-recruit{border:2px dashed var(--accent); border-radius:var(--radius); padding:18px 12px; text-align:center; font-weight:700; font-size:1.05rem; margin:4px 0 14px;}
-  #adClose:disabled{opacity:.35; cursor:default;}
-  .ad-home{margin:2px 0 10px; position:relative; background:#0a0a0c; border-radius:4px; padding:8px; box-sizing:border-box;}
-  .ad-home-cap{font-size:.62rem; color:rgba(240,234,220,.55); letter-spacing:.32em; text-align:center; margin-bottom:8px;}
+  #adClose:disabled{opacity:1; cursor:default;}
+  .ad-home{margin:2px 0 10px; position:relative;}
+  .ad-home-cap{font-size:.68rem; color:var(--text-sub); text-align:center; margin-bottom:4px;}
   .ad-home-close{position:absolute; top:-4px; right:0; font-size:.72rem; padding:4px 8px;}
   .ad-home-row{display:flex; gap:8px;}
   .ad-home-unit{flex:1; min-width:0; display:block;}
-  .ad-home-img{display:block; width:100%; border-radius:2px;}
+  .ad-home-img{display:block; width:100%; border-radius:var(--radius-sm); box-shadow:var(--shadow);}
   .loading-spinner{
     width:38px; height:38px; border-radius:50%;
     border:4px solid var(--border); border-top-color:var(--accent);
@@ -2563,7 +2549,7 @@
 
   <section id="screen-ad" class="screen">
     <header class="quiz-header">
-      <button type="button" class="icon-btn" id="adClose" disabled>✕ 閉じる</button>
+      <button type="button" id="adClose" disabled aria-label="広告を閉じる"><svg class="ad-ring" viewBox="0 0 48 48" aria-hidden="true"><circle class="ad-ring-track" cx="24" cy="24" r="21"></circle><circle class="ad-ring-fg" id="adRingFg" cx="24" cy="24" r="21" stroke-dasharray="131.95" stroke-dashoffset="0"></circle></svg><span id="adCount">15</span><svg class="ad-close-x" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button>
       <div class="progress" id="adProg"></div>
     </header>
     <div id="adBody"></div>
@@ -4613,7 +4599,7 @@ document.getElementById('helpOverlay').addEventListener('click', (e)=>{ if(e.tar
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
-  {date:'2026-12-17', items:['広告画面を本物の動画広告らしく作り替えました。深い色の背景に架空ブランド（時計・香水・ホテル・万年筆）の線画と上品な文字がゆっくり浮かび、右上に「広告」と残り秒数、下に進み具合の細い線が出ます。15秒見ると5回追加される仕組みは今まで通りです','情報タブに新しい本「IT用語帳」（全80語）を追加。ブラウザ・Webの仕組み（Blink／WebKit／Service Worker／PWAなど）、AI・機械学習（LLM／トークン／RAG／ハルシネーション／GPT／Claudeなど固有名詞も）、便利機能・セキュリティ（パスキー／2要素認証など）、開発・サービスの固有名詞（GitHub／Dockerなど）の4分野で、正式名称・特徴・使う場面・AIへの聞き方例をカードにまとめました。あわせてUI部品帳に26語（ドロワー／スワイプ／スケルトンスクリーン／セグメントコントロールなど）を追加して全54語になりました','総数が決まっているクイズ・ゲーム（カード・テスト・語彙力診断・数学フラッシュ計算・暗算・前置詞穴埋め・コーヒードリップメーカー・ドパガキ卒業ゲーム）で、画面の一番上に細いプログレスバーの線が出るようになりました。端から端まで、色はテーマの代表色で、文字はありません','前置詞穴埋め「難しい」に、必修ではない難しい熟語（at loggerheads with、in the doldrums、by fits and starts など）を110問追加しました。解答後の解説に熟語の意味も出ます','前置詞穴埋め「難しい」をさらに難しくしました。低頻度の複合前置詞・対比が効く結びつき・意味が変わる句動詞・長文で手がかりが遠い問題など276問に差し替えました','暗算ゲームに難易度「簡単／通常」を追加しました。簡単は今までの出題、通常は難しくした出題です。開始画面で選べて、選択は保存されます','前置詞穴埋めに難易度「簡単／普通／難しい」を追加しました。簡単は例文なしで熟語だけ、普通は今まで通り熟語＋例文、難しいは東大京大レベルの複合前置詞・抽象表現・句動詞の自作例文257問だけから出題します。選択は保存されます','暗算ゲームの難易度を上げました。一番簡単な問題でも2桁×2桁のかけ算レベルで、3桁×2桁・大きい平方数・因数分解・多項式の割り算・分数・対数などが出ます（数学フラッシュ計算は今まで通り）','外部リンク（英文法ブロック工房・麻雀何切る・共通テスト自己採点・単語バトル）を開くと、みんなの勉強記録に「○○を開いた」とだけ残るようになりました。学習量やランクには影響しません','テストモードで回答後に選択肢の答えが表示されるとき、化学などの長い選択肢が画面からはみ出さないように直しました','前置詞穴埋めの採点を広げました。depend on は upon でも、in favor of は for でも、のように、もう1つ自然な答えがある問題は別解も正解になります（解説では本命の答えと別解を表示）。見た目と出題の仕組みは今まで通りです','カード画面の「← 設定に戻る」を「ポーズ」に変えました。押すとすぐ戻らずに簡易設定が開いて、出題方向（表裏の順番）とテーマをその場で変えたり、覚え方のコツを見たりできます。自動めくり中は一時停止して、「再開する」で続きから再開します。終わるときはポーズの中の「設定画面に戻る（終了）」からどうぞ','「✓ 覚えた」語の扱いを変えました。今までは出題のときに半分の確率で間引かれて語数が減っていましたが（100語選択中でも97語になる等）、これからは除外せずデッキの後半に回します。表示は選択した語数のままで（例:「1 / 105」）、前半が終わったら回した語が出てきます。間引きの併記表示もなくしました','選択した語数と出題数が食い違う理由を表示するようにしました。「✓ 覚えた」を付けた語は出題のときに半分の確率で間引かれるので、100語選択中でも「1 / 97（3語間引き）」のようになります（間引かれる語は開始するたびに抽選です）。出題範囲の「○語選択中」にも、覚えた語が何語含まれているか出ます。あわせて「覚えた」「苦手」ボタンの文字が状態で伸びないようにし（「（チェック中）」などの表示は廃止、状態は色で分かります）、「覚えた」ボタンの下に小さく「出題率 半分」と書きました','数学カードの裏面を見やすくしました。「公式／定義／使いどころ／例」にラベルを付けて左揃えにし、公式は淡い帯の中で大きく表示します（カード・クイズの解答・一覧で共通）。内容や数式は今まで通りです','前置詞穴埋めの問題文の種類を増やしました。今までは熟語ターゲット1000の句695問だけでしたが、文脈のある例文466文（日常・学校・旅行・科学・社会など場面いろいろ）を追加して合計1,161問になりました。出題の仕組み（選択肢が全部見える方式）は今まで通りです']},
+  {date:'2026-12-17', items:['広告画面の周りを本物の動画広告らしくしました。左上の丸い枠の中で残り秒数が減っていき、終わるとそのまま×ボタンに変わります。広告の中身は今まで通りです','情報タブに新しい本「IT用語帳」（全80語）を追加。ブラウザ・Webの仕組み（Blink／WebKit／Service Worker／PWAなど）、AI・機械学習（LLM／トークン／RAG／ハルシネーション／GPT／Claudeなど固有名詞も）、便利機能・セキュリティ（パスキー／2要素認証など）、開発・サービスの固有名詞（GitHub／Dockerなど）の4分野で、正式名称・特徴・使う場面・AIへの聞き方例をカードにまとめました。あわせてUI部品帳に26語（ドロワー／スワイプ／スケルトンスクリーン／セグメントコントロールなど）を追加して全54語になりました','総数が決まっているクイズ・ゲーム（カード・テスト・語彙力診断・数学フラッシュ計算・暗算・前置詞穴埋め・コーヒードリップメーカー・ドパガキ卒業ゲーム）で、画面の一番上に細いプログレスバーの線が出るようになりました。端から端まで、色はテーマの代表色で、文字はありません','前置詞穴埋め「難しい」に、必修ではない難しい熟語（at loggerheads with、in the doldrums、by fits and starts など）を110問追加しました。解答後の解説に熟語の意味も出ます','前置詞穴埋め「難しい」をさらに難しくしました。低頻度の複合前置詞・対比が効く結びつき・意味が変わる句動詞・長文で手がかりが遠い問題など276問に差し替えました','暗算ゲームに難易度「簡単／通常」を追加しました。簡単は今までの出題、通常は難しくした出題です。開始画面で選べて、選択は保存されます','前置詞穴埋めに難易度「簡単／普通／難しい」を追加しました。簡単は例文なしで熟語だけ、普通は今まで通り熟語＋例文、難しいは東大京大レベルの複合前置詞・抽象表現・句動詞の自作例文257問だけから出題します。選択は保存されます','暗算ゲームの難易度を上げました。一番簡単な問題でも2桁×2桁のかけ算レベルで、3桁×2桁・大きい平方数・因数分解・多項式の割り算・分数・対数などが出ます（数学フラッシュ計算は今まで通り）','外部リンク（英文法ブロック工房・麻雀何切る・共通テスト自己採点・単語バトル）を開くと、みんなの勉強記録に「○○を開いた」とだけ残るようになりました。学習量やランクには影響しません','テストモードで回答後に選択肢の答えが表示されるとき、化学などの長い選択肢が画面からはみ出さないように直しました','前置詞穴埋めの採点を広げました。depend on は upon でも、in favor of は for でも、のように、もう1つ自然な答えがある問題は別解も正解になります（解説では本命の答えと別解を表示）。見た目と出題の仕組みは今まで通りです','カード画面の「← 設定に戻る」を「ポーズ」に変えました。押すとすぐ戻らずに簡易設定が開いて、出題方向（表裏の順番）とテーマをその場で変えたり、覚え方のコツを見たりできます。自動めくり中は一時停止して、「再開する」で続きから再開します。終わるときはポーズの中の「設定画面に戻る（終了）」からどうぞ','「✓ 覚えた」語の扱いを変えました。今までは出題のときに半分の確率で間引かれて語数が減っていましたが（100語選択中でも97語になる等）、これからは除外せずデッキの後半に回します。表示は選択した語数のままで（例:「1 / 105」）、前半が終わったら回した語が出てきます。間引きの併記表示もなくしました','選択した語数と出題数が食い違う理由を表示するようにしました。「✓ 覚えた」を付けた語は出題のときに半分の確率で間引かれるので、100語選択中でも「1 / 97（3語間引き）」のようになります（間引かれる語は開始するたびに抽選です）。出題範囲の「○語選択中」にも、覚えた語が何語含まれているか出ます。あわせて「覚えた」「苦手」ボタンの文字が状態で伸びないようにし（「（チェック中）」などの表示は廃止、状態は色で分かります）、「覚えた」ボタンの下に小さく「出題率 半分」と書きました','数学カードの裏面を見やすくしました。「公式／定義／使いどころ／例」にラベルを付けて左揃えにし、公式は淡い帯の中で大きく表示します（カード・クイズの解答・一覧で共通）。内容や数式は今まで通りです','前置詞穴埋めの問題文の種類を増やしました。今までは熟語ターゲット1000の句695問だけでしたが、文脈のある例文466文（日常・学校・旅行・科学・社会など場面いろいろ）を追加して合計1,161問になりました。出題の仕組み（選択肢が全部見える方式）は今まで通りです']},
   {date:'2026-12-16', items:['地理カタカナ集をもう一度全件ファクトチェックし、追加で4語の記述を直しました（スコールは突風が本体、キャッサバは根茎ではなく塊根、グレートディバイディング山脈はマレー・ダーリング水系の支流の水源、ボーキサイトの精錬工程の言い方）','地理カタカナ集（全220語）を全件ファクトチェックし、51語の記述を直しました（例：ブリザードの寒気の経路、サバナ気候の分布、アタカマ砂漠の成因、リチウムの主産地、グリーンランドの自治領など）','範囲選択のツリービューを使いやすくしました。大ジャンルの見出しをタップすると、その大ジャンルの小ジャンルがまとめて選択／解除されます（全部選択中なら全解除、それ以外なら全選択）。見出し右端の∨ボタン（前は「まとめて選択／解除」があった場所）を押すと小ジャンルの一覧が開いたり閉じたりします（最初は全部閉じた状態で、本を切り替えたときも閉じた状態から始まります）。全部選択のときは見出しが色つき＋✓、一部だけのときは－と選択数（例 3/7）で分かります。全選択・全解除は今まで通りです。あわせて育成の木カードの余白と進捗バーの見た目を整えました','画面上部の「単語帳」の帯（テーマの表紙みたいな部分）の色合いと配置を、前のデザインに戻しました。ターゲットの紺×ベージュの斜め分割と大きな透かし数字・「出る順」の円・犬、シス単の空色、鉄壁の黒地、パス単の緑ストライプ、LEAPのアイボリー地など、テーマごとの見た目が復活しています。他の部分のデザインと機能は変わっていません。合計表示の本名併記と、透かし数字が選択中の本に合う仕様はそのままです','画面上部の合計表示を直しました。あの数字はアプリ全体ではなく選択中の本の語数だったので、本名を併記するようにしました（例「鉄壁 全2,176語」）。本を切り替えると数字が変わるのはそのためです。テーマの透かしの数字も選択中の本に合わせ、読み込み前に別の本の語数が出ないようにしました','英語の単語帳にもツリービュー（大ジャンル＋小ジャンル）を付けました。ターゲット1900はPartごと、シス単は本の章（Fundamental／Essential／Advanced／Final Stage）ごと、ドラゴンイングリッシュは本の4部（時制／論理／文の組み立て／その他の重要表現）ごと、ターゲット1200・ターゲット1000・LEAP・パス単1級・単熟語EXも大ジャンルごとに「まとめて選択／解除」できます。前に選んでいた範囲は引き継がれます','化学（全249項目）に手厚い解説を付けました。カード裏面・クイズ回答後・一覧の詳細で「🧪 解説」を開くと、なぜそうなるか（原理）と、色・形があるものは色の絵文字、混同しやすい相手との注意が見られます。あわせて内容をファクトチェックし、硫酸塩の溶け方・MnO4-の還元生成物・遷移元素の範囲・複塩と糖類の定義・熱可塑性の定義の6件を直しました','化学のジャンル分けを細かくしました。大ジャンル（無機化学／天然高分子・生化学／合成高分子）の下に小ジャンル11個を置き、大ジャンルごとに「まとめて選択／解除」もできるようにしました（全選択・全解除は今まで通り）。前に選んでいた範囲は引き継がれます','社会タブに新しい本「地理カタカナ集」（全220語）を追加。共通テスト地理総合・地理探究で出るカタカナ用語と地名（カヴィール砂漠・フェーン・カラハリ砂漠・タクラマカン砂漠・ポドゾルなど）を、気候・風／土壌・植生／砂漠・山脈・河川／農業・産業・資源／都市・民族・言語／地域・地名の6分野で収録。裏面には場所・特徴・出題注意点（混同しやすい相手との違い）を表でまとめました','ホーム画面に追加してアプリみたいに使えるようになりました（PWA化）。iPhoneはSafariの共有ボタン→「ホーム画面に追加」、AndroidはChromeのメニュー→「アプリをインストール」です。オフラインでも直近のデータで開けます','ブラウザのタブに表示されるアイコン（ファビコン）を付けました。濃紺の地に白い線で描いた単語カードの図柄です','ゲーム選択画面で右側のタイルが画面からはみ出していたのを直しました。あわせて、テーマ選択が横スクロールなしで全部見えるようにし、数学フラッシュ計算と前置詞穴埋めの画面を詰めて、スクロールしなくても収まるようにしました。スクロール自体は今まで通りどこでもできます。機能は変わっていません','ボタンと余白のバランスを調整しました。全選択・全解除などの小さいボタンと、パネルの中の余白を詰めて、出題方向・並び順の切り替えやセクションのタイルも少しコンパクトにしました。機能は変わっていません','視認性をさらに上げました。改行の位置を整えて不自然な折り返しを減らし、補助文字を濃くし、カード画面ではカード本体を大きく表示できるよう周りの余白と操作列を詰めました。機能は変わっていません','画面のデザインを整えました。紫のグラデーションを単色に、余白を8の倍数に、文字の左端を揃え、ボタンなどの絵文字アイコンを線アイコンに、カードの影や枠を控えめにし、補助文字のコントラストやボタンのタップ領域も見直しました。機能は変わっていません','情報タブに新しい本「UI部品帳」（全28語）を追加。ハンバーガーメニュー・パンくずリスト・カルーセル・モーダルなど、Webサイトの部品の正式名称・特徴・対象者／使う場面・AIへの指示例をカードにまとめました。AIにサイト制作を頼むときに用語で指示できるようになります','ゲーム欄に「ドパガキ卒業ゲーム」を追加。ボタンを押すと、静かな草原を羊が1匹だけ、めっちゃゆっくり右から左へ歩いていきます。それ以外は何もありません。渡りきった羊の数は記録に残ります（学習量やゲーム回数には影響しません）','ゲーム欄に「共通テスト自己採点」への外部リンク（↗）を追加。新しいタブで開きます。ゲーム回数は消費しません','ドラゴンイングリッシュ解説の見出しを全て書き換え。「〜は？」のような抽象的な見出しを、その文の日本語を入れた「『結婚するかどうか』はwhether toで言う？」の形にして、英作文でどう判断するか一目で分かるようにしました', '英語・その他タブに新しい本「英作文副詞」（全84語）を追加。結果・逆接・追加・程度・頻度・確信・様態の7分野で、表は難しい日本語、その下の付箋をタップで剥がすと易しい意味が見えます。裏面は英語・例文・関連語です']},
   {date:'2026-12-15', items:['ドラゴンイングリッシュ全100文に解説を追加。カード裏（クイズの解答・一覧の詳細にも）に「現実か仮想か？」のような疑問形の見出しが並び、タップすると要約解説と別解（言い換え）が開きます']},
   {date:'2026-12-14', items:['AIモデル帳の数値データを表形式に整えた。特徴文と数値ブロックを分け、コンテキスト長・最大出力・パラメータ数・価格（入力／出力）を項目ごとに整列表示します','情報タブに新しい本「AIモデル」（全31モデル）を追加。Gemini・GPT・Claude・Grok・DeepSeek・Qwen・Llama/Muse・Kimi・MiniMaxの系統ごとに範囲分けし、各カードに特徴と数値データ（コンテキスト長・パラメータ数・API価格、2026年12月時点）を表示します。価格は100万トークンあたりの米ドルです','ランク特典を追加。パス単・シス単テーマはゴールドランク以上で解放（ゴールド未満ではロック中表示。選択中のまま降格した場合はそのテーマのまま使えます）。プラチナランク以上はホーム画面の広告を「✕ 閉じる」で閉じられるようになった（再読み込みで再表示）','週間ランクの週替わり判定を修正。数週間開かなかった場合も週ごとに判定するようになり、保存データが欠けていてもランク表示が止まらなくなった。前週分の未送信記録が週替わり後に回収されたときは昇格分も反映される','履歴の週合計からB’z発売日当て（生き残り数）を除外し、前置詞穴埋めも学習量に数えるようにして、履歴のランク色と自分のランクの集計を揃えた','月曜0時を跨いで開きっぱなしでも、ランクとゲーム残り回数の表示が自動で更新されるようになった','ゲーム回数のバグを修正。広告の追加分が毎週永久に上乗せされていた問題、フラッシュ計算・前置詞穴埋めで「もう一度」から回数制限を迂回できた問題、途中終了で回数が減っていた問題を直した','暗算ゲームの問題文の表記（+ -16 や + 0x など）を整えた','引き継ぎコードが勝手に変わる競合、同期の取りこぼし、木の枯れ判定を開きっぱなしで回避できてしまう問題など、全体のデバッグで見つけた不具合をまとめて修正','B’z発売日当てに「ゲーム終了」ボタンを追加。途中で終わらせてそこまでの結果が見られるようになり、完全正解だけのまま終了すればゲーム回数が減らなくなった。履歴には「やったこと」だけが残るようにした','広告ボーナスの残高を適正化。差し引き修正前に溜まった分が残ってゲーム枠が多すぎた問題を直した（正当な未使用分は消えない）','履歴の人物集計を統一。uid導入前の記録や名前変更・コード引き直しがあっても、ログ・ランキング・個人詳細で同じ人物として同じ数字になるようにした。前置詞穴埋めと語彙力診断も学習量の合計に含めるよう揃えた']},
@@ -11010,11 +10996,14 @@ var pending = null; /* 開こうとしていたモード: 'diag' | 'flash' | 'an
 var timer = null;
 var left = AD_SECONDS;
 function stopTimer(){ if(timer){ clearInterval(timer); timer = null; } }
+var AD_RING_C = 131.95; /* 2πr (r=21) */
 function updateCount(){
   var c = $('adCount');
-  if(c) c.textContent = (left > 0) ? ('残り ' + left + ' 秒') : '広告は終了しました';
-  var bar = $('adCountBar');
-  if(bar) bar.style.width = Math.max(0, Math.min(100, (AD_SECONDS - left) / AD_SECONDS * 100)) + '%';
+  if(c) c.textContent = (left > 0) ? String(left) : '';
+  var ring = $('adRingFg');
+  if(ring) ring.style.strokeDashoffset = String(AD_RING_C * (1 - Math.max(0, Math.min(1, left / AD_SECONDS))));
+  var b = $('adClose');
+  if(b) b.classList.toggle('done', left <= 0);
 }
 function startTimer(){
   stopTimer();
@@ -11032,55 +11021,22 @@ function startTimer(){
     updateCount();
   }, 1000);
 }
-/* 架空ブランドの広告クリエイティブ（実在ブランドは使わない）。
-   線画SVG＋セリフ体＋ゆっくりしたフェード/ズームで本物の動画広告らしく。 */
-var AD_CREATIVES = [
-  {cls:'ad-stage-watch', brand:'AURELE', copy:'時間は、静かに刻まれる。', sub:'オートマティック キャリバー A-01',
-   art:'<svg viewBox="0 0 200 200" fill="none" stroke="#c9a86a" stroke-width="1.2" aria-hidden="true">'
-     + '<path d="M82 8h36l-4 34H86Z"/><path d="M86 158h28l4 34H82Z"/>'
-     + '<circle cx="100" cy="100" r="58"/><circle cx="100" cy="100" r="50" stroke-opacity=".45"/>'
-     + '<path d="M100 58v6M100 136v6M58 100h6M136 100h6"/>'
-     + '<path d="M100 100 100 72M100 100l20 12"/><circle cx="100" cy="100" r="2.4" fill="#c9a86a" stroke="none"/>'
-     + '<path d="M158 92h8v16h-8"/></svg>'},
-  {cls:'ad-stage-perfume', brand:'NOIR ESSENCE', copy:'残り香に、品格を。', sub:'オードパルファム 50ml',
-   art:'<svg viewBox="0 0 200 200" fill="none" stroke="#d8d2c4" stroke-width="1.2" aria-hidden="true">'
-     + '<rect x="86" y="22" width="28" height="26"/><path d="M92 48h16v14H92Z"/>'
-     + '<rect x="64" y="62" width="72" height="112"/>'
-     + '<rect x="78" y="96" width="44" height="44" stroke-opacity=".5"/>'
-     + '<path d="M64 174h72" stroke-opacity=".5"/></svg>'},
-  {cls:'ad-stage-hotel', brand:'HOTEL SERENADE', copy:'静寂に、チェックインを。', sub:'全室オーシャンビュー',
-   art:'<svg viewBox="0 0 200 200" fill="none" stroke="#e8e2d2" stroke-width="1.2" aria-hidden="true">'
-     + '<path d="M30 176V84a70 70 0 0 1 140 0v92"/>'
-     + '<path d="M52 176V92a48 48 0 0 1 96 0v84" stroke-opacity=".5"/>'
-     + '<path d="M100 176v-52"/><path d="M20 176h160"/>'
-     + '<circle cx="100" cy="64" r="10" stroke-opacity=".7"/></svg>'},
-  {cls:'ad-stage-pen', brand:'VELMONT', copy:'一筆に、意志を宿す。', sub:'万年筆 18金ペン先',
-   art:'<svg viewBox="0 0 200 200" fill="none" stroke="#c99b6a" stroke-width="1.2" aria-hidden="true">'
-     + '<path d="M138 22 62 118l-8 34 34-8L164 48Z"/>'
-     + '<path d="M62 118l26 26"/><circle cx="76" cy="132" r="3"/>'
-     + '<path d="M126 34l40 40" stroke-opacity=".5"/>'
-     + '<path d="M34 182h132" stroke-opacity=".45"/></svg>'}
-];
 function renderAd(){
   var R = Rank.ensure();
   var r = RANKS[R.idx];
   $('adProg').textContent = '広告';
-  var cr = AD_CREATIVES[Math.floor(Math.random() * AD_CREATIVES.length)];
+  var imgs = '';
+  ADS.forEach(function(a){
+    imgs += '<a href="' + AD_URL + '" target="_blank" rel="noopener"><img class="ad-img" src="' + a.img + '" alt="' + a.alt + '"></a>';
+  });
   $('adBody').innerHTML =
-    '<div class="ad-stage ' + cr.cls + '">'
-    + '<div class="ad-stage-art">' + cr.art + '</div><div class="ad-stage-veil"></div>'
-    + '<div class="ad-count-wrap"><span class="ad-badge">広告</span>'
-    + '<span class="ad-count" id="adCount">残り ' + AD_SECONDS + ' 秒</span></div>'
-    + '<div class="ad-stage-center"><div class="ad-brand">' + cr.brand + '</div>'
-    + '<div class="ad-rule"></div><p class="ad-copy">' + cr.copy + '</p>'
-    + '<p class="ad-sub">' + cr.sub + '</p></div>'
-    + '<div class="ad-stage-bottom"><button type="button" class="ad-cta" id="adCta">詳しくはこちら</button>'
-    + '<span class="ad-vol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="m16 9 5 6M21 9l-5 6"/></svg></span></div>'
-    + '<div class="ad-count-bar"><div class="ad-count-bar-fill" id="adCountBar"></div></div>'
-    + '</div>'
-    + '<p class="ad-note">今週のゲーム回数を使い切ったよ（' + r.name + 'ランクは週' + r.diag + '回まで）。広告を15秒見ると5回追加されるよ。</p>';
-  var b = $('adClose'); if(b) b.disabled = true;
+    '<p class="fl-note">今週のゲーム回数を使い切ったよ（' + r.name + 'ランクは週' + r.diag + '回まで）。広告を15秒見ると5回追加されるよ。</p>'
+    + '<div class="ad-list">' + imgs + '</div>'
+    + '<div class="ad-recruit">📢 広告募集中</div>';
+  var ring = $('adRingFg'); if(ring) ring.style.transition = 'none';
+  var b = $('adClose'); if(b){ b.disabled = true; b.classList.remove('done'); }
   updateCount();
+  if(ring) requestAnimationFrame(function(){ ring.style.transition = ''; });
 }
 function openAd(mode){
   pending = mode;
