@@ -783,7 +783,7 @@
     background:var(--bg-elevated); border:1px solid var(--border); border-radius:18px;
     padding:16px 14px; margin-bottom:10px; box-shadow:var(--shadow);
   }
-  .quiz-choices{display:flex; flex-direction:column; gap:8px; flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;}
+  .quiz-choices{display:flex; flex-direction:column; gap:8px; flex:1; min-height:0; min-width:0; max-width:100%; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;}
   .quiz-choices.waiting .quiz-choice{opacity:0; pointer-events:none;}
   .quiz-choice{transition:opacity .15s ease;}
   #actBtn{position:fixed; top:calc(10px + env(safe-area-inset-top)); right:12px; z-index:900; width:44px; height:44px; border-radius:50%; border:1.5px solid var(--border); background:var(--bg-elevated); color:var(--text-main); font-size:1.15rem; box-shadow:0 2px 10px rgba(0,0,0,.25); cursor:pointer;}
@@ -886,14 +886,16 @@
   .dg-btn-col{display:flex; flex-direction:column; gap:8px; margin-top:14px;}
   .quiz-choice{
     display:flex; align-items:baseline; gap:8px; text-align:left;
+    width:100%; max-width:100%; min-width:0; box-sizing:border-box;
     border:1.5px solid var(--border); border-radius:12px; padding:10px 12px;
     background:var(--bg-elevated); font-family:var(--font-sans); font-size:.86rem; font-weight:600;
     color:var(--text-main); cursor:pointer;
   }
   .quiz-choice:active{transform:scale(.98);}
   .quiz-choice .qc-num{flex:0 0 auto; font-weight:800; color:var(--accent);}
-  .quiz-choice .qc-text{flex:1; min-width:0;}
-  .quiz-choice .qc-sub{display:block; font-size:.68rem; font-weight:600; color:var(--text-sub); margin-top:2px;}
+  .quiz-choice .qc-text{flex:1 1 auto; min-width:0; max-width:100%; overflow-wrap:anywhere; word-break:break-word;}
+  .quiz-choice .qc-main{overflow-wrap:anywhere; word-break:break-word;}
+  .quiz-choice .qc-sub{display:block; font-size:.68rem; font-weight:600; color:var(--text-sub); margin-top:2px; max-width:100%; overflow-wrap:anywhere; word-break:break-word; line-height:1.5;}
   .quiz-choice.correct{background:var(--badge-syn-bg); border-color:var(--badge-syn-border);}
   .quiz-choice.wrong{background:var(--badge-ant-bg); border-color:var(--badge-ant-border); opacity:.75;}
   .quiz-choice.picked{outline:2px solid var(--accent); outline-offset:1px;}
@@ -1689,9 +1691,9 @@
   .mode-grid .start-btn{background:var(--bg-elevated); color:var(--text-main);
     border:1px solid var(--border);}
   /* 色だけで状態を伝えない: 正誤に✓/✕、選択中タイルに✓、タブ/方向に下線 */
-  .quiz-choice.correct::after,.dg-choice.correct::after{content:"✓"; margin-left:auto;
+  .quiz-choice.correct::after,.dg-choice.correct::after{content:"✓"; margin-left:auto; flex:0 0 auto;
     font-weight:900; color:var(--badge-syn-text);}
-  .quiz-choice.wrong::after,.dg-choice.wrong::after{content:"✕"; margin-left:auto;
+  .quiz-choice.wrong::after,.dg-choice.wrong::after{content:"✕"; margin-left:auto; flex:0 0 auto;
     font-weight:900; color:var(--badge-ant-text);}
   .sec-tile{padding-right:40px;}
   .sec-tile.checked::after{content:"✓"; position:absolute; right:16px; top:50%;
@@ -2125,9 +2127,9 @@
     <button type="button" class="start-btn" id="coffeeBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5Z"/><path d="M16 11h1.5a2.8 2.8 0 0 1 0 5.6H16"/><path d="M8.5 6.5c0-1 .8-1.2.8-2.2M12 6.5c0-1 .8-1.2.8-2.2"/></svg> コーヒードリップメーカー</button>
     <button type="button" class="start-btn" id="bzBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg> B'z発売日当て</button>
     <button type="button" class="start-btn" id="sheepBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="10" r="3"/><circle cx="12.5" cy="8.5" r="3.4"/><circle cx="16.5" cy="11" r="2.8"/><path d="M8 15v4M15.5 15v4"/></svg> ドパガキ卒業ゲーム</button>
-    <a class="start-btn" id="eibunpoLink" href="https://taronaogalaxy002-gif.github.io/eibunpo-block-koubou-v2/" target="_blank" rel="noopener"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/><rect x="8.5" y="4" width="7" height="7" rx="1"/></svg> 英文法ブロック工房 ↗</a>
-    <a class="start-btn" id="mahjongLink" href="https://taronaogalaxy002-gif.github.io/gachi-mahjong-nanikiru-ai/" target="_blank" rel="noopener"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3.5" width="12" height="17" rx="2"/><circle cx="12" cy="12" r="3.4"/></svg> 麻雀何切る ↗</a>
-    <a class="start-btn" id="kyotsuLink" href="https://taronaogalaxy002-gif.github.io/Common_Test_Self-Grading_Tool/" target="_blank" rel="noopener"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4.5" width="12" height="16" rx="2"/><path d="M9.5 4.5a2.5 2.5 0 0 1 5 0"/><path d="m9.5 14 2 2 3.5-4"/></svg> 共通テスト自己採点 ↗</a>
+    <a class="start-btn" id="eibunpoLink" data-extlink="英文法ブロック工房" href="https://taronaogalaxy002-gif.github.io/eibunpo-block-koubou-v2/" target="_blank" rel="noopener"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/><rect x="8.5" y="4" width="7" height="7" rx="1"/></svg> 英文法ブロック工房 ↗</a>
+    <a class="start-btn" id="mahjongLink" data-extlink="麻雀何切る" href="https://taronaogalaxy002-gif.github.io/gachi-mahjong-nanikiru-ai/" target="_blank" rel="noopener"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3.5" width="12" height="17" rx="2"/><circle cx="12" cy="12" r="3.4"/></svg> 麻雀何切る ↗</a>
+    <a class="start-btn" id="kyotsuLink" data-extlink="共通テスト自己採点" href="https://taronaogalaxy002-gif.github.io/Common_Test_Self-Grading_Tool/" target="_blank" rel="noopener"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4.5" width="12" height="16" rx="2"/><path d="M9.5 4.5a2.5 2.5 0 0 1 5 0"/><path d="m9.5 14 2 2 3.5-4"/></svg> 共通テスト自己採点 ↗</a>
     </div>
     <p class="hint" id="diagSummary" style="text-align:center; margin:6px 0 2px;"></p>
     </div>
@@ -2157,7 +2159,7 @@
     <div class="util-row">
       <button type="button" class="tips-open-btn" id="tipsOpenBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-1.8-1.4-4-2-7-2v14c3 0 5.2.6 7 2 1.8-1.4 4-2 7-2V4c-3 0-5.2.6-7 2Z"/><path d="M12 6v14"/></svg> 覚え方のコツ</button>
       <button type="button" class="tips-open-btn" id="updOpenBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 11 13-5v12L4 13Z"/><path d="M7 13.5V18a1.8 1.8 0 0 0 3.6 0v-3.2"/></svg> 更新履歴</button>
-      <a class="xlink-btn" href="https://taronaogalaxy002-gif.github.io/tango-combat/" target="_blank" rel="noopener"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4l11 11M19 4L8 15"/><path d="M4 15l5 5M20 15l-5 5"/></svg> 単語バトル ↗</a>
+      <a class="xlink-btn" data-extlink="単語バトル" href="https://taronaogalaxy002-gif.github.io/tango-combat/" target="_blank" rel="noopener"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4l11 11M19 4L8 15"/><path d="M4 15l5 5M20 15l-5 5"/></svg> 単語バトル ↗</a>
     </div>
 
     <div class="panel">
@@ -4503,7 +4505,7 @@ document.getElementById('helpOverlay').addEventListener('click', (e)=>{ if(e.tar
 
 /* ================= 更新履歴 ================= */
 const UPDATES = [
-  {date:'2026-12-17', items:['前置詞穴埋めの採点を広げました。depend on は upon でも、in favor of は for でも、のように、もう1つ自然な答えがある問題は別解も正解になります（解説では本命の答えと別解を表示）。見た目と出題の仕組みは今まで通りです','カード画面の「← 設定に戻る」を「ポーズ」に変えました。押すとすぐ戻らずに簡易設定が開いて、出題方向（表裏の順番）とテーマをその場で変えたり、覚え方のコツを見たりできます。自動めくり中は一時停止して、「再開する」で続きから再開します。終わるときはポーズの中の「設定画面に戻る（終了）」からどうぞ','「✓ 覚えた」語の扱いを変えました。今までは出題のときに半分の確率で間引かれて語数が減っていましたが（100語選択中でも97語になる等）、これからは除外せずデッキの後半に回します。表示は選択した語数のままで（例:「1 / 105」）、前半が終わったら回した語が出てきます。間引きの併記表示もなくしました','選択した語数と出題数が食い違う理由を表示するようにしました。「✓ 覚えた」を付けた語は出題のときに半分の確率で間引かれるので、100語選択中でも「1 / 97（3語間引き）」のようになります（間引かれる語は開始するたびに抽選です）。出題範囲の「○語選択中」にも、覚えた語が何語含まれているか出ます。あわせて「覚えた」「苦手」ボタンの文字が状態で伸びないようにし（「（チェック中）」などの表示は廃止、状態は色で分かります）、「覚えた」ボタンの下に小さく「出題率 半分」と書きました','数学カードの裏面を見やすくしました。「公式／定義／使いどころ／例」にラベルを付けて左揃えにし、公式は淡い帯の中で大きく表示します（カード・クイズの解答・一覧で共通）。内容や数式は今まで通りです','前置詞穴埋めの問題文の種類を増やしました。今までは熟語ターゲット1000の句695問だけでしたが、文脈のある例文466文（日常・学校・旅行・科学・社会など場面いろいろ）を追加して合計1,161問になりました。出題の仕組み（選択肢が全部見える方式）は今まで通りです']},
+  {date:'2026-12-17', items:['暗算ゲームの難易度を上げました。一番簡単な問題でも2桁×2桁のかけ算レベルで、3桁×2桁・大きい平方数・因数分解・多項式の割り算・分数・対数などが出ます（数学フラッシュ計算は今まで通り）','外部リンク（英文法ブロック工房・麻雀何切る・共通テスト自己採点・単語バトル）を開くと、みんなの勉強記録に「○○を開いた」とだけ残るようになりました。学習量やランクには影響しません','テストモードで回答後に選択肢の答えが表示されるとき、化学などの長い選択肢が画面からはみ出さないように直しました','前置詞穴埋めの採点を広げました。depend on は upon でも、in favor of は for でも、のように、もう1つ自然な答えがある問題は別解も正解になります（解説では本命の答えと別解を表示）。見た目と出題の仕組みは今まで通りです','カード画面の「← 設定に戻る」を「ポーズ」に変えました。押すとすぐ戻らずに簡易設定が開いて、出題方向（表裏の順番）とテーマをその場で変えたり、覚え方のコツを見たりできます。自動めくり中は一時停止して、「再開する」で続きから再開します。終わるときはポーズの中の「設定画面に戻る（終了）」からどうぞ','「✓ 覚えた」語の扱いを変えました。今までは出題のときに半分の確率で間引かれて語数が減っていましたが（100語選択中でも97語になる等）、これからは除外せずデッキの後半に回します。表示は選択した語数のままで（例:「1 / 105」）、前半が終わったら回した語が出てきます。間引きの併記表示もなくしました','選択した語数と出題数が食い違う理由を表示するようにしました。「✓ 覚えた」を付けた語は出題のときに半分の確率で間引かれるので、100語選択中でも「1 / 97（3語間引き）」のようになります（間引かれる語は開始するたびに抽選です）。出題範囲の「○語選択中」にも、覚えた語が何語含まれているか出ます。あわせて「覚えた」「苦手」ボタンの文字が状態で伸びないようにし（「（チェック中）」などの表示は廃止、状態は色で分かります）、「覚えた」ボタンの下に小さく「出題率 半分」と書きました','数学カードの裏面を見やすくしました。「公式／定義／使いどころ／例」にラベルを付けて左揃えにし、公式は淡い帯の中で大きく表示します（カード・クイズの解答・一覧で共通）。内容や数式は今まで通りです','前置詞穴埋めの問題文の種類を増やしました。今までは熟語ターゲット1000の句695問だけでしたが、文脈のある例文466文（日常・学校・旅行・科学・社会など場面いろいろ）を追加して合計1,161問になりました。出題の仕組み（選択肢が全部見える方式）は今まで通りです']},
   {date:'2026-12-16', items:['地理カタカナ集をもう一度全件ファクトチェックし、追加で4語の記述を直しました（スコールは突風が本体、キャッサバは根茎ではなく塊根、グレートディバイディング山脈はマレー・ダーリング水系の支流の水源、ボーキサイトの精錬工程の言い方）','地理カタカナ集（全220語）を全件ファクトチェックし、51語の記述を直しました（例：ブリザードの寒気の経路、サバナ気候の分布、アタカマ砂漠の成因、リチウムの主産地、グリーンランドの自治領など）','範囲選択のツリービューを使いやすくしました。大ジャンルの見出しをタップすると、その大ジャンルの小ジャンルがまとめて選択／解除されます（全部選択中なら全解除、それ以外なら全選択）。見出し右端の∨ボタン（前は「まとめて選択／解除」があった場所）を押すと小ジャンルの一覧が開いたり閉じたりします（最初は全部閉じた状態で、本を切り替えたときも閉じた状態から始まります）。全部選択のときは見出しが色つき＋✓、一部だけのときは－と選択数（例 3/7）で分かります。全選択・全解除は今まで通りです。あわせて育成の木カードの余白と進捗バーの見た目を整えました','画面上部の「単語帳」の帯（テーマの表紙みたいな部分）の色合いと配置を、前のデザインに戻しました。ターゲットの紺×ベージュの斜め分割と大きな透かし数字・「出る順」の円・犬、シス単の空色、鉄壁の黒地、パス単の緑ストライプ、LEAPのアイボリー地など、テーマごとの見た目が復活しています。他の部分のデザインと機能は変わっていません。合計表示の本名併記と、透かし数字が選択中の本に合う仕様はそのままです','画面上部の合計表示を直しました。あの数字はアプリ全体ではなく選択中の本の語数だったので、本名を併記するようにしました（例「鉄壁 全2,176語」）。本を切り替えると数字が変わるのはそのためです。テーマの透かしの数字も選択中の本に合わせ、読み込み前に別の本の語数が出ないようにしました','英語の単語帳にもツリービュー（大ジャンル＋小ジャンル）を付けました。ターゲット1900はPartごと、シス単は本の章（Fundamental／Essential／Advanced／Final Stage）ごと、ドラゴンイングリッシュは本の4部（時制／論理／文の組み立て／その他の重要表現）ごと、ターゲット1200・ターゲット1000・LEAP・パス単1級・単熟語EXも大ジャンルごとに「まとめて選択／解除」できます。前に選んでいた範囲は引き継がれます','化学（全249項目）に手厚い解説を付けました。カード裏面・クイズ回答後・一覧の詳細で「🧪 解説」を開くと、なぜそうなるか（原理）と、色・形があるものは色の絵文字、混同しやすい相手との注意が見られます。あわせて内容をファクトチェックし、硫酸塩の溶け方・MnO4-の還元生成物・遷移元素の範囲・複塩と糖類の定義・熱可塑性の定義の6件を直しました','化学のジャンル分けを細かくしました。大ジャンル（無機化学／天然高分子・生化学／合成高分子）の下に小ジャンル11個を置き、大ジャンルごとに「まとめて選択／解除」もできるようにしました（全選択・全解除は今まで通り）。前に選んでいた範囲は引き継がれます','社会タブに新しい本「地理カタカナ集」（全220語）を追加。共通テスト地理総合・地理探究で出るカタカナ用語と地名（カヴィール砂漠・フェーン・カラハリ砂漠・タクラマカン砂漠・ポドゾルなど）を、気候・風／土壌・植生／砂漠・山脈・河川／農業・産業・資源／都市・民族・言語／地域・地名の6分野で収録。裏面には場所・特徴・出題注意点（混同しやすい相手との違い）を表でまとめました','ホーム画面に追加してアプリみたいに使えるようになりました（PWA化）。iPhoneはSafariの共有ボタン→「ホーム画面に追加」、AndroidはChromeのメニュー→「アプリをインストール」です。オフラインでも直近のデータで開けます','ブラウザのタブに表示されるアイコン（ファビコン）を付けました。濃紺の地に白い線で描いた単語カードの図柄です','ゲーム選択画面で右側のタイルが画面からはみ出していたのを直しました。あわせて、テーマ選択が横スクロールなしで全部見えるようにし、数学フラッシュ計算と前置詞穴埋めの画面を詰めて、スクロールしなくても収まるようにしました。スクロール自体は今まで通りどこでもできます。機能は変わっていません','ボタンと余白のバランスを調整しました。全選択・全解除などの小さいボタンと、パネルの中の余白を詰めて、出題方向・並び順の切り替えやセクションのタイルも少しコンパクトにしました。機能は変わっていません','視認性をさらに上げました。改行の位置を整えて不自然な折り返しを減らし、補助文字を濃くし、カード画面ではカード本体を大きく表示できるよう周りの余白と操作列を詰めました。機能は変わっていません','画面のデザインを整えました。紫のグラデーションを単色に、余白を8の倍数に、文字の左端を揃え、ボタンなどの絵文字アイコンを線アイコンに、カードの影や枠を控えめにし、補助文字のコントラストやボタンのタップ領域も見直しました。機能は変わっていません','情報タブに新しい本「UI部品帳」（全28語）を追加。ハンバーガーメニュー・パンくずリスト・カルーセル・モーダルなど、Webサイトの部品の正式名称・特徴・対象者／使う場面・AIへの指示例をカードにまとめました。AIにサイト制作を頼むときに用語で指示できるようになります','ゲーム欄に「ドパガキ卒業ゲーム」を追加。ボタンを押すと、静かな草原を羊が1匹だけ、めっちゃゆっくり右から左へ歩いていきます。それ以外は何もありません。渡りきった羊の数は記録に残ります（学習量やゲーム回数には影響しません）','ゲーム欄に「共通テスト自己採点」への外部リンク（↗）を追加。新しいタブで開きます。ゲーム回数は消費しません','ドラゴンイングリッシュ解説の見出しを全て書き換え。「〜は？」のような抽象的な見出しを、その文の日本語を入れた「『結婚するかどうか』はwhether toで言う？」の形にして、英作文でどう判断するか一目で分かるようにしました', '英語・その他タブに新しい本「英作文副詞」（全84語）を追加。結果・逆接・追加・程度・頻度・確信・様態の7分野で、表は難しい日本語、その下の付箋をタップで剥がすと易しい意味が見えます。裏面は英語・例文・関連語です']},
   {date:'2026-12-15', items:['ドラゴンイングリッシュ全100文に解説を追加。カード裏（クイズの解答・一覧の詳細にも）に「現実か仮想か？」のような疑問形の見出しが並び、タップすると要約解説と別解（言い換え）が開きます']},
   {date:'2026-12-14', items:['AIモデル帳の数値データを表形式に整えた。特徴文と数値ブロックを分け、コンテキスト長・最大出力・パラメータ数・価格（入力／出力）を項目ごとに整列表示します','情報タブに新しい本「AIモデル」（全31モデル）を追加。Gemini・GPT・Claude・Grok・DeepSeek・Qwen・Llama/Muse・Kimi・MiniMaxの系統ごとに範囲分けし、各カードに特徴と数値データ（コンテキスト長・パラメータ数・API価格、2026年12月時点）を表示します。価格は100万トークンあたりの米ドルです','ランク特典を追加。パス単・シス単テーマはゴールドランク以上で解放（ゴールド未満ではロック中表示。選択中のまま降格した場合はそのテーマのまま使えます）。プラチナランク以上はホーム画面の広告を「✕ 閉じる」で閉じられるようになった（再読み込みで再表示）','週間ランクの週替わり判定を修正。数週間開かなかった場合も週ごとに判定するようになり、保存データが欠けていてもランク表示が止まらなくなった。前週分の未送信記録が週替わり後に回収されたときは昇格分も反映される','履歴の週合計からB’z発売日当て（生き残り数）を除外し、前置詞穴埋めも学習量に数えるようにして、履歴のランク色と自分のランクの集計を揃えた','月曜0時を跨いで開きっぱなしでも、ランクとゲーム残り回数の表示が自動で更新されるようになった','ゲーム回数のバグを修正。広告の追加分が毎週永久に上乗せされていた問題、フラッシュ計算・前置詞穴埋めで「もう一度」から回数制限を迂回できた問題、途中終了で回数が減っていた問題を直した','暗算ゲームの問題文の表記（+ -16 や + 0x など）を整えた','引き継ぎコードが勝手に変わる競合、同期の取りこぼし、木の枯れ判定を開きっぱなしで回避できてしまう問題など、全体のデバッグで見つけた不具合をまとめて修正','B’z発売日当てに「ゲーム終了」ボタンを追加。途中で終わらせてそこまでの結果が見られるようになり、完全正解だけのまま終了すればゲーム回数が減らなくなった。履歴には「やったこと」だけが残るようにした','広告ボーナスの残高を適正化。差し引き修正前に溜まった分が残ってゲーム枠が多すぎた問題を直した（正当な未使用分は消えない）','履歴の人物集計を統一。uid導入前の記録や名前変更・コード引き直しがあっても、ログ・ランキング・個人詳細で同じ人物として同じ数字になるようにした。前置詞穴埋めと語彙力診断も学習量の合計に含めるよう揃えた']},
@@ -7108,7 +7110,7 @@ function renderQuizQuestion(){
   choicesEl.innerHTML = choiceWords.map((w,i)=>`
     <button type="button" class="quiz-choice" data-idx="${i}" data-correct="${w.id===word.id}">
       <span class="qc-num">${i+1}.</span>
-      <span class="qc-text"><span class="qc-main">${(isCodeBookKey(curBook) || curBook === 'aimodel' || curBook === 'uibook' || curBook === 'geokata') ? escA(answerField === 'ja' ? String(w.ja).split('\n')[0] : w[answerField]) : ((curBook === 'capital' || curBook === 'coffee' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math') && answerField === 'ja' ? String(w.ja).split('\n')[0] : w[answerField])}</span><span class="qc-sub" style="display:none;"></span></span>
+      <span class="qc-text"><span class="qc-main">${(isCodeBookKey(curBook) || curBook === 'aimodel' || curBook === 'uibook' || curBook === 'geokata' || curBook === 'kagaku') ? escA(answerField === 'ja' ? String(w.ja).split('\n')[0] : w[answerField]) : ((curBook === 'capital' || curBook === 'coffee' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math') && answerField === 'ja' ? String(w.ja).split('\n')[0] : w[answerField])}</span><span class="qc-sub" style="display:none;"></span></span>
     </button>`).join('') +
     `<button type="button" class="quiz-choice" data-idx="none" data-correct="${noneCorrect ? 'true' : 'false'}">
       <span class="qc-num">・</span><span class="qc-text"><span class="qc-main">1〜4に正解なし</span></span>
@@ -7168,8 +7170,8 @@ function finishQuizQuestion(pickedBtn){
     if(idx !== 'none'){
       const w = choiceWords[parseInt(idx,10)];
       const sub = btn.querySelector('.qc-sub');
-      const subVal = (curBook === 'capital' || curBook === 'coffee' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math' || isCodeBookKey(curBook) || curBook === 'aimodel' || curBook === 'uibook' || curBook === 'geokata') && subField === 'ja' ? String(w.ja).split('\n')[0] : w[subField];
-      sub.innerHTML = '(' + ((isCodeBookKey(curBook) || curBook === 'aimodel' || curBook === 'uibook' || curBook === 'geokata') ? escA(subVal) : semiHtml(subVal)) + ')';
+      const subVal = (curBook === 'capital' || curBook === 'coffee' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math' || isCodeBookKey(curBook) || curBook === 'aimodel' || curBook === 'uibook' || curBook === 'geokata' || curBook === 'kagaku') && subField === 'ja' ? String(w.ja).split('\n')[0] : w[subField];
+      sub.innerHTML = '(' + ((isCodeBookKey(curBook) || curBook === 'aimodel' || curBook === 'uibook' || curBook === 'geokata' || curBook === 'kagaku') ? escA(subVal) : semiHtml(subVal)) + ')';
       sub.style.display = 'block';
     }
   });
@@ -8077,6 +8079,7 @@ const Act = {
     if(r.kind === 'anzan') return r.book + ' 暗算ゲーム' + r.questions + '問（正解' + r.correct + '）';
     if(r.kind === 'bzdate') return (r.book && r.book !== 'bzdate' ? r.book : "B'z発売日当て") + ' をやった';
     if(r.kind === 'sheep') return 'ドパガキ卒業ゲーム 羊' + r.questions + '匹';
+    if(r.kind === 'extlink') return r.book + ' を開いた' + (r.questions > 1 ? '（' + r.questions + '回）' : '');
     if(r.kind === 'diag'){
       let s = '語彙力診断 ' + r.questions + '問（正解' + r.correct;
       if(typeof r.est === 'number' && Number.isFinite(r.est)) s += '・推定約' + r.est.toLocaleString() + '語';
@@ -8339,6 +8342,12 @@ window.__actDiagProgress = () => {
   const done = Diag.qs.filter(q => q.result);
   if(done.length){ saved.pendingDiag = {answered: done.length, correct: done.filter(q => q.result.correct).length, theta: Math.round(Diag.theta), day: streakDateStr(new Date())}; persist(); }
 };
+document.querySelectorAll('[data-extlink]').forEach(function(a){
+  a.addEventListener('click', function(){
+    /* 外部リンクは「開いた」ログだけ。学習量・ランク等の集計対象(kind)には入れない */
+    if(typeof Act !== 'undefined' && Act.post) Act.post('extlink', 1, 0, a.getAttribute('data-extlink'));
+  });
+});
 Act.init();
 Tree.render();
 
@@ -8701,34 +8710,42 @@ function fracStr(n,d){ var g=gcd(Math.abs(n),Math.abs(d)); n/=g; d/=g; return d=
 var ROUND_N = 20;
 
 var GENS = [
-{ cat:'因数分解', make:function(){ var a=R(2,9), b=R(2,9); return {q:'x² − '+(a+b)+'x + '+(a*b)+' = (x − □)(x − '+b+') の □ は ?', ans:a, calc:''+a}; } },
-{ cat:'因数分解', make:function(){ var a=R(2,9), b=R(2,9); return {q:'x² + '+(a+b)+'x + '+(a*b)+' = (x + '+a+')(x + □) の □ は ?', ans:b, calc:''+b}; } },
-{ cat:'因数分解', make:function(){ var a=R(2,12); return {q:'x² − '+(a*a)+' = (x + '+a+')(x − □) の □ は ?', ans:a, calc:''+a}; } },
-{ cat:'因数分解', make:function(){ var a=R(2,9), b=R(2,9); if(a===b) b++; return {q:'x² − '+(a+b)+'x + '+(a*b)+' = (x − a)(x − b) のとき、a + b = ?', ans:a+b, calc:a+'+'+b}; } },
-{ cat:'因数分解', make:function(){ var a=pick([2,3,4,5,6]), b=R(2,9); return {q:(a)+'x + '+(a*b)+' = '+a+'(x + □) の □ は ?', ans:b, calc:''+b}; } },
-{ cat:'因数分解', make:function(){ var a=R(1,6), b=R(1,6); return {q:'x² + '+(2*a)+'x'+sgn(a*a-b*b)+' = (x'+sgn(a-b)+')(x + □) の □ は ?', ans:a+b, calc:a+'+'+b}; } },
-{ cat:'まる桁のかけ算', make:function(){ var a=pick([20,30,40,50,60,70,80,90,200,300,400,600]), b=pick([20,30,40,50,60,70,80,90,200,300,400]); return {q:a+' × '+b+' = ?', ans:a*b, calc:a+'*'+b}; } },
-{ cat:'まる桁のかけ算', make:function(){ var t=pick([[25,16],[25,24],[25,36],[125,8],[125,16],[50,24],[50,18],[25,48],[125,24],[15,40]]); return {q:t[0]+' × '+t[1]+' = ?', ans:t[0]*t[1], calc:t[0]+'*'+t[1]}; } },
-{ cat:'まる桁のかけ算', make:function(){ var a=pick([99,98,101,102,999]), b=R(3,9); return {q:a+' × '+b+' = ?', ans:a*b, calc:a+'*'+b}; } },
-{ cat:'多項式の割り算', make:function(){ var a=R(-3,4)||2, b=R(-5,6), c=R(-6,8); var rem=a*a+b*a+c; return {q:'(x²'+tm(b,'x')+tm(c,'')+') ÷ (x'+sgn(-a)+') の余りは ?', ans:rem, calc:'('+a+')*('+a+')+('+b+')*('+a+')+('+c+')'}; } },
-{ cat:'多項式の割り算', make:function(){ var a=R(-2,3)||1, b=R(-4,5), c=R(-5,6), d=R(-6,8); var rem=a*a*a+b*a*a+c*a+d; return {q:'(x³'+tm(b,'x²')+tm(c,'x')+tm(d,'')+') ÷ (x'+sgn(-a)+') の余りは ?', ans:rem, calc:'('+a+')*('+a+')*('+a+')+('+b+')*('+a+')*('+a+')+('+c+')*('+a+')+('+d+')'}; } },
-{ cat:'多項式の割り算', make:function(){ var a=R(1,5), q=R(-4,6), r=R(-5,9); var b=q+a, c=a*q+r; return {q:'(x²'+tm(b,'x')+tm(c,'')+') ÷ (x + '+a+') = x + □ あまり '+(r<0?'−'+(-r):r)+' の □ は ?', ans:q, calc:''+q}; } },
-{ cat:'2桁×2桁', make:function(){ var a=R(12,29), b=R(11,19); return {q:a+' × '+b+' = ?', ans:a*b, calc:a+'*'+b}; } },
-{ cat:'2桁×2桁', make:function(){ var a=R(21,49), b=pick([11,21,31]); return {q:a+' × '+b+' = ?', ans:a*b, calc:a+'*'+b}; } },
-{ cat:'平方数・平方根', make:function(){ var n=R(11,25); return {q:n+'² = ?', ans:n*n, calc:n+'*'+n}; } },
-{ cat:'平方数・平方根', make:function(){ var n=R(12,30); return {q:'√'+(n*n)+' = ?', ans:n, calc:''+n}; } },
-{ cat:'平方数・平方根', make:function(){ var b=pick([2,3,5,6,7]), c=R(2,6); return {q:'√'+(b*c*c)+' ÷ √'+b+' = ?', ans:c, calc:''+c}; } },
-{ cat:'分数・小数', make:function(){ var a=R(2,6), b=R(2,6); if(a===b) b++; var n=a+b, d=a*b; return {q:'1/'+a+' + 1/'+b+' = ?', ans:n/d, ansDisp:fracStr(n,d), calc:n+'/'+d}; } },
-{ cat:'分数・小数', make:function(){ var a=R(2,9), b=pick([4,5,8,10,20,25]); return {q:a+'/'+b+' を小数で表すと ?', ans:a/b, ansDisp:''+(a/b), calc:a+'/'+b}; } },
-{ cat:'分数・小数', make:function(){ var a=pick([0.25,0.5,0.75,1.5,2.5,0.2,0.4]), b=pick([12,16,20,24,40,60,80]); return {q:a+' × '+b+' = ?', ans:a*b, calc:a+'*'+b}; } },
-{ cat:'分数・小数', make:function(){ var a=pick([200,400,500,800,1000,1200]), p=pick([15,20,25,30,40,60,75]); return {q:a+' の '+p+'% は ?', ans:a*p/100, calc:a+'*'+p+'/100'}; } },
-{ cat:'対数・指数', make:function(){ var t=pick([['log₂ 64',6],['log₂ 128',7],['log₃ 81',4],['log₅ 625',4],['log₁₀ 10000',4],['log₂ (1/8)',-3],['log₃ (1/27)',-3],['log₄ 64',3],['log₂ √8',1.5],['log₉ 3',0.5]]); return {q:t[0]+' = ?', ans:t[1], ansDisp:(t[1]===1.5?'3/2':t[1]===0.5?'1/2':''+t[1]), calc:''+t[1]}; } },
-{ cat:'対数・指数', make:function(){ var b=pick([2,3,5]), n=R(3,6); if(b===5&&n>4)n=4; if(b===3&&n>5)n=5; return {q:b+'^'+n+' = ?', ans:Math.pow(b,n), calc:'Math.pow('+b+','+n+')'}; } },
-{ cat:'その他', make:function(){ var a=pick([24,36,48,60,72,84,96]), b=pick([18,30,42,54,66,90]); return {q:a+' と '+b+' の最大公約数は ?', ans:gcd(a,b), calc:''+gcd(a,b)}; } },
-{ cat:'その他', make:function(){ var a=R(1,9), d=R(2,7), n=R(6,15); return {q:'初項 '+a+'、公差 '+d+' の等差数列の第 '+n+' 項は ?', ans:a+(n-1)*d, calc:a+'+'+(n-1)+'*'+d}; } },
-{ cat:'その他', make:function(){ var n=R(4,7), r=pick([2,3]); var v=1; for(var i=0;i<r;i++) v=v*(n-i)/(i+1); return {q:'C('+n+', '+r+') = ?', ans:v, calc:''+v}; } },
-{ cat:'その他', make:function(){ var t=pick([['sin 30°',0.5,'1/2'],['cos 60°',0.5,'1/2'],['tan 45°',1,'1'],['sin 90°',1,'1'],['cos 180°',-1,'-1'],['tan 60° ÷ tan 30°',3,'3']]); return {q:t[0]+' = ?', ans:t[1], ansDisp:t[2], calc:''+t[1]}; } },
-{ cat:'その他', make:function(){ var a=R(13,48), b=R(13,48); return {q:a+' + '+b+' + '+(100-a)+' = ?', ans:100+b, calc:a+'+'+b+'+'+(100-a)}; } }
+/* 難易度方針(2026-12-17): 最も簡単な問題で「2桁×2桁のかけ算」程度。
+   それより易しい出題(1桁因数・まる桁だけ・小さい平方数など)は出さない。 */
+{ cat:'2桁×2桁', make:function(){ var a=R(23,89), b=R(23,89); if(a%10===0)a++; if(b%10===0)b++; return {q:a+' × '+b+' = ?', ans:a*b, calc:a+'*'+b}; } },
+{ cat:'2桁×2桁', make:function(){ var a=R(34,97), b=R(34,97); if(a%10===0)a+=3; if(b%10===0)b+=7; return {q:a+' × '+b+' = ?', ans:a*b, calc:a+'*'+b}; } },
+{ cat:'3桁×2桁', make:function(){ var a=R(112,389), b=R(12,29); return {q:a+' × '+b+' = ?', ans:a*b, calc:a+'*'+b}; } },
+{ cat:'3桁×2桁', make:function(){ var a=R(123,499), b=pick([15,25,35,45,55,65,75,85,95]); return {q:a+' × '+b+' = ?', ans:a*b, calc:a+'*'+b}; } },
+{ cat:'まる桁のかけ算', make:function(){ var t=pick([[125,48],[125,72],[125,96],[250,36],[250,44],[375,16],[625,16],[625,24],[875,8],[75,48],[75,64],[35,48]]); return {q:t[0]+' × '+t[1]+' = ?', ans:t[0]*t[1], calc:t[0]+'*'+t[1]}; } },
+{ cat:'まる桁のかけ算', make:function(){ var a=pick([98,99,101,102,198,202,498,502,999,1001]), b=R(23,89); return {q:a+' × '+b+' = ?', ans:a*b, calc:a+'*'+b}; } },
+{ cat:'因数分解', make:function(){ var a=R(7,19), b=R(7,19); if(a===b)b++; return {q:'x² − '+(a+b)+'x + '+(a*b)+' = (x − □)(x − '+b+') の □ は ?', ans:a, calc:''+a}; } },
+{ cat:'因数分解', make:function(){ var a=R(6,15), b=R(6,15); return {q:'x² + '+(a+b)+'x + '+(a*b)+' = (x + a)(x + b) のとき、a² + b² = ?', ans:a*a+b*b, calc:a+'*'+a+'+'+b+'*'+b}; } },
+{ cat:'因数分解', make:function(){ var p=pick([2,3,4,6]), a=R(3,9), b=R(3,9); var B=p*b+a, C=a*b; return {q:p+'x² + '+B+'x + '+C+' = ('+p+'x + □)(x + '+b+') の □ は ?', ans:a, calc:''+a}; } },
+{ cat:'因数分解', make:function(){ var a=R(13,29); return {q:'x² − '+(a*a)+' = (x + '+a+')(x − □) の □ は ?', ans:a, calc:''+a}; } },
+{ cat:'多項式の割り算', make:function(){ var a=R(-6,7)||3, b=R(-8,9), c=R(-9,12); var rem=a*a+b*a+c; return {q:'(x²'+tm(b,'x')+tm(c,'')+') ÷ (x'+sgn(-a)+') の余りは ?', ans:rem, calc:'('+a+')*('+a+')+('+b+')*('+a+')+('+c+')'}; } },
+{ cat:'多項式の割り算', make:function(){ var a=R(-4,5)||2, b=R(-6,7), c=R(-8,9), d=R(-9,12); var rem=a*a*a+b*a*a+c*a+d; return {q:'(x³'+tm(b,'x²')+tm(c,'x')+tm(d,'')+') ÷ (x'+sgn(-a)+') の余りは ?', ans:rem, calc:'('+a+')*('+a+')*('+a+')+('+b+')*('+a+')*('+a+')+('+c+')*('+a+')+('+d+')'}; } },
+{ cat:'平方数・平方根', make:function(){ var n=R(26,75); return {q:n+'² = ?', ans:n*n, calc:n+'*'+n}; } },
+{ cat:'平方数・平方根', make:function(){ var n=R(76,99); return {q:n+'² = ?', ans:n*n, calc:n+'*'+n}; } },
+{ cat:'平方数・平方根', make:function(){ var n=R(31,60); return {q:'√'+(n*n)+' = ?', ans:n, calc:''+n}; } },
+{ cat:'平方数・平方根', make:function(){ var b=pick([2,3,5,6,7,10]), c=R(6,15), d=R(3,9); return {q:'√'+(b*c*c)+' × √'+(b*d*d)+' ÷ '+b+' = ?', ans:c*d, calc:c+'*'+d}; } },
+{ cat:'分数・小数', make:function(){ var a=R(3,9), b=R(3,9), c=R(3,9); if(a===b)b++; if(b===c)c++; var n=b*c+a*c+a*b, d=a*b*c; return {q:'1/'+a+' + 1/'+b+' + 1/'+c+' = ?', ans:n/d, ansDisp:fracStr(n,d), calc:n+'/'+d}; } },
+{ cat:'分数・小数', make:function(){ var a=R(5,17), b=R(6,19), c=R(4,13), d=R(5,16); var n=a*c, dd=b*d; return {q:a+'/'+b+' × '+c+'/'+d+' = ?（約分して）', ans:n/dd, ansDisp:fracStr(n,dd), calc:n+'/'+dd}; } },
+{ cat:'分数・小数', make:function(){ var a=pick([0.125,0.375,0.625,0.875,1.25,2.75,3.5]), b=pick([24,32,40,48,64,80,96,120]); return {q:a+' × '+b+' = ?', ans:a*b, calc:a+'*'+b}; } },
+{ cat:'分数・小数', make:function(){ var a=pick([640,750,840,960,1250,1440,1680,2400]), p=pick([12.5,17.5,22.5,37.5,62.5,87.5]); return {q:a+' の '+p+'% は ?', ans:a*p/100, calc:a+'*'+p+'/100'}; } },
+{ cat:'分数・小数', make:function(){ var b=R(13,49), q=R(23,89); return {q:(b*q)+' ÷ '+b+' = ?', ans:q, calc:(b*q)+'/'+b}; } },
+{ cat:'対数・指数', make:function(){ var t=pick([['log₂ 512',9],['log₂ 1024',10],['log₃ 243',5],['log₃ 729',6],['log₅ 3125',5],['log₄ 1024',5],['log₈ 512',3],['log₂ (1/64)',-6],['log₃ (1/81)',-4],['log₂ √32',2.5],['log₉ 27',1.5],['log₁₆ 8',0.75]]); return {q:t[0]+' = ?', ans:t[1], ansDisp:fracStr(Math.round(t[1]*4),4), calc:''+t[1]}; } },
+{ cat:'対数・指数', make:function(){ var t=pick([[2,9],[2,10],[2,11],[3,6],[3,7],[5,4],[5,5],[4,5],[6,4],[7,3],[12,3],[15,3]]); return {q:t[0]+'^'+t[1]+' = ?', ans:Math.pow(t[0],t[1]), calc:'Math.pow('+t[0]+','+t[1]+')'}; } },
+{ cat:'対数・指数', make:function(){ var t=pick([['(1/2)^-5',32],['(1/3)^-4',81],['(2/3)^-3',27/8],['(3/4)^-2',16/9],['(1/5)^-3',125]]); return {q:t[0]+' = ?', ans:t[1], ansDisp:fracStr(Math.round(t[1]*72),72), calc:''+t[1]}; } },
+{ cat:'その他', make:function(){ var a=R(7,19), d=R(6,17), n=R(16,40); return {q:'初項 '+a+'、公差 '+d+' の等差数列の第 '+n+' 項は ?', ans:a+(n-1)*d, calc:a+'+'+(n-1)+'*'+d}; } },
+{ cat:'その他', make:function(){ var a=R(3,12), d=R(4,15), n=R(12,30); var sum=n*(2*a+(n-1)*d)/2; return {q:'初項 '+a+'、公差 '+d+' の等差数列の初項から第 '+n+' 項までの和は ?', ans:sum, calc:n+'*(2*'+a+'+'+(n-1)+'*'+d+')/2'}; } },
+{ cat:'その他', make:function(){ var a=pick([2,3,5]), r=pick([2,3]), n=R(6,9); if(r===3&&n>7)n=7; var v=a*Math.pow(r,n-1); return {q:'初項 '+a+'、公比 '+r+' の等比数列の第 '+n+' 項は ?', ans:v, calc:a+'*Math.pow('+r+','+(n-1)+')'}; } },
+{ cat:'その他', make:function(){ var n=R(8,12), r=pick([3,4]); var v=1; for(var i=0;i<r;i++) v=v*(n-i)/(i+1); return {q:'C('+n+', '+r+') = ?', ans:v, calc:''+v}; } },
+{ cat:'その他', make:function(){ var n=R(6,9), r=R(3,4); var v=1; for(var i=0;i<r;i++) v*=n-i; return {q:'P('+n+', '+r+') = ?', ans:v, calc:''+v}; } },
+{ cat:'その他', make:function(){ var x=R(7,19), y=R(7,19); if(x===y)y++; return {q:'x + y = '+(x+y)+'、xy = '+(x*y)+' のとき、x² + y² = ?', ans:x*x+y*y, calc:x+'*'+x+'+'+y+'*'+y}; } },
+{ cat:'その他', make:function(){ var a=pick([144,168,180,216,252,288,360,420]), b=pick([108,126,150,198,240,270,315,396]); return {q:a+' と '+b+' の最小公倍数は ?', ans:a*b/gcd(a,b), calc:a+'*'+b+'/'+gcd(a,b)}; } },
+{ cat:'その他', make:function(){ var t=pick([['sin 150° + cos 120°',0,'0'],['tan 135° + sin 90°',0,'0'],['cos 150° × cos 30°',-0.75,'-3/4'],['sin 60° × cos 30° + cos 60° × sin 30°',1,'1'],['tan 60° × tan 30° + sin 30°',1.5,'3/2']]); return {q:t[0]+' = ?', ans:t[1], ansDisp:t[2], calc:''+t[1]}; } },
+{ cat:'その他', make:function(){ var a=R(23,67), b=R(23,67); return {q:a+'² − '+b+'² = ?', ans:a*a-b*b, calc:a+'*'+a+'-'+b+'*'+b}; } },
+{ cat:'その他', make:function(){ var v=pick([36,45,54,60,72,90]), t=R(25,95); return {q:'時速 '+v+'km で '+t+' 分進むと何 km ?', ans:v*t/60, ansDisp:fracStr(v*t,60), calc:v+'*'+t+'/60'}; } }
 ];
 
 var AZ = null; /* {queue, idx, input, results:[{cat,q,ansDisp,picked,ok,ms}], lock, qStart, counted} */
@@ -8764,7 +8781,7 @@ function renderIntro(){
   $('azProg').textContent = '暗算ゲーム';
   $('azBody').innerHTML =
     '<div class="fl-title">🧠 暗算ゲーム</div>'
-    + '<p class="fl-note">1回20問。因数分解・まる桁のかけ算・多項式の割り算の余り・2桁×2桁・平方数・分数・対数など、いろいろ混ぜて出題するよ。</p>'
+    + '<p class="fl-note">1回20問。一番簡単な問題でも2桁×2桁のかけ算レベルで、3桁×2桁・因数分解・多項式の割り算の余り・平方数・分数・対数などを混ぜて出題するよ。</p>'
     + '<p class="fl-note">答えは下のキーで入力。分数は 5/6、小数は 0.5 のように打ってね。全問正解ならゲーム回数は減らないよ。</p>'
     + '<button type="button" class="start-btn fl-start" id="azStart">スタート（20問）</button>';
   $('azStart').addEventListener('click', startRound);
