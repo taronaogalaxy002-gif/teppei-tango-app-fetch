@@ -957,6 +957,25 @@
   .fl-rbtns{display:flex; gap:8px;}
   .fl-rbtns button{flex:1;}
   #screen-prep{overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;}
+  #screen-colloc{overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;}
+  /* バージョン表示（ヘッダーの「単語帳」の上） */
+  .app-version{font-size:.72rem; font-weight:700; letter-spacing:.08em; opacity:.75; margin:0 0 2px; line-height:1.2;}
+  /* 更新案内（丁寧語バナー） */
+  .upd-banner{position:fixed; left:12px; right:12px; bottom:calc(12px + env(safe-area-inset-bottom)); z-index:55;
+    max-width:560px; margin:0 auto; background:var(--bg-elevated); color:var(--text-main);
+    border:2px solid var(--accent); border-radius:16px; padding:14px 16px; box-shadow:0 18px 50px rgba(0,0,0,.4);}
+  .upd-banner[hidden]{display:none;}
+  .upd-title{font-weight:800; font-size:1rem; margin:0 0 6px; line-height:1.5;}
+  .upd-body{font-size:.88rem; line-height:1.65; margin:0 0 6px;}
+  .upd-body ul{margin:4px 0 0; padding-left:1.2em;}
+  .upd-notes{font-size:.85rem; color:var(--text-sub); line-height:1.6; margin:0 0 6px;}
+  .upd-btns{display:flex; gap:8px; margin-top:10px;}
+  .upd-btns button{flex:1;}
+  /* コロケーション当て: 6択は2列×3行 */
+  .cl-grid{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; margin-top:8px;}
+  .cl-grid .pp-opt{min-height:48px; font-size:1rem; padding:8px 4px; overflow-wrap:anywhere;}
+  #screen-colloc .quiz-header{margin-bottom:6px;}
+  .cl-type{color:var(--text-sub); font-size:.85rem;}
   .pp-ja{font-size:1.05rem; line-height:1.6; text-align:center; padding:10px; border:1px solid var(--border); border-radius:var(--radius); background:var(--bg-elevated); margin-bottom:10px;}
   .pp-phrase{margin-bottom:4px;}
   .lv-seg{display:flex; gap:8px; margin:8px 0 16px; max-width:100%;}
@@ -2145,6 +2164,7 @@
         </div>
         <div class="app-header-titles">
           <span class="target-dog" aria-hidden="true">🐕</span>
+          <p class="app-version" id="appVersion">v2.3.0</p>
           <h1 id="appTitle">単語帳</h1>
           <p class="subtitle" id="appSubtitle">読み込み中…</p>
         </div>
@@ -2154,7 +2174,7 @@
     <div class="panel games-panel">
     <button type="button" class="games-toggle" id="gamesToggle" aria-expanded="false" aria-controls="gamesBody">
       <span class="games-toggle-title"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8h10a5 5 0 0 1 5 5c0 2-1.6 3.5-3.4 3.5-1 0-1.9-.5-2.6-1.3H8c-.7.8-1.6 1.3-2.6 1.3C3.6 16.5 2 15 2 13a5 5 0 0 1 5-5Z"/><path d="M7.5 11v4M5.5 13h4"/><circle cx="16" cy="11.5" r=".6" fill="currentColor"/><circle cx="18.2" cy="13.7" r=".6" fill="currentColor"/></svg> ゲーム</span>
-      <span class="games-toggle-sub">診断・計算・前置詞・B'z など10種</span>
+      <span class="games-toggle-sub">診断・計算・前置詞・コロケーション・B'z など11種</span>
       <span class="games-chevron" aria-hidden="true">▸</span>
     </button>
     <div class="games-body" id="gamesBody" hidden>
@@ -2163,6 +2183,7 @@
     <button type="button" class="start-btn" id="flashBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 7h6"/><path d="M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg> 数学フラッシュ計算</button>
     <button type="button" class="start-btn" id="azBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg> 暗算ゲーム（20問）</button>
     <button type="button" class="start-btn" id="prepBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><text x="12" y="16.5" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" stroke="none">Aa</text></svg> 前置詞穴埋め</button>
+    <button type="button" class="start-btn" id="collocBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 .4l3-3a4.24 4.24 0 1 0-6-6l-1.7 1.7"/><path d="M14 10a4 4 0 0 0-6-.4l-3 3a4.24 4.24 0 1 0 6 6l1.7-1.7"/></svg> コロケーション当て（15問）</button>
     <button type="button" class="start-btn" id="coffeeBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5Z"/><path d="M16 11h1.5a2.8 2.8 0 0 1 0 5.6H16"/><path d="M8.5 6.5c0-1 .8-1.2.8-2.2M12 6.5c0-1 .8-1.2.8-2.2"/></svg> コーヒードリップメーカー</button>
     <button type="button" class="start-btn" id="bzBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg> B'z発売日当て</button>
     <button type="button" class="start-btn" id="sheepBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="10" r="3"/><circle cx="12.5" cy="8.5" r="3.4"/><circle cx="16.5" cy="11" r="2.8"/><path d="M8 15v4M15.5 15v4"/></svg> ドパガキ卒業ゲーム</button>
@@ -2504,6 +2525,14 @@
     <div id="ppBody"></div>
   </section>
 
+  <section id="screen-colloc" class="screen">
+    <header class="quiz-header">
+      <button type="button" class="icon-btn" id="clClose">✕ 終了</button>
+      <div class="progress" id="clProg"></div>
+    </header>
+    <div id="clBody"></div>
+  </section>
+
 <section id="screen-coffee" class="screen">
   <header class="quiz-header">
     <button type="button" class="icon-btn" id="cfClose">✕ 終了</button>
@@ -2570,6 +2599,16 @@
     </header>
     <div id="adBody"></div>
   </section>
+
+  <div id="updBanner" class="upd-banner" hidden role="alert">
+    <p class="upd-title" id="updTitle"></p>
+    <div class="upd-body" id="updBannerBody"></div>
+    <p class="upd-notes" id="updNotes" hidden></p>
+    <div class="upd-btns">
+      <button type="button" class="start-btn" id="updReload">今すぐ再読み込み</button>
+      <button type="button" class="start-btn" id="updClose">閉じる</button>
+    </div>
+  </div>
 
   <div id="loadingOverlay" class="loading-overlay">
     <div class="loading-spinner"></div>
@@ -2683,7 +2722,7 @@
         </ul>
         <h4>ゲームの回数と広告</h4>
         <ul>
-          <li>語彙力診断・数学フラッシュ計算・暗算ゲーム・前置詞穴埋め・B'z発売日当ては、ランクで決まる週の回数を共通で使うよ。回数が減るのは結果画面まで行ったときだけ（途中でやめたら減らない）。全問正解（満点）だった回は回数が減らないよ。</li>
+          <li>語彙力診断・数学フラッシュ計算・暗算ゲーム・前置詞穴埋め・コロケーション当て・B'z発売日当ては、ランクで決まる週の回数を共通で使うよ。回数が減るのは結果画面まで行ったときだけ（途中でやめたら減らない）。全問正解（満点）だった回は回数が減らないよ。</li>
           <li>回数を使い切ったら、広告を15秒見ると5回追加される。追加分は週が変わっても、使い切るまで残るよ。プラチナランク以上は、ホーム画面の広告を「✕ 閉じる」で閉じられるよ（再読み込みするとまた出る）。</li>
           <li>カード・テスト・一覧表示・コーヒードリップメーカー・ドパガキ卒業ゲーム・外部リンク（英文法ブロック工房・麻雀何切る・共通テスト自己採点など）は回数制限なし。</li>
         </ul>
@@ -4438,7 +4477,7 @@ var TopBar = (function(){
     if(!(total > 0) || !(cur > 0)) return null;
     return cur / total;
   }
-  var IDS = ['progressText','quizProgressText','dgProg','flProg','azProg','ppProg','cfProg'];
+  var IDS = ['progressText','quizProgressText','dgProg','flProg','azProg','ppProg','clProg','cfProg'];
   if(window.MutationObserver){
     var obs = new MutationObserver(function(muts){
       for(var i = 0; i < muts.length; i++){
@@ -4637,8 +4676,84 @@ document.getElementById('helpCloseBtn').addEventListener('click', ()=>{ document
 document.getElementById('helpOverlay').addEventListener('click', (e)=>{ if(e.target.id === 'helpOverlay') e.target.classList.add('hide'); });
 
 /* ================= 更新履歴 ================= */
+/* ================= バージョン管理 =================
+   現在のバージョンは APP_VERSION。公開側の最新版は同じ場所の version.json
+   （{"version":"2.3.0","notes":"..."}）に記録し、起動時と画面復帰時に
+   キャッシュを使わず取得して比較する。新しい版があれば丁寧語で
+   再読み込みの案内を出す（取得失敗・オフライン時は黙って何も出さない）。
+   バージョンの付け方:
+     左   … ジャンル変更・大規模な変更（真ん中・右は0に戻す）
+     真ん中 … 新しい単語帳・ゲームの追加（右は0に戻す）
+     右   … UI程度の変更・小さな修正
+   例: v2.2.1 → 新ゲーム追加で v2.3.0、次にUI修正で v2.3.1。
+   リリース時は APP_VERSION と version.json の両方を上げること。 */
+var APP_VERSION = '2.3.0';
+function compareVersion(a, b){
+  var pa = String(a == null ? '' : a).replace(/^v/i, '').split('.');
+  var pb = String(b == null ? '' : b).replace(/^v/i, '').split('.');
+  for(var i = 0; i < 3; i++){
+    var na = parseInt(pa[i], 10), nb = parseInt(pb[i], 10);
+    if(!isFinite(na)) na = 0;
+    if(!isFinite(nb)) nb = 0;
+    if(na !== nb) return na < nb ? -1 : 1;
+  }
+  return 0;
+}
+var _updDismissed = null;   /* このセッションで閉じた案内のバージョン */
+var _updLastCheck = 0;
+function showUpdateBanner(latest, notes){
+  var banner = document.getElementById('updBanner');
+  if(!banner) return;
+  document.getElementById('updTitle').textContent =
+    '新しいバージョン（v' + latest + '）が公開されています';
+  document.getElementById('updBannerBody').innerHTML =
+    '現在お使いのバージョンは v' + APP_VERSION + ' です。'
+    + '最新版に更新するには、ページを再読み込みしてください。'
+    + '<ul>'
+    + '<li>ブラウザで開いている場合：再読み込みボタン（↻）を押すか、画面を下に引っ張ってください。</li>'
+    + '<li>ホーム画面のアプリから開いている場合：一度アプリを閉じて、開き直してください。</li>'
+    + '</ul>';
+  var notesEl = document.getElementById('updNotes');
+  if(notes){ notesEl.textContent = '更新内容：' + notes; notesEl.hidden = false; }
+  else { notesEl.textContent = ''; notesEl.hidden = true; }
+  banner.hidden = false;
+  document.getElementById('updClose').onclick = function(){
+    _updDismissed = latest;
+    try{ sessionStorage.setItem('tango_upd_dismissed', latest); }catch(e){}
+    banner.hidden = true;
+  };
+  document.getElementById('updReload').onclick = function(){ location.reload(); };
+}
+function checkAppVersion(force){
+  var now = Date.now();
+  if(!force && now - _updLastCheck < 60000) return Promise.resolve(null);
+  _updLastCheck = now;
+  /* SWのstale-while-revalidateとHTTPキャッシュを避けるためクエリ付き+no-store */
+  return fetch('version.json?t=' + now, { cache: 'no-store' })
+    .then(function(r){ if(!r.ok) throw new Error('ng'); return r.json(); })
+    .then(function(data){
+      var latest = data && data.version ? String(data.version).replace(/^v/i, '') : null;
+      if(!latest || compareVersion(latest, APP_VERSION) <= 0) return null;
+      var dismissed = _updDismissed;
+      if(!dismissed){ try{ dismissed = sessionStorage.getItem('tango_upd_dismissed'); }catch(e){} }
+      if(dismissed && compareVersion(latest, dismissed) <= 0) return latest;
+      showUpdateBanner(latest, data.notes ? String(data.notes) : '');
+      return latest;
+    })
+    .catch(function(){ return null; });   /* オフライン等では黙る */
+}
+(function(){
+  var el = document.getElementById('appVersion');
+  if(el) el.textContent = 'v' + APP_VERSION;
+  checkAppVersion(true);
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState === 'visible') checkAppVersion(false);
+  });
+})();
+window.__appVersion = { version: APP_VERSION, compare: compareVersion, check: checkAppVersion };
+
 const UPDATES = [
-  {date:'2026-12-18', items:['漢文・古文・重要古文単語315・現代文のカード表面で、「漢字（ひらがな）」の読みの部分を黄色い付箋で隠すようにしました。付箋をタップすると剥がれて読みが見え、もう一度タップで戻ります（カードはめくれません）。クイズでも出題面の読みは付箋で隠れていて、タップで確認できます。裏面・一覧・選択肢・解答表示は今まで通りです','IT用語帳を種類別のジャンルに分け直しました。大ジャンルは「プロトコル（〜P＝protocol）／形式・フォーマット／仕組み・技術／概念・考え方／固有名詞／機能・操作」の6つで、その下に小ジャンル（プロトコル＞Web通信、固有名詞＞AIモデルなど）があります。出題範囲は大ジャンルごとでも小ジャンルごとでも選べます。あわせてHTTP・TCP・IP・UDP・SMTP・FTP・HTML・CSS・JavaScript・URL・JSON・CPU・GPU・メモリ・OS・サーバー・クライアント・データベース・SQLの19語を追加して全99語になりました']},
+  {date:'2026-12-18', items:['新しいゲーム「コロケーション当て」を追加しました（1回15問・6択）。日本語の意味を見て、heavy rain の heavy のように直訳すると間違えやすい側を当てます。難関国立大の英作文レベルで、簡単なイディオムや基礎レベルは入れていません。解答後には、なぜその組み合わせかの解説が出ます','アプリのバージョン表示と更新案内を追加しました。ホーム上部の「単語帳」の上に現在のバージョン（v2.3.0）が出ます。新しいバージョンが公開されているときは、再読み込みのやり方つきでお知らせします。バージョンの付け方は、新しい単語帳・ゲームの追加で真ん中の数字、UI程度の変更で右の数字、ジャンル変更や大規模な変更で左の数字が増えます','広告画面に「残り回数がありません。広告を見て復活できます」と表示するようにしました','漢文・古文・重要古文単語315・現代文のカード表面で、「漢字（ひらがな）」の読みの部分を黄色い付箋で隠すようにしました。付箋をタップすると剥がれて読みが見え、もう一度タップで戻ります（カードはめくれません）。クイズでも出題面の読みは付箋で隠れていて、タップで確認できます。裏面・一覧・選択肢・解答表示は今まで通りです','IT用語帳を種類別のジャンルに分け直しました。大ジャンルは「プロトコル（〜P＝protocol）／形式・フォーマット／仕組み・技術／概念・考え方／固有名詞／機能・操作」の6つで、その下に小ジャンル（プロトコル＞Web通信、固有名詞＞AIモデルなど）があります。出題範囲は大ジャンルごとでも小ジャンルごとでも選べます。あわせてHTTP・TCP・IP・UDP・SMTP・FTP・HTML・CSS・JavaScript・URL・JSON・CPU・GPU・メモリ・OS・サーバー・クライアント・データベース・SQLの19語を追加して全99語になりました']},
   {date:'2026-12-17', items:['広告画面の周りを本物の動画広告らしくしました。左上の丸い枠の中で残り秒数が減っていき、終わるとそのまま×ボタンに変わります。広告の中身は今まで通りです','情報タブに新しい本「IT用語帳」（全80語）を追加。ブラウザ・Webの仕組み（Blink／WebKit／Service Worker／PWAなど）、AI・機械学習（LLM／トークン／RAG／ハルシネーション／GPT／Claudeなど固有名詞も）、便利機能・セキュリティ（パスキー／2要素認証など）、開発・サービスの固有名詞（GitHub／Dockerなど）の4分野で、正式名称・特徴・使う場面・AIへの聞き方例をカードにまとめました。あわせてUI部品帳に26語（ドロワー／スワイプ／スケルトンスクリーン／セグメントコントロールなど）を追加して全54語になりました','総数が決まっているクイズ・ゲーム（カード・テスト・語彙力診断・数学フラッシュ計算・暗算・前置詞穴埋め・コーヒードリップメーカー・ドパガキ卒業ゲーム）で、画面の一番上に細いプログレスバーの線が出るようになりました。端から端まで、色はテーマの代表色で、文字はありません','前置詞穴埋め「難しい」に、必修ではない難しい熟語（at loggerheads with、in the doldrums、by fits and starts など）を110問追加しました。解答後の解説に熟語の意味も出ます','前置詞穴埋め「難しい」をさらに難しくしました。低頻度の複合前置詞・対比が効く結びつき・意味が変わる句動詞・長文で手がかりが遠い問題など276問に差し替えました','暗算ゲームに難易度「簡単／通常」を追加しました。簡単は今までの出題、通常は難しくした出題です。開始画面で選べて、選択は保存されます','前置詞穴埋めに難易度「簡単／普通／難しい」を追加しました。簡単は例文なしで熟語だけ、普通は今まで通り熟語＋例文、難しいは東大京大レベルの複合前置詞・抽象表現・句動詞の自作例文257問だけから出題します。選択は保存されます','暗算ゲームの難易度を上げました。一番簡単な問題でも2桁×2桁のかけ算レベルで、3桁×2桁・大きい平方数・因数分解・多項式の割り算・分数・対数などが出ます（数学フラッシュ計算は今まで通り）','外部リンク（英文法ブロック工房・麻雀何切る・共通テスト自己採点・単語バトル）を開くと、みんなの勉強記録に「○○を開いた」とだけ残るようになりました。学習量やランクには影響しません','テストモードで回答後に選択肢の答えが表示されるとき、化学などの長い選択肢が画面からはみ出さないように直しました','前置詞穴埋めの採点を広げました。depend on は upon でも、in favor of は for でも、のように、もう1つ自然な答えがある問題は別解も正解になります（解説では本命の答えと別解を表示）。見た目と出題の仕組みは今まで通りです','カード画面の「← 設定に戻る」を「ポーズ」に変えました。押すとすぐ戻らずに簡易設定が開いて、出題方向（表裏の順番）とテーマをその場で変えたり、覚え方のコツを見たりできます。自動めくり中は一時停止して、「再開する」で続きから再開します。終わるときはポーズの中の「設定画面に戻る（終了）」からどうぞ','「✓ 覚えた」語の扱いを変えました。今までは出題のときに半分の確率で間引かれて語数が減っていましたが（100語選択中でも97語になる等）、これからは除外せずデッキの後半に回します。表示は選択した語数のままで（例:「1 / 105」）、前半が終わったら回した語が出てきます。間引きの併記表示もなくしました','選択した語数と出題数が食い違う理由を表示するようにしました。「✓ 覚えた」を付けた語は出題のときに半分の確率で間引かれるので、100語選択中でも「1 / 97（3語間引き）」のようになります（間引かれる語は開始するたびに抽選です）。出題範囲の「○語選択中」にも、覚えた語が何語含まれているか出ます。あわせて「覚えた」「苦手」ボタンの文字が状態で伸びないようにし（「（チェック中）」などの表示は廃止、状態は色で分かります）、「覚えた」ボタンの下に小さく「出題率 半分」と書きました','数学カードの裏面を見やすくしました。「公式／定義／使いどころ／例」にラベルを付けて左揃えにし、公式は淡い帯の中で大きく表示します（カード・クイズの解答・一覧で共通）。内容や数式は今まで通りです','前置詞穴埋めの問題文の種類を増やしました。今までは熟語ターゲット1000の句695問だけでしたが、文脈のある例文466文（日常・学校・旅行・科学・社会など場面いろいろ）を追加して合計1,161問になりました。出題の仕組み（選択肢が全部見える方式）は今まで通りです']},
   {date:'2026-12-16', items:['地理カタカナ集をもう一度全件ファクトチェックし、追加で4語の記述を直しました（スコールは突風が本体、キャッサバは根茎ではなく塊根、グレートディバイディング山脈はマレー・ダーリング水系の支流の水源、ボーキサイトの精錬工程の言い方）','地理カタカナ集（全220語）を全件ファクトチェックし、51語の記述を直しました（例：ブリザードの寒気の経路、サバナ気候の分布、アタカマ砂漠の成因、リチウムの主産地、グリーンランドの自治領など）','範囲選択のツリービューを使いやすくしました。大ジャンルの見出しをタップすると、その大ジャンルの小ジャンルがまとめて選択／解除されます（全部選択中なら全解除、それ以外なら全選択）。見出し右端の∨ボタン（前は「まとめて選択／解除」があった場所）を押すと小ジャンルの一覧が開いたり閉じたりします（最初は全部閉じた状態で、本を切り替えたときも閉じた状態から始まります）。全部選択のときは見出しが色つき＋✓、一部だけのときは－と選択数（例 3/7）で分かります。全選択・全解除は今まで通りです。あわせて育成の木カードの余白と進捗バーの見た目を整えました','画面上部の「単語帳」の帯（テーマの表紙みたいな部分）の色合いと配置を、前のデザインに戻しました。ターゲットの紺×ベージュの斜め分割と大きな透かし数字・「出る順」の円・犬、シス単の空色、鉄壁の黒地、パス単の緑ストライプ、LEAPのアイボリー地など、テーマごとの見た目が復活しています。他の部分のデザインと機能は変わっていません。合計表示の本名併記と、透かし数字が選択中の本に合う仕様はそのままです','画面上部の合計表示を直しました。あの数字はアプリ全体ではなく選択中の本の語数だったので、本名を併記するようにしました（例「鉄壁 全2,176語」）。本を切り替えると数字が変わるのはそのためです。テーマの透かしの数字も選択中の本に合わせ、読み込み前に別の本の語数が出ないようにしました','英語の単語帳にもツリービュー（大ジャンル＋小ジャンル）を付けました。ターゲット1900はPartごと、シス単は本の章（Fundamental／Essential／Advanced／Final Stage）ごと、ドラゴンイングリッシュは本の4部（時制／論理／文の組み立て／その他の重要表現）ごと、ターゲット1200・ターゲット1000・LEAP・パス単1級・単熟語EXも大ジャンルごとに「まとめて選択／解除」できます。前に選んでいた範囲は引き継がれます','化学（全249項目）に手厚い解説を付けました。カード裏面・クイズ回答後・一覧の詳細で「🧪 解説」を開くと、なぜそうなるか（原理）と、色・形があるものは色の絵文字、混同しやすい相手との注意が見られます。あわせて内容をファクトチェックし、硫酸塩の溶け方・MnO4-の還元生成物・遷移元素の範囲・複塩と糖類の定義・熱可塑性の定義の6件を直しました','化学のジャンル分けを細かくしました。大ジャンル（無機化学／天然高分子・生化学／合成高分子）の下に小ジャンル11個を置き、大ジャンルごとに「まとめて選択／解除」もできるようにしました（全選択・全解除は今まで通り）。前に選んでいた範囲は引き継がれます','社会タブに新しい本「地理カタカナ集」（全220語）を追加。共通テスト地理総合・地理探究で出るカタカナ用語と地名（カヴィール砂漠・フェーン・カラハリ砂漠・タクラマカン砂漠・ポドゾルなど）を、気候・風／土壌・植生／砂漠・山脈・河川／農業・産業・資源／都市・民族・言語／地域・地名の6分野で収録。裏面には場所・特徴・出題注意点（混同しやすい相手との違い）を表でまとめました','ホーム画面に追加してアプリみたいに使えるようになりました（PWA化）。iPhoneはSafariの共有ボタン→「ホーム画面に追加」、AndroidはChromeのメニュー→「アプリをインストール」です。オフラインでも直近のデータで開けます','ブラウザのタブに表示されるアイコン（ファビコン）を付けました。濃紺の地に白い線で描いた単語カードの図柄です','ゲーム選択画面で右側のタイルが画面からはみ出していたのを直しました。あわせて、テーマ選択が横スクロールなしで全部見えるようにし、数学フラッシュ計算と前置詞穴埋めの画面を詰めて、スクロールしなくても収まるようにしました。スクロール自体は今まで通りどこでもできます。機能は変わっていません','ボタンと余白のバランスを調整しました。全選択・全解除などの小さいボタンと、パネルの中の余白を詰めて、出題方向・並び順の切り替えやセクションのタイルも少しコンパクトにしました。機能は変わっていません','視認性をさらに上げました。改行の位置を整えて不自然な折り返しを減らし、補助文字を濃くし、カード画面ではカード本体を大きく表示できるよう周りの余白と操作列を詰めました。機能は変わっていません','画面のデザインを整えました。紫のグラデーションを単色に、余白を8の倍数に、文字の左端を揃え、ボタンなどの絵文字アイコンを線アイコンに、カードの影や枠を控えめにし、補助文字のコントラストやボタンのタップ領域も見直しました。機能は変わっていません','情報タブに新しい本「UI部品帳」（全28語）を追加。ハンバーガーメニュー・パンくずリスト・カルーセル・モーダルなど、Webサイトの部品の正式名称・特徴・対象者／使う場面・AIへの指示例をカードにまとめました。AIにサイト制作を頼むときに用語で指示できるようになります','ゲーム欄に「ドパガキ卒業ゲーム」を追加。ボタンを押すと、静かな草原を羊が1匹だけ、めっちゃゆっくり右から左へ歩いていきます。それ以外は何もありません。渡りきった羊の数は記録に残ります（学習量やゲーム回数には影響しません）','ゲーム欄に「共通テスト自己採点」への外部リンク（↗）を追加。新しいタブで開きます。ゲーム回数は消費しません','ドラゴンイングリッシュ解説の見出しを全て書き換え。「〜は？」のような抽象的な見出しを、その文の日本語を入れた「『結婚するかどうか』はwhether toで言う？」の形にして、英作文でどう判断するか一目で分かるようにしました', '英語・その他タブに新しい本「英作文副詞」（全84語）を追加。結果・逆接・追加・程度・頻度・確信・様態の7分野で、表は難しい日本語、その下の付箋をタップで剥がすと易しい意味が見えます。裏面は英語・例文・関連語です']},
   {date:'2026-12-15', items:['ドラゴンイングリッシュ全100文に解説を追加。カード裏（クイズの解答・一覧の詳細にも）に「現実か仮想か？」のような疑問形の見出しが並び、タップすると要約解説と別解（言い換え）が開きます']},
@@ -8250,6 +8365,7 @@ const Act = {
     if(r.kind === 'card') return r.book + ' カード' + r.questions + '枚';
     if(r.kind === 'flash') return r.book + ' フラッシュ計算' + r.questions + '問（正解' + r.correct + '）';
     if(r.kind === 'prep') return r.book + ' 前置詞穴埋め' + r.questions + '問（正解' + r.correct + '）';
+    if(r.kind === 'colloc') return 'コロケーション当て' + r.questions + '問（正解' + r.correct + '）';
     if(r.kind === 'anzan') return r.book + ' 暗算ゲーム' + r.questions + '問（正解' + r.correct + '）';
     if(r.kind === 'bzdate') return (r.book && r.book !== 'bzdate' ? r.book : "B'z発売日当て") + ' をやった';
     if(r.kind === 'sheep') return 'ドパガキ卒業ゲーム 羊' + r.questions + '匹';
@@ -8301,7 +8417,7 @@ const Act = {
   },
   /* 学習量に数えるkind。ランキングの週合計・個人詳細・自分のランク集計
      （studyGrow）で同じ集合を使う。B'z発売日当ては含めない */
-  STUDY_KINDS: ['quiz', 'card', 'flash', 'anzan', 'prep', 'diag'],
+  STUDY_KINDS: ['quiz', 'card', 'flash', 'anzan', 'prep', 'colloc', 'diag'],
   playerStats(key){
     const rows = Act._panelRows || [];
     const mine = rows.filter(r => Act.personKey(r) === key);
@@ -11110,7 +11226,7 @@ function renderAd(){
     imgs += '<a href="' + AD_URL + '" target="_blank" rel="noopener"><img class="ad-img" src="' + a.img + '" alt="' + a.alt + '"></a>';
   });
   $('adBody').innerHTML =
-    '<p class="fl-note">今週のゲーム回数を使い切ったよ（' + r.name + 'ランクは週' + r.diag + '回まで）。広告を15秒見ると5回追加されるよ。</p>'
+    '<p class="fl-note">残り回数がありません。広告を見て復活できます（今週のゲーム回数を使い切りました。' + r.name + 'ランクは週' + r.diag + '回まで。広告を15秒見ると5回追加されます）。</p>'
     + '<div class="ad-list">' + imgs + '</div>'
     + '<div class="ad-recruit">📢 広告募集中</div>';
   var ring = $('adRingFg'); if(ring) ring.style.transition = 'none';
@@ -11134,12 +11250,162 @@ function closeAd(){
   var mode = pending; pending = null;
   /* 各モードの開く関数はそれぞれの即時関数の中にあるため、ホームのボタンを
      クリックして開き直す（ゲートも通るが、ボーナス追加後なので開ける） */
-  var btnId = mode === 'diag' ? 'diagBtn' : mode === 'flash' ? 'flashBtn' : mode === 'anzan' ? 'azBtn' : mode === 'prep' ? 'prepBtn' : mode === 'bzdate' ? 'bzBtn' : null;
+  var btnId = mode === 'diag' ? 'diagBtn' : mode === 'flash' ? 'flashBtn' : mode === 'anzan' ? 'azBtn' : mode === 'prep' ? 'prepBtn' : mode === 'colloc' ? 'collocBtn' : mode === 'bzdate' ? 'bzBtn' : null;
   if(btnId){ var b = $(btnId); if(b){ b.click(); return; } }
   showScreen('settings');
 }
 var cb = $('adClose'); if(cb) cb.addEventListener('click', closeAd);
 window.openAd = openAd;
+})();
+
+/* ================= コロケーション当てゲーム =================
+   日本語の意味を表示し、コロケーションの間違えやすい側（heavy rain の
+   heavy など）を空欄にして6択で選ぶ。1回15問。データは難関国立大の
+   英作文レベル（直訳するとズレる組み合わせ中心、基礎・簡単な
+   イディオムは入れない）。回数消費・満点ノーカウント・学習量算入は
+   前置詞穴埋めと同じ扱い。 */
+(function(){
+'use strict';
+function $(id){ return document.getElementById(id); }
+function esc(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+var ROUND_N = 15;
+var CL_DATA = [{"ja":"法律を執行する","phrase":"___ the law","answer":"enforce","wrong":["force","push","make","do","bring"],"note":"法律の執行はenforce。force the lawとは言わない。","type":"動+名"},{"ja":"人権を守る","phrase":"___ human rights","answer":"uphold","wrong":["lift","carry","raise","make","bring"],"note":"権利・原則を守り支えるのはuphold。lift human rightsとは言わない。","type":"動+名"},{"ja":"訴訟を起こす","phrase":"___ a lawsuit","answer":"file","wrong":["make","do","put","write","draw"],"note":"訴訟の提起はfile a lawsuit。make a lawsuitとは言わない。","type":"動+名"},{"ja":"隣国に対して戦争を仕掛ける","phrase":"___ war against a neighboring country","answer":"wage","wrong":["do","work","pay","earn","spend"],"note":"戦争を遂行・仕掛けるのはwage war。wageは賃金の意味もある。","type":"動+名"},{"ja":"ある国に制裁を科す","phrase":"___ sanctions on a country","answer":"impose","wrong":["make","do","force","push","give"],"note":"制裁・税などを課すのはimpose。give sanctions onとは言わない。","type":"動+名"},{"ja":"輸入品に税を課す","phrase":"___ a tax on imports","answer":"levy","wrong":["make","do","force","push","bring"],"note":"税を課す正式な言い方はlevy a tax。make a taxとは言わない。","type":"動+名"},{"ja":"復興費用を負担する","phrase":"___ the cost of reconstruction","answer":"bear","wrong":["hold","wear","bring","make","do"],"note":"費用・負担を引き受けるのはbear。hugは抱きしめるで使えない。","type":"動+名"},{"ja":"財政赤字を出す","phrase":"___ a budget deficit","answer":"run","wrong":["make","do","walk","go","put"],"note":"赤字を抱えて運営する状態はrun a deficit。make a deficitとは言わない。","type":"動+名"},{"ja":"実験結果を再現する","phrase":"___ the results of the experiment","answer":"replicate","wrong":["copy","remake","redo","make","do"],"note":"実験結果の再現はreplicate。imitateは人のまねに使う。","type":"動+名"},{"ja":"仕事と家庭のバランスを取る","phrase":"___ a balance between work and family","answer":"strike","wrong":["hit","beat","take","make","do"],"note":"バランスを取るのはstrike a balance。hit a balanceとは言わない。","type":"動+名"},{"ja":"主張に疑念を投げかける","phrase":"___ doubt on the claim","answer":"cast","wrong":["make","do","give","push","send"],"note":"疑念を投げかけるのはcast doubt on。make doubt onとは言わない。","type":"動+名"},{"ja":"専門家から批判を招く","phrase":"___ criticism from experts","answer":"attract","wrong":["pull","drag","catch","call","summon"],"note":"批判を招くのはattract criticism。pull criticismとは言わない。","type":"動+名"},{"ja":"同僚から尊敬を得る","phrase":"___ respect from colleagues","answer":"earn","wrong":["sell","pay","work","save","spend"],"note":"尊敬はearn respectと、努力で勝ち取るイメージ。pay respectは敬意を表す側。","type":"動+名"},{"ja":"国民の信頼を損なう","phrase":"___ public confidence","answer":"undermine","wrong":["dig","mine","bury","cut","fall"],"note":"信頼を徐々に損なうのはundermine。文字通り掘るdigは使えない。","type":"動+名"},{"ja":"熱意を削ぐ","phrase":"___ enthusiasm","answer":"dampen","wrong":["wet","water","wash","soak","dry"],"note":"熱意を弱めるのはdampen。wet enthusiasmとは言わない。","type":"動+名"},{"ja":"金利を引き上げる","phrase":"___ interest rates","answer":"hike","wrong":["walk","climb","jump","go","run"],"note":"金利・価格の引き上げはhike。climbは金利自体が上がる側の言い方。","type":"動+名"},{"ja":"炭素排出量に上限を設ける","phrase":"___ carbon emissions","answer":"cap","wrong":["close","cover","top","head","lid"],"note":"上限を設けるのはcap。capは帽子の意味もあるが、ここでは動詞。","type":"動+名"},{"ja":"太陽エネルギーを利用する","phrase":"___ solar energy","answer":"harness","wrong":["ride","tie","wear","catch","grab"],"note":"自然の力を利用するのはharness。馬具のharnessが動詞化した言い方。","type":"動+名"},{"ja":"天然資源を活用する","phrase":"___ into natural resources","answer":"tap","wrong":["touch","hit","knock","drink","use"],"note":"資源・潜在力を活用するのはtap into。use intoとは言わない。","type":"動+名"},{"ja":"政府に圧力をかける","phrase":"___ pressure on the government","answer":"exert","wrong":["make","do","push","force","give"],"note":"圧力・影響を及ぼすのはexert。make pressure onとは言わない。","type":"動+名"},{"ja":"政治権力を振るう","phrase":"___ political power","answer":"wield","wrong":["swing","wave","cut","hit","punch"],"note":"権力を振るうのはwield power。武器を振るうイメージの語。","type":"動+名"},{"ja":"大統領に就任する","phrase":"___ office as president","answer":"assume","wrong":["guess","think","suppose","believe","imagine"],"note":"就任はassume office。assumeは推測する意味もあるが、ここでは引き受ける。","type":"動+名"},{"ja":"署名を偽造する","phrase":"___ a signature","answer":"forge","wrong":["hit","melt","burn","hammer","fire"],"note":"署名・文書の偽造はforge。金属を鍛える意味もある。","type":"動+名"},{"ja":"議会を解散する","phrase":"___ parliament","answer":"dissolve","wrong":["melt","mix","stir","wash","disappear"],"note":"議会の解散はdissolve parliament。溶ける意味のmeltは使えない。","type":"動+名"},{"ja":"論争を引き起こす","phrase":"___ controversy","answer":"spark","wrong":["burn","fire","light","match","smoke"],"note":"論争の火付け役はspark controversy。burn controversyとは言わない。","type":"動+名"},{"ja":"汚染への懸念を表明する","phrase":"___ concern over pollution","answer":"voice","wrong":["say","speak","tell","talk","shout"],"note":"懸念・意見を表明するのはvoice。say concern overとは言わない。","type":"動+名"},{"ja":"不満を公に述べる","phrase":"___ grievances","answer":"air","wrong":["wind","blow","breathe","open","fly"],"note":"不満を公にするのはair grievances。airは空気の意味だけではない。","type":"動+名"},{"ja":"怒りを発散する","phrase":"___ anger","answer":"vent","wrong":["blow","wind","open","push","pull"],"note":"怒り・不満を吐き出すのはvent。open angerとは言わない。","type":"動+名"},{"ja":"プライドを捨てる","phrase":"___ pride","answer":"swallow","wrong":["eat","drink","bite","chew","taste"],"note":"プライドを飲み込むのがswallow pride。eat prideとは言わない。","type":"動+名"},{"ja":"忍耐を示す","phrase":"___ patience","answer":"exercise","wrong":["run","walk","dance","move","play"],"note":"忍耐・注意を働かせるのはexercise。運動の意味だけではない。","type":"動+名"},{"ja":"専門家の助言に耳を傾ける","phrase":"___ expert advice","answer":"heed","wrong":["watch","look","catch","touch","hold"],"note":"助言・警告に耳を傾けるのはheed。look adviceとは言わない。","type":"動+名"},{"ja":"警報を鳴らす","phrase":"___ the alarm","answer":"sound","wrong":["listen","voice","noise","call","shout"],"note":"警報を鳴らすのはsound the alarm。soundは音の名詞でもある。","type":"動+名"},{"ja":"重傷を負う","phrase":"___ serious injuries","answer":"sustain","wrong":["keep","support","maintain","save","store"],"note":"けがを負うのはsustain injuries。support injuriesとは言わない。","type":"動+名"},{"ja":"巨額の損失を被る","phrase":"___ a heavy loss","answer":"incur","wrong":["do","put","save","store","keep"],"note":"損失・費用を被るのはincur。do a lossとは言わない。","type":"動+名"},{"ja":"選択肢を比較検討する","phrase":"___ the options","answer":"weigh","wrong":["taste","smell","count","price","heavy"],"note":"選択肢を天秤にかけるのがweigh the options。countは数えるだけ。","type":"動+名"},{"ja":"洪水のリスクを軽減する","phrase":"___ the risk of flooding","answer":"mitigate","wrong":["calm","quiet","relax","heal","soften"],"note":"リスク・被害の軽減はmitigate。calm the riskとは言わない。","type":"動+名"},{"ja":"災害を防ぐ","phrase":"___ disaster","answer":"avert","wrong":["turn","push","pull","throw","kick"],"note":"災害・危機を回避するのはavert。turn disasterとは言わない。","type":"動+名"},{"ja":"貧困を緩和する","phrase":"___ poverty","answer":"alleviate","wrong":["save","wash","clean","drop","fall"],"note":"貧困・苦痛の緩和はalleviate。help povertyとは言わない。","type":"動+名"},{"ja":"渇きを癒す","phrase":"___ thirst","answer":"quench","wrong":["drink","eat","break","cook","fill"],"note":"渇きを癒すのはquench thirst。drink thirstとは言わない。","type":"動+名"},{"ja":"食欲をそそる","phrase":"___ the appetite","answer":"whet","wrong":["cut","cook","eat","bite","open"],"note":"食欲をそそるのはwhet the appetite。sharpenは刃物を研ぐ側。","type":"動+名"},{"ja":"濃い霧","phrase":"___ fog","answer":"dense","wrong":["strong","hard","big","tall","fast"],"note":"霧の濃さはdense fog。strong fogとは言わない。","type":"形+名"},{"ja":"土砂降りの雨","phrase":"___ rain","answer":"torrential","wrong":["strong","big","tall","fast","deep"],"note":"土砂降りはtorrential rain。strong rainは不自然。","type":"形+名"},{"ja":"灼熱の暑さ","phrase":"___ heat","answer":"scorching","wrong":["big","tall","fast","loud","hard"],"note":"焼けつく暑さはscorching heat。big heatとは言わない。","type":"形+名"},{"ja":"湿潤な気候","phrase":"___ climate","answer":"humid","wrong":["watery","soaking","showering","thirsty","drinkable"],"note":"湿気の多い気候はhumid climate。soupy climateとは言わない。","type":"形+名"},{"ja":"肥沃な土壌","phrase":"___ soil","answer":"fertile","wrong":["pregnant","married","single","mother","baby"],"note":"肥沃な土はfertile soil。fertileは人の生殖能力にも使う。","type":"形+名"},{"ja":"険しい地形","phrase":"___ terrain","answer":"rugged","wrong":["tall","fast","loud","brave","strong"],"note":"険しい地形はrugged terrain。tall terrainとは言わない。","type":"形+名"},{"ja":"急な斜面","phrase":"___ slope","answer":"steep","wrong":["tall","fast","loud","brave","strong"],"note":"斜面の急さはsteep slope。tall slopeとは言わない。","type":"形+名"},{"ja":"切り立った崖","phrase":"___ cliff","answer":"sheer","wrong":["brave","sleepy","thin","flat","round"],"note":"切り立った崖はsheer cliff。sheerは純粋なという意味もある。","type":"形+名"},{"ja":"無秩序に広がった都市","phrase":"___ city","answer":"sprawling","wrong":["lying","walking","running","wide","long"],"note":"郊外へ広がった都市はsprawling city。walking cityとは言わない。","type":"形+名"},{"ja":"活気ある地域社会","phrase":"___ community","answer":"vibrant","wrong":["shining","glittering","sparkling","glowing","flashing"],"note":"活気ある社会はvibrant community。色の鮮やかさにも使う語。","type":"形+名"},{"ja":"厳しい締切","phrase":"___ deadline","answer":"tight","wrong":["narrow","thin","weak","small","brave"],"note":"余裕のない締切はtight deadline。narrow deadlineとは言わない。","type":"形+名"},{"ja":"差し迫った問題","phrase":"___ issue","answer":"pressing","wrong":["pushing","touching","pressured","strong","brave"],"note":"差し迫った問題はpressing issue。pushing issueとは言わない。","type":"形+名"},{"ja":"重大な懸念","phrase":"___ concern","answer":"grave","wrong":["dead","funeral","ghost","skeleton","buried"],"note":"重大な懸念はgrave concern。graveは墓の意味もある。","type":"形+名"},{"ja":"深刻な不足","phrase":"___ shortage","answer":"acute","wrong":["pointed","clever","cute","angular","triangular"],"note":"深刻な不足はacute shortage。acuteは鋭角のacuteでもある。","type":"形+名"},{"ja":"深刻な干ばつ","phrase":"___ drought","answer":"severe","wrong":["tall","fast","brave","strong","big"],"note":"干ばつの深刻さはsevere drought。strong droughtとは言わない。","type":"形+名"},{"ja":"農村部に広範な貧困","phrase":"___ poverty in rural areas","answer":"widespread","wrong":["big","tall","strong","fast","loud"],"note":"広く行き渡った貧困はwidespread poverty。big povertyとは言わない。","type":"形+名"},{"ja":"蔓延する汚職","phrase":"___ corruption","answer":"rampant","wrong":["running","walking","fast","loud","jumping"],"note":"手がつけられないほど蔓延するのはrampant corruption。running corruptionとは言わない。","type":"形+名"},{"ja":"末期の病気","phrase":"___ illness","answer":"terminal","wrong":["railway","subway","platform","ticket","luggage"],"note":"末期の病気はterminal illness。terminalは駅・空港の意味もある。","type":"形+名"},{"ja":"鋭い痛み","phrase":"___ pain","answer":"sharp","wrong":["clever","smart","angular","triangular","pointed"],"note":"鋭い痛みはsharp pain。clever painとは言わない。","type":"形+名"},{"ja":"しつこい咳","phrase":"___ cough","answer":"persistent","wrong":["brave","sleepy","happy","thirsty","patient"],"note":"長引く咳はpersistent cough。angry coughとは言わない。","type":"形+名"},{"ja":"根本原因","phrase":"___ cause","answer":"underlying","wrong":["below","down","floor","basement","cellar"],"note":"根本にある原因はunderlying cause。below causeとは言わない。","type":"形+名"},{"ja":"深い影響","phrase":"___ effect","answer":"profound","wrong":["tall","loud","fast","thick","brave"],"note":"深い影響はprofound effect。tall effectとは言わない。","type":"形+名"},{"ja":"広範囲に及ぶ影響","phrase":"___ consequences","answer":"far-reaching","wrong":["far","tall","fast","loud","brave"],"note":"広範囲に及ぶ結果はfar-reaching consequences。far consequencesとは言わない。","type":"形+名"},{"ja":"破壊的な影響","phrase":"___ impact","answer":"devastating","wrong":["broken","sad","crying","angry","tearing"],"note":"破壊的な影響はdevastating impact。sad impactとは言わない。","type":"形+名"},{"ja":"目に見える利益","phrase":"___ benefits","answer":"tangible","wrong":["touchable","finger","thumb","elbow","hand"],"note":"具体的な利益はtangible benefits。touchable benefitsとは言わない。","type":"形+名"},{"ja":"儲かる事業","phrase":"___ business","answer":"lucrative","wrong":["wallet","pocket","banknote","money","coin"],"note":"儲かる事業はlucrative business。wallet businessとは言わない。","type":"形+名"},{"ja":"隆盛する産業","phrase":"___ industry","answer":"thriving","wrong":["alive","breathing","eating","dancing","singing"],"note":"隆盛する産業はthriving industry。alive industryとは言わない。","type":"形+名"},{"ja":"停滞した経済","phrase":"___ economy","answer":"stagnant","wrong":["standing","sleeping","sitting","lying","dancing"],"note":"停滞した経済はstagnant economy。水がよどむイメージの語。","type":"形+名"},{"ja":"鈍い成長","phrase":"___ growth","answer":"sluggish","wrong":["snail","turtle","sleepy","dancing","singing"],"note":"鈍い成長はsluggish growth。tired growthとは言わない。","type":"形+名"},{"ja":"熾烈な競争","phrase":"___ competition","answer":"cutthroat","wrong":["knife","throat","neck","sword","cutting"],"note":"熾烈な競争はcutthroat competition。knife competitionとは言わない。","type":"形+名"},{"ja":"ひどく失望した","phrase":"___ disappointed","answer":"bitterly","wrong":["heavily","sharply","coldly","warmly","thickly"],"note":"失望の痛みは bitterly disappointed。deeply / greatly でも言えるので誤答には入れていない。","type":"副+形"},{"ja":"すぐ入手できる","phrase":"___ available","answer":"readily","wrong":["strongly","heavily","deeply","greatly","sharply"],"note":"「すぐ手に入る」は readily available が定型。easily / freely / widely available も成立する。","type":"副+形"},{"ja":"（考えなどが）例外なく受け入れられた","phrase":"___ accepted","answer":"universally","wrong":["warmly","heavily","thickly","sharply","coldly"],"note":"「例外なく」は universally accepted。widely / generally accepted は「広く・一般に」で意味が弱まる。","type":"副+形"},{"ja":"きわめて重要である","phrase":"___ important","answer":"vitally","wrong":["heavily","thickly","warmly","bitterly","sharply"],"note":"「生命線ほど重要」は vitally important。highly / critically important も言える。","type":"副+形"},{"ja":"痛いほど自覚している","phrase":"___ aware","answer":"painfully","wrong":["sharply","heavily","thickly","warmly","greatly"],"note":"「痛いほど分かっている」は painfully aware。deeply / keenly / acutely aware も成立する。","type":"副+形"},{"ja":"完全に確信している","phrase":"___ convinced","answer":"utterly","wrong":["heavily","thickly","warmly","sharply","bitterly"],"note":"確信の完全さは utterly convinced。completely / totally / fully convinced も言える。","type":"副+形"},{"ja":"ひどく不公平である","phrase":"___ unfair","answer":"grossly","wrong":["heavily","thickly","warmly","sharply","bitterly"],"note":"不公平のひどさは grossly unfair。deeply / highly unfair も成立しうるので誤答にしない。","type":"副+形"},{"ja":"切実に必要とされている","phrase":"___ needed","answer":"sorely","wrong":["bitterly","heavily","thickly","warmly","sharply"],"note":"「切実に必要」は sorely needed。badly / desperately / urgently needed も言える。","type":"副+形"},{"ja":"伝統に深く根付いた","phrase":"___ rooted in tradition","answer":"deeply","wrong":["heavily","thickly","warmly","sharply","highly"],"note":"根付きの深さは deeply rooted。firmly rooted も言えるが highly rooted とは言わない。","type":"副+形"},{"ja":"しっかり確立された","phrase":"___ established","answer":"firmly","wrong":["heavily","thickly","warmly","bitterly","sharply"],"note":"確立の堅さは firmly established。well / widely established も成立する。","type":"副+形"},{"ja":"広く～とみなされている","phrase":"___ regarded as","answer":"widely","wrong":["sharply","heavily","deeply","greatly","thickly"],"note":"「広く～とみなされる」は widely regarded as。highly regarded は「高く評価された」で意味が違う。","type":"副+形"},{"ja":"大きな影響を受けた","phrase":"___ influenced by","answer":"profoundly","wrong":["thickly","warmly","sharply","bitterly","coldly"],"note":"影響の深さは profoundly influenced。deeply / strongly / heavily influenced も言える。","type":"副+形"},{"ja":"際立って異なる","phrase":"___ different","answer":"starkly","wrong":["heavily","thickly","warmly","bitterly","highly"],"note":"対照の際立ちは starkly different。sharply / vastly / markedly different も成立する。","type":"副+形"},{"ja":"意見が鋭く分かれた","phrase":"___ divided","answer":"sharply","wrong":["heavily","thickly","warmly","coldly","highly"],"note":"意見の割れ方は sharply divided。deeply divided も言えるので誤答には入れていない。","type":"副+形"},{"ja":"のんきに気づいていない","phrase":"___ unaware","answer":"blissfully","wrong":["strongly","heavily","thickly","warmly","sharply"],"note":"「幸せに気づいていない」は blissfully unaware が定型。completely unaware は単に「まったく気づいていない」。","type":"副+形"},{"ja":"ひどく資金不足である","phrase":"___ underfunded","answer":"woefully","wrong":["strongly","thickly","warmly","sharply","bitterly"],"note":"資金不足のひどさは woefully underfunded。severely / chronically underfunded も成立する。","type":"副+形"},{"ja":"ひどく損傷した","phrase":"___ damaged","answer":"severely","wrong":["strongly","thickly","warmly","bitterly","sharply"],"note":"損傷の程度は severely damaged。heavily / badly / seriously damaged も言える。","type":"副+形"},{"ja":"末期の病気である","phrase":"___ ill","answer":"terminally","wrong":["strongly","heavily","deeply","greatly","thickly"],"note":"「末期の」は terminally ill が定型。seriously / gravely ill は「重病」で末期とは限らない。","type":"副+形"},{"ja":"法的に拘束力のある","phrase":"___ binding","answer":"legally","wrong":["lawfully","strongly","heavily","greatly","thickly"],"note":"「法的に拘束力がある」は legally binding。lawfully（合法的に）ではこの定型にならない。","type":"副+形"},{"ja":"文化的に配慮した","phrase":"___ sensitive","answer":"culturally","wrong":["strongly","heavily","thickly","sharply","bitterly"],"note":"文化への配慮は culturally sensitive。deeply sensitive は「感受性が強い」で意味が違う。","type":"副+形"},{"ja":"遺伝子を組み換えた","phrase":"___ modified","answer":"genetically","wrong":["strongly","thickly","warmly","sharply","bitterly"],"note":"「遺伝子組み換え」は genetically modified が定型。heavily modified は「大幅に改変された」で別物。","type":"副+形"},{"ja":"細部まで計画された","phrase":"___ planned","answer":"meticulously","wrong":["strongly","heavily","thickly","warmly","bitterly"],"note":"細部までの計画は meticulously planned。carefully planned も言えるので誤答にしない。","type":"副+形"},{"ja":"固く禁止された","phrase":"___ prohibited","answer":"strictly","wrong":["heavily","deeply","greatly","thickly","warmly"],"note":"禁止の厳しさは strictly prohibited。expressly prohibited（明示的に禁止）も成立する。","type":"副+形"},{"ja":"切り離せないほど結びついた","phrase":"___ linked","answer":"inextricably","wrong":["thickly","warmly","sharply","bitterly","coldly"],"note":"「切り離せないほど」は inextricably linked。closely / deeply linked も言える。","type":"副+形"},{"ja":"根本的に欠陥のある","phrase":"___ flawed","answer":"fundamentally","wrong":["strongly","thickly","warmly","sharply","bitterly"],"note":"欠陥の根本性は fundamentally flawed。deeply / seriously / fatally flawed も成立する。","type":"副+形"},{"ja":"新技術に多額を投資する","phrase":"invest ___ in new technology","answer":"heavily","wrong":["greatly","strongly","thickly","warmly","sharply"],"note":"投資の額の大きさは invest heavily。greatly / strongly invest とはふつう言わない。","type":"動+副"},{"ja":"価格が急激に上昇する","phrase":"prices rise ___","answer":"sharply","wrong":["heavily","deeply","thickly","warmly","highly"],"note":"急上昇は rise sharply。dramatically / steeply rise も言える。strongly rise は金融文脈で成立しうるので避けた。","type":"動+副"},{"ja":"結果が大きくばらつく","phrase":"results vary ___","answer":"widely","wrong":["strongly","heavily","deeply","thickly","warmly"],"note":"ばらつきの広さは vary widely。vary greatly / considerably も成立する。","type":"動+副"},{"ja":"条件が著しく異なる","phrase":"conditions differ ___","answer":"markedly","wrong":["heavily","thickly","warmly","bitterly","highly"],"note":"著しい違いは differ markedly。differ greatly / significantly も言える。","type":"動+副"},{"ja":"ぐっすり眠る","phrase":"sleep ___","answer":"soundly","wrong":["strongly","thickly","warmly","sharply","bitterly"],"note":"「ぐっすり」は sleep soundly。sleep deeply / heavily も成立するので誤答にしない。","type":"動+副"},{"ja":"計画を心から支持する","phrase":"support the plan ___","answer":"wholeheartedly","wrong":["heavily","thickly","sharply","bitterly","coldly"],"note":"心からの支持は support wholeheartedly。support strongly / fully / warmly も言える。","type":"動+副"},{"ja":"決断を深く後悔する","phrase":"regret the decision ___","answer":"deeply","wrong":["heavily","thickly","warmly","sharply","highly"],"note":"後悔の深さは regret deeply。regret greatly / sincerely / bitterly も成立する。","type":"動+副"},{"ja":"断固として行動する","phrase":"act ___","answer":"decisively","wrong":["warmly","heavily","deeply","thickly","bitterly"],"note":"断固とした行動は act decisively。act firmly / boldly も言えるが strongly act とは言わない。","type":"動+副"},{"ja":"要請に速やかに対応する","phrase":"respond to requests ___","answer":"promptly","wrong":["strongly","heavily","deeply","thickly","greatly"],"note":"速やかな対応は respond promptly。respond quickly / swiftly / immediately も成立する。","type":"動+副"},{"ja":"批判的に考える","phrase":"think ___","answer":"critically","wrong":["strongly","heavily","thickly","warmly","greatly"],"note":"批判的思考は think critically。think carefully / deeply は「注意深く・深く」で意味がずれる。","type":"動+副"},{"ja":"問題を徹底的に調べる","phrase":"examine the issue ___","answer":"thoroughly","wrong":["strongly","heavily","thickly","warmly","bitterly"],"note":"徹底的な調査は examine thoroughly。examine carefully / closely も言える。","type":"動+副"},{"ja":"惜しみなく金を使う","phrase":"spend money ___","answer":"lavishly","wrong":["strongly","deeply","thickly","warmly","sharply"],"note":"惜しみない支出は spend lavishly。spend generously / heavily も成立するので誤答にしない。","type":"動+副"},{"ja":"惨めに失敗する","phrase":"fail ___","answer":"miserably","wrong":["strongly","heavily","deeply","thickly","warmly"],"note":"惨めな失敗は fail miserably。fail badly / completely も言える。","type":"動+副"},{"ja":"状況を注意深く監視する","phrase":"monitor the situation ___","answer":"closely","wrong":["strongly","deeply","thickly","warmly","bitterly"],"note":"注意深い監視は monitor closely。monitor carefully も成立する。","type":"動+副"},{"ja":"激しく競争する","phrase":"compete ___","answer":"fiercely","wrong":["heavily","deeply","thickly","warmly","greatly"],"note":"激しい競争は compete fiercely。compete intensely も言える。","type":"動+副"},{"ja":"（社会保障の）安全網","phrase":"safety ___","answer":"net","wrong":["rope","line","belt","curtain","fence"],"note":"社会保障の比喩は safety net。safety belt はシートベルト、safety line は命綱で別物。","type":"名+名"},{"ja":"食料安全保障","phrase":"food ___","answer":"security","wrong":["safety","protection","defense","guarantee","assurance"],"note":"「食料安全保障」は food security。food safety は「食品安全（衛生）」で意味が違う。","type":"名+名"},{"ja":"平均寿命","phrase":"life ___","answer":"expectancy","wrong":["expectation","length","span","duration","average"],"note":"平均寿命は life expectancy。life span は「寿命（最長）」で統計の平均ではない。","type":"名+名"},{"ja":"労働力（働く人の総体）","phrase":"labor ___","answer":"force","wrong":["power","strength","group","team","army"],"note":"労働力人口は labor force。labor power は経済学で「労働力商品」という別の概念。","type":"名+名"},{"ja":"供給網","phrase":"supply ___","answer":"chain","wrong":["line","route","network","system","rope"],"note":"供給網は supply chain が定型。supply line は補給線、supply network は言い換え寄り。","type":"名+名"},{"ja":"財政赤字（予算の赤字）","phrase":"budget ___","answer":"deficit","wrong":["shortage","lack","minus","debt","loss"],"note":"予算の赤字は budget deficit。budget debt は借金そのもの、minus は直訳の罠。","type":"名+名"},{"ja":"人的資本","phrase":"human ___","answer":"capital","wrong":["resources","asset","fund","wealth","property"],"note":"人的資本は human capital。human resources は「人的資源・人事」で概念が違う。","type":"名+名"},{"ja":"機会費用","phrase":"___ cost","answer":"opportunity","wrong":["chance","occasion","possibility","choice","option"],"note":"機会費用は opportunity cost が経済学の定型。chance cost とは言わない。","type":"名+名"},{"ja":"原則に固執する","phrase":"adhere ___ principles","answer":"to","wrong":["on","at","with","for","by"],"note":"adhere は to を取る（adhere to principles）。stick with は別の動詞の組み合わせ。","type":"動+前"},{"ja":"暴力に訴える","phrase":"resort ___ violence","answer":"to","wrong":["on","with","for","from","by"],"note":"「手段に訴える」は resort to。resort for help とは言わない。","type":"動+前"},{"ja":"人手不足に苦しむ","phrase":"suffer ___ a labor shortage","answer":"from","wrong":["of","to","on","at","with"],"note":"「～に苦しむ・悩まされる」は suffer from。suffer of とは現代英語では言わない。","type":"動+前"},{"ja":"貧困に起因する","phrase":"stem ___ poverty","answer":"from","wrong":["of","to","on","at","with"],"note":"「～に起因する」は stem from。arise from / derive from も同じ方向。","type":"動+前"},{"ja":"成功を努力に帰する","phrase":"attribute success ___ effort","answer":"to","wrong":["for","on","at","with","by"],"note":"attribute A to B（AをBのせい・おかげにする）。attribute for とは言わない。","type":"動+前"},{"ja":"失敗を他人のせいにする","phrase":"blame failure ___ others","answer":"on","wrong":["for","to","at","with","by"],"note":"blame A on B（AをBのせいにする）。blame B for A の形と混同しないこと。","type":"動+前"},{"ja":"市民に税を課する","phrase":"impose a tax ___ citizens","answer":"on","wrong":["to","at","with","for","by"],"note":"impose A on B（BにAを課する）。impose to citizens とは言わない。","type":"動+前"},{"ja":"計画に反対する","phrase":"object ___ the plan","answer":"to","wrong":["against","on","at","with","for"],"note":"動詞 object は to を取る。against は形容詞・名詞の後（be against）の直訳の罠。","type":"動+前"},{"ja":"政府に批判的である","phrase":"be critical ___ the government","answer":"of","wrong":["to","on","at","with","for"],"note":"be critical of（～に批判的）。critical to は「～にとって決定的に重要」で意味が違う。","type":"形+前"},{"ja":"自信に欠けている","phrase":"be lacking ___ confidence","answer":"in","wrong":["of","to","on","at","with"],"note":"be lacking in（～に欠けている）。lack confidence と動詞で言う形と混同しないこと。","type":"形+前"},{"ja":"住宅への需要","phrase":"demand ___ housing","answer":"for","wrong":["of","to","on","at","with"],"note":"需要は demand for。demand of は「～に要求する」の文脈で使う形。","type":"名+前"},{"ja":"情報へのアクセス","phrase":"access ___ information","answer":"to","wrong":["for","of","on","at","with"],"note":"access は名詞でも to を取る（access to information）。access for とは言わない。","type":"名+前"}];
+var CL = null;
+
+function openColloc(){
+  if(Rank.gameRemaining() <= 0){ if(typeof openAd === 'function') openAd('colloc'); return; }
+  showScreen('colloc');
+  renderIntro();
+}
+function renderIntro(){
+  CL = null;
+  closePop();
+  $('clProg').textContent = 'コロケーション当て';
+  $('clBody').innerHTML =
+    '<div class="fl-title">🔗 コロケーション当て</div>'
+    + '<p class="fl-note">1回15問・6択。日本語の意味を見て、直訳すると間違えやすい側の語を当ててね（例：大雨は strong rain ではなく heavy rain）。難関国立大の英作文レベルだよ。全問正解ならゲーム回数は減らないよ。</p>'
+    + '<button type="button" class="start-btn fl-start" id="clStart">スタート（15問）</button>';
+  $('clStart').addEventListener('click', function(){
+    if(Rank.gameRemaining() <= 0){ if(typeof openAd === 'function') openAd('colloc'); return; }
+    startRound();
+  });
+}
+function startRound(){
+  var q = shuffle(CL_DATA.slice()).slice(0, ROUND_N);
+  CL = { queue: q, idx: 0, results: [], counted: false };
+  renderQ();
+}
+function renderQ(){
+  closePop();
+  var cur = CL.queue[CL.idx];
+  var answered = false;
+  $('clProg').textContent = '第 ' + (CL.idx + 1) + ' 問 / 全 ' + CL.queue.length + ' 問';
+  var opts = shuffle([cur.answer].concat(cur.wrong));
+  var btns = '';
+  opts.forEach(function(o){
+    btns += '<button type="button" class="pp-opt" data-cl="' + esc(o) + '">' + esc(o) + '</button>';
+  });
+  $('clBody').innerHTML =
+    '<div class="fl-qmeta"><span class="cl-type">' + esc(cur.type || '') + '</span><span>' + (CL.idx + 1) + ' / ' + CL.queue.length + ' 問目</span></div>'
+    + '<div class="pp-ja">' + esc(cur.ja) + '</div>'
+    + '<div class="fl-question pp-phrase">' + esc(cur.phrase) + '</div>'
+    + '<div class="fl-feedback" id="clFb"></div>'
+    + '<div class="cl-grid">' + btns + '</div>'
+    + '<button type="button" class="start-btn pp-next" id="clNext" style="display:none;">次へ</button>';
+  $('clBody').querySelectorAll('.pp-opt').forEach(function(b){
+    b.addEventListener('click', function(){
+      if(!CL || answered) return;
+      answered = true;
+      var picked = b.getAttribute('data-cl');
+      var ok = picked === cur.answer;
+      CL.results.push({ item: cur, picked: picked, ok: ok });
+      $('clBody').querySelectorAll('.pp-opt').forEach(function(x){
+        x.disabled = true;
+        if(x.getAttribute('data-cl') === cur.answer) x.classList.add('ok');
+        else if(x === b) x.classList.add('ng');
+      });
+      var fb = $('clFb');
+      fb.className = 'fl-feedback ' + (ok ? 'ok' : 'ng');
+      fb.textContent = ok ? '○ 正解！' : '× 正解は ' + cur.answer;
+      $('clNext').style.display = '';
+      showPop(cur, ok);
+    });
+  });
+  $('clNext').addEventListener('click', goNext);
+}
+function goNext(){
+  closePop();
+  CL.idx++;
+  if(CL.idx >= CL.queue.length) finish();
+  else renderQ();
+}
+function showPop(cur, ok){
+  closePop();
+  var filled = esc(cur.phrase).replace('___', '<b class="pp-ans">' + esc(cur.answer) + '</b>');
+  var lastQ = CL.idx >= CL.queue.length - 1;
+  var div = document.createElement('div');
+  div.className = 'pp-pop'; div.id = 'clPop';
+  div.innerHTML = '<div class="pp-pop-card">'
+    + '<div class="pp-pop-res ' + (ok ? 'ok' : 'ng') + '">' + (ok ? '○ 正解！' : '× 不正解') + '</div>'
+    + '<div class="pp-pop-en">' + filled + '</div>'
+    + '<div class="pp-pop-ja">' + esc(cur.ja) + '</div>'
+    + (cur.note ? '<div class="pp-pop-note">' + esc(cur.note) + '</div>' : '')
+    + '<div class="pp-pop-btns"><button type="button" class="start-btn" id="clPopClose">閉じる</button>'
+    + '<button type="button" class="start-btn" id="clPopNext">' + (lastQ ? '結果を見る' : '次へ') + '</button></div>'
+    + '</div>';
+  document.body.appendChild(div);
+  $('clPopClose').addEventListener('click', closePop);
+  $('clPopNext').addEventListener('click', goNext);
+  div.addEventListener('click', function(e){ if(e.target === div) closePop(); });
+}
+function closePop(){ var p = $('clPop'); if(p && p.parentNode) p.parentNode.removeChild(p); }
+function finish(){
+  closePop();
+  var res = CL.results;
+  var correct = 0;
+  res.forEach(function(r){ if(r.ok) correct++; });
+  var perfectAll = res.length === CL.queue.length && correct === res.length;
+  if(CL && !CL.counted){ if(!perfectAll) Rank.useGame(); CL.counted = true; updateDiagSummary(); }
+  var acc = res.length ? Math.round(correct / res.length * 100) : 0;
+  $('clProg').textContent = '結果';
+  var wrong = res.filter(function(r){ return !r.ok; });
+  var rows = '';
+  wrong.forEach(function(r){
+    var filled = esc(r.item.phrase).replace('___', '<b class="pp-ans">' + esc(r.item.answer) + '</b>');
+    rows += '<div class="pp-rev-row"><div class="pp-rev-ph">' + filled + '</div>'
+      + '<div class="pp-rev-ja">' + esc(r.item.ja) + '</div>'
+      + '<div class="pp-rev-pick">あなたの答え: ' + esc(r.picked) + ' → 正解: ' + esc(r.item.answer) + '</div>'
+      + (r.item.note ? '<div class="pp-pop-note">' + esc(r.item.note) + '</div>' : '') + '</div>';
+  });
+  $('clBody').innerHTML =
+    '<div class="fl-title">結果</div>'
+    + '<div class="fl-stats">'
+    + '<div class="fl-stat"><div class="lb">正答率</div><div class="vl">' + acc + '%</div></div>'
+    + '<div class="fl-stat"><div class="lb">正解</div><div class="vl">' + correct + ' / ' + res.length + ' 問</div></div>'
+    + '</div>'
+    + (wrong.length ? '<div class="pp-rev-title">間違えた問題（復習）</div>' + rows
+                    : '<p class="fl-note">全問正解！すごい！' + (perfectAll ? '満点なのでゲーム回数は減らないよ' : '') + '</p>')
+    + '<div class="fl-rbtns"><button type="button" class="start-btn" id="clRetry">もう一度</button>'
+    + '<button type="button" class="start-btn" id="clBack">ホームに戻る</button></div>';
+  try{
+    if(typeof Act !== 'undefined' && Act.post) Act.post('colloc', res.length, correct, 'コロケーション当て');
+    if(typeof studyGrow === 'function') studyGrow(res.length);
+  }catch(e){}
+  CL = null;
+  $('clRetry').addEventListener('click', function(){
+    if(Rank.gameRemaining() <= 0){ if(typeof openAd === 'function') openAd('colloc'); return; }
+    startRound();
+  });
+  $('clBack').addEventListener('click', function(){ showScreen('settings'); });
+}
+window.__colloc = { DATA: CL_DATA, ROUND_N: ROUND_N, state: function(){ return CL; }, open: openColloc };
+var btn = $('collocBtn'); if(btn) btn.addEventListener('click', openColloc);
+var close = $('clClose'); if(close) close.addEventListener('click', function(){
+  /* 途中でやめたら回数は消費しない */
+  CL = null; closePop(); showScreen('settings');
+});
 })();
 
 /* ================= ドパガキ卒業ゲーム =================
