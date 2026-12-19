@@ -2245,6 +2245,25 @@
     border:1px solid var(--border); border-radius:999px; padding:2px 8px; white-space:nowrap;
     max-width:9em; overflow:hidden; text-overflow:ellipsis;}
   .search-more{margin:8px 0 0; font-size:.78rem; color:var(--text-sub); line-height:1.6;}
+  /* お気に入りの参考書3枠（ユーティリティ行の真下、同じ見た目・大きさ） */
+  .fav-row{margin-top:-8px; margin-bottom:8px;}
+  .fav-row .fav-btn{-webkit-touch-callout:none; -webkit-user-select:none; user-select:none; touch-action:pan-y; gap:4px; padding:6px 2px; font-size:.75rem;}
+  .fav-row .fav-btn .fav-name{min-width:0; overflow:hidden; text-overflow:ellipsis;}
+  .fav-row .fav-btn.fav-empty{color:var(--text-sub); border-style:dashed;}
+  .fav-row .fav-btn.fav-current{border-color:var(--accent); color:var(--accent);}
+  .fav-note{margin:0 0 16px; font-size:.72rem; line-height:1.5; color:var(--text-sub); text-align:left;}
+  /* お気に入り設定ピッカー（大ジャンル→本の2段階） */
+  .fav-pick-step{margin:0 0 8px; font-size:.78rem; font-weight:700; color:var(--text-sub);}
+  .fav-pick-grid{display:flex; flex-wrap:wrap; gap:8px;}
+  .fav-pick-btn{flex:1 1 30%; min-width:0; min-height:44px; padding:8px 4px; font-size:.9rem;
+    font-family:var(--font-sans); font-weight:700; color:var(--text-main);
+    border:1px solid var(--border); border-radius:var(--radius-sm);
+    background:var(--bg); cursor:pointer; overflow-wrap:anywhere;}
+  .fav-pick-btn:active{opacity:.8;}
+  .fav-pick-btn.fav-pick-current{border-color:var(--accent); color:var(--accent);}
+  .fav-pick-actions{display:flex; gap:8px; margin-top:16px;}
+  .fav-pick-actions .tips-close-btn{flex:1; margin-top:0;}
+  .fav-pick-clear{color:#e5484d;}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -2380,6 +2399,13 @@
       <button type="button" class="tips-open-btn" id="updOpenBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 11 13-5v12L4 13Z"/><path d="M7 13.5V18a1.8 1.8 0 0 0 3.6 0v-3.2"/></svg> 更新履歴</button>
       <a class="xlink-btn" data-extlink="単語バトル" href="https://taronaogalaxy002-gif.github.io/tango-combat/" target="_blank" rel="noopener"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4l11 11M19 4L8 15"/><path d="M4 15l5 5M20 15l-5 5"/></svg> 単語バトル ↗</a>
     </div>
+
+    <div class="util-row fav-row" id="favRow" aria-label="お気に入りの参考書">
+      <button type="button" class="tips-open-btn fav-btn fav-empty" data-fav="0"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 4 2.3 4.9 5.2.7-3.8 3.7 1 5.2-4.7-2.6-4.7 2.6 1-5.2L4.5 9.6l5.2-.7Z"/></svg><span class="fav-name">お気に入り未設定</span></button>
+      <button type="button" class="tips-open-btn fav-btn fav-empty" data-fav="1"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 4 2.3 4.9 5.2.7-3.8 3.7 1 5.2-4.7-2.6-4.7 2.6 1-5.2L4.5 9.6l5.2-.7Z"/></svg><span class="fav-name">お気に入り未設定</span></button>
+      <button type="button" class="tips-open-btn fav-btn fav-empty" data-fav="2"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 4 2.3 4.9 5.2.7-3.8 3.7 1 5.2-4.7-2.6-4.7 2.6 1-5.2L4.5 9.6l5.2-.7Z"/></svg><span class="fav-name">お気に入り未設定</span></button>
+    </div>
+    <p class="fav-note">★ お気に入りの参考書：タップで設定／切替、長押しで再設定</p>
 
     <div class="panel">
       <h2 class="panel-title">単語帳</h2>
@@ -2871,6 +2897,21 @@
       <h3>更新履歴</h3>
       <div class="tips-body" id="updBody"></div>
       <button type="button" class="tips-close-btn" id="updCloseBtn">閉じる</button>
+    </div>
+  </div>
+
+  <div id="favOverlay" class="tips-overlay hide" role="dialog" aria-modal="true" aria-labelledby="favPickTitle">
+    <div class="tips-card">
+      <h3 id="favPickTitle">お気に入りの参考書を設定</h3>
+      <div class="tips-body">
+        <p class="fav-pick-step" id="favPickStep">① 大ジャンルをえらぶ</p>
+        <div class="fav-pick-grid" id="favPickGrid"></div>
+      </div>
+      <div class="fav-pick-actions">
+        <button type="button" class="tips-close-btn fav-pick-clear" id="favClearBtn" hidden>設定を解除</button>
+        <button type="button" class="tips-close-btn" id="favBackBtn" hidden>← ジャンルに戻る</button>
+        <button type="button" class="tips-close-btn" id="favCloseBtn">閉じる</button>
+      </div>
     </div>
   </div>
 
@@ -4253,6 +4294,7 @@ function applyBookChrome(list){
   if(pr){ pr.style.display = cb === 'kobun315' ? 'block' : 'none'; document.getElementById('priShowChk').checked = saved.showPri !== false; }
   document.title = `単語帳 — ${bookNm} 全${list.length.toLocaleString()}語`;
   document.querySelectorAll('#bookToggle .dir-btn').forEach(b=>b.classList.toggle('active', b.dataset.book === curBook));
+  if(typeof renderFavBooks === 'function') try{ renderFavBooks(); }catch(e){}
   if(window.BOOK_TABS && window.BOOK_TABS[curBook] && window.BOOK_TABS[curBook] !== curBookTab) applyBookTab(window.BOOK_TABS[curBook]);
   document.querySelectorAll('#directionToggle .dir-btn').forEach(b=>{
     if(cb === 'kobun' || cb === 'kobun315' || cb === 'gorogo') b.textContent = b.dataset.dir === 'ja-en' ? '現代語 → 古文' : '古文 → 現代語';
@@ -4397,6 +4439,160 @@ function addBookCaptions(){
   });
 }
 addBookCaptions();
+
+/* ================= お気に入りの参考書（3枠） =================
+   ユーティリティ行の真下に同じ見た目で3枠。未設定タップで
+   大ジャンル→本の2段階ピッカー、設定済みタップでその本へ切替
+   （既存 setBook）、設定済み長押しで再設定（解除含む）。
+   設定は saved.favBooks（長さ3の配列、未設定は null）で保存する。
+   同じ本を複数の枠に設定することもできる。 */
+const FAV_LONG_PRESS_MS = 550;
+function favBooks(){
+  if(!Array.isArray(saved.favBooks)) saved.favBooks = [null, null, null];
+  const valid = k => typeof k === 'string' && !!document.querySelector('#bookToggle .dir-btn[data-book="' + k + '"]:not(.weak-of)');
+  saved.favBooks = [0, 1, 2].map(i => valid(saved.favBooks[i]) ? saved.favBooks[i] : null);
+  return saved.favBooks;
+}
+function favBookName(key){
+  const b = document.querySelector('#bookToggle .dir-btn[data-book="' + key + '"] .bk-name');
+  if(b && b.textContent.trim()) return b.textContent.trim();
+  return (typeof ACT_BOOK_LABELS !== 'undefined' && ACT_BOOK_LABELS[key]) || key;
+}
+function renderFavBooks(){
+  const favs = favBooks();
+  document.querySelectorAll('#favRow .fav-btn').forEach(btn=>{
+    const key = favs[parseInt(btn.dataset.fav, 10)];
+    const nameEl = btn.querySelector('.fav-name');
+    if(key){
+      if(nameEl) nameEl.textContent = favBookName(key);
+      btn.classList.remove('fav-empty');
+      btn.classList.toggle('fav-current', key === curBook);
+      btn.setAttribute('aria-label', 'お気に入り：' + favBookName(key) + '（タップで切替、長押しで再設定）');
+      btn.title = favBookName(key) + '（長押しで再設定）';
+    }else{
+      if(nameEl) nameEl.textContent = 'お気に入り未設定';
+      btn.classList.add('fav-empty');
+      btn.classList.remove('fav-current');
+      btn.setAttribute('aria-label', 'お気に入り未設定（タップで設定）');
+      btn.title = 'タップでお気に入りの参考書を設定';
+    }
+  });
+}
+let favPickSlot = null;
+function favGenres(){
+  return Array.from(document.querySelectorAll('#bookTabs .book-tab'))
+    .filter(b => b.dataset.tab !== 'search')
+    .map(b => ({ tab: b.dataset.tab, label: b.textContent.trim() }));
+}
+function favBooksInGenre(tab){
+  return Array.from(document.querySelectorAll('#bookToggle .dir-btn:not(.weak-of)'))
+    .filter(b => (window.BOOK_TABS[b.dataset.book] || 'en-words') === tab)
+    .map(b => b.dataset.book);
+}
+function favPickShowGenres(){
+  const grid = document.getElementById('favPickGrid');
+  const step = document.getElementById('favPickStep');
+  const back = document.getElementById('favBackBtn');
+  if(step) step.textContent = '① 大ジャンルをえらぶ';
+  if(back) back.hidden = true;
+  if(!grid) return;
+  grid.textContent = '';
+  favGenres().forEach(g=>{
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'fav-pick-btn';
+    btn.dataset.genre = g.tab;
+    btn.textContent = g.label;
+    btn.addEventListener('click', ()=> favPickShowBooks(g.tab, g.label));
+    grid.appendChild(btn);
+  });
+}
+function favPickShowBooks(tab, label){
+  const grid = document.getElementById('favPickGrid');
+  const step = document.getElementById('favPickStep');
+  const back = document.getElementById('favBackBtn');
+  if(step) step.textContent = '② 本をえらぶ（' + label + '）';
+  if(back) back.hidden = false;
+  if(!grid) return;
+  grid.textContent = '';
+  const current = favPickSlot != null ? favBooks()[favPickSlot] : null;
+  favBooksInGenre(tab).forEach(key=>{
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'fav-pick-btn' + (key === current ? ' fav-pick-current' : '');
+    btn.dataset.book = key;
+    btn.textContent = favBookName(key);
+    btn.addEventListener('click', ()=> setFavBook(favPickSlot, key));
+    grid.appendChild(btn);
+  });
+}
+function openFavPicker(slot){
+  favPickSlot = slot;
+  const title = document.getElementById('favPickTitle');
+  if(title) title.textContent = 'お気に入りの参考書を設定（' + (slot + 1) + '枠目）';
+  const clear = document.getElementById('favClearBtn');
+  if(clear) clear.hidden = !favBooks()[slot];
+  favPickShowGenres();
+  const ov = document.getElementById('favOverlay');
+  if(ov) ov.classList.remove('hide');
+}
+function closeFavPicker(){
+  const ov = document.getElementById('favOverlay');
+  if(ov) ov.classList.add('hide');
+  favPickSlot = null;
+}
+function setFavBook(slot, key){
+  if(slot == null || slot < 0 || slot > 2) return;
+  const favs = favBooks();
+  favs[slot] = key || null;
+  saved.favBooks = favs;
+  persist();
+  renderFavBooks();
+  closeFavPicker();
+}
+document.querySelectorAll('#favRow .fav-btn').forEach(btn=>{
+  const slot = parseInt(btn.dataset.fav, 10);
+  let pressTimer = null;
+  let longPressed = false;
+  let startX = 0, startY = 0;
+  const cancelPress = ()=>{ if(pressTimer){ clearTimeout(pressTimer); pressTimer = null; } };
+  btn.addEventListener('pointerdown', e=>{
+    longPressed = false;
+    startX = e.clientX; startY = e.clientY;
+    cancelPress();
+    if(!favBooks()[slot]) return; /* 未設定はタップで設定を開く */
+    pressTimer = setTimeout(()=>{
+      pressTimer = null;
+      longPressed = true;
+      if(navigator.vibrate) try{ navigator.vibrate(15); }catch(err){}
+      openFavPicker(slot);
+    }, FAV_LONG_PRESS_MS);
+  });
+  btn.addEventListener('pointermove', e=>{
+    if(Math.abs(e.clientX - startX) > 10 || Math.abs(e.clientY - startY) > 10) cancelPress();
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(evName => btn.addEventListener(evName, cancelPress));
+  btn.addEventListener('contextmenu', e=>{ if(favBooks()[slot]) e.preventDefault(); });
+  btn.addEventListener('click', ()=>{
+    if(longPressed){ longPressed = false; return; } /* 長押し直後のクリックで切替しない */
+    const key = favBooks()[slot];
+    if(!key){ openFavPicker(slot); return; }
+    if(key !== curBook) setBook(key);
+    renderFavBooks();
+  });
+});
+(function(){
+  const ov = document.getElementById('favOverlay');
+  const closeBtn = document.getElementById('favCloseBtn');
+  const backBtn = document.getElementById('favBackBtn');
+  const clearBtn = document.getElementById('favClearBtn');
+  if(closeBtn) closeBtn.addEventListener('click', closeFavPicker);
+  if(backBtn) backBtn.addEventListener('click', favPickShowGenres);
+  if(clearBtn) clearBtn.addEventListener('click', ()=> setFavBook(favPickSlot, null));
+  if(ov) ov.addEventListener('click', e=>{ if(e.target.id === 'favOverlay') closeFavPicker(); });
+})();
+renderFavBooks();
+window.__favBooks = { get: favBooks, render: renderFavBooks, open: openFavPicker, set: setFavBook, LONG_PRESS_MS: FAV_LONG_PRESS_MS };
 
 /* ================= 全本横断ワード検索 =================
    検索結果は仮想ブック 'search' として扱う。語は _src/_sid 付きなので
@@ -5081,7 +5277,7 @@ document.getElementById('helpOverlay').addEventListener('click', (e)=>{ if(e.tar
      右   … UI程度の変更・小さな修正
    例: v3.5.1 → 新ゲーム追加で v3.6.0、次にUI修正で v3.6.1。
    リリース時は APP_VERSION と version.json の両方を上げること。 */
-var APP_VERSION = '3.7.3';
+var APP_VERSION = '3.7.4';
 function compareVersion(a, b){
   var pa = String(a == null ? '' : a).replace(/^v/i, '').split('.');
   var pb = String(b == null ? '' : b).replace(/^v/i, '').split('.');
@@ -5162,7 +5358,7 @@ function checkAppVersion(force){
 window.__appVersion = { version: APP_VERSION, compare: compareVersion, check: checkAppVersion };
 
 const UPDATES = [
-  {date:'2026-12-20', items:['化学の色当ての選択肢ボタンの内側の余白を整えました（v3.7.3）。色見本と色名の位置がボタンの文字数でばらついていたのを、左端に揃えて縦の列でも一直線に並ぶようにしました','文字の見た目を整えました（v3.7.2）。文字の大きさ5段階はホーム画面も含めて今まで通り効きますが、大きさを変えたときに一部の文字だけ伸び方が違ってバランスが崩れていたのと、ボタンの行間・折り返しが前と変わっていたのを、従来の見た目に戻しました。育成の木の文字も同じです','化学の色当ての解説に例外の一覧を足しました（v3.7.2）。「水酸化物は白色が基本」「硫化物は黒色が基本」のような一般則がある問題では、例外を全部名前と色で列挙します（炎色反応・ハロゲン化銀・クロム酸塩・水溶液のイオン・気体・金属単体なども同じ扱いです）']},
+  {date:'2026-12-20', items:['ホーム画面に「お気に入りの参考書」3枠を追加しました（v3.7.4）。覚え方のコツ・更新履歴・単語バトルの真下に同じ大きさで並びます。未設定の枠をタップすると大ジャンル→本の順に選んで設定でき、設定済みの枠はタップでその単語帳に一気に切り替わります。再設定は長押し（解除も選べます）。設定は保存され、同じ本を複数の枠に入れることもできます','化学の色当ての選択肢ボタンの内側の余白を整えました（v3.7.3）。色見本と色名の位置がボタンの文字数でばらついていたのを、左端に揃えて縦の列でも一直線に並ぶようにしました','文字の見た目を整えました（v3.7.2）。文字の大きさ5段階はホーム画面も含めて今まで通り効きますが、大きさを変えたときに一部の文字だけ伸び方が違ってバランスが崩れていたのと、ボタンの行間・折り返しが前と変わっていたのを、従来の見た目に戻しました。育成の木の文字も同じです','化学の色当ての解説に例外の一覧を足しました（v3.7.2）。「水酸化物は白色が基本」「硫化物は黒色が基本」のような一般則がある問題では、例外を全部名前と色で列挙します（炎色反応・ハロゲン化銀・クロム酸塩・水溶液のイオン・気体・金属単体なども同じ扱いです）']},
   {date:'2026-12-19', items:['化学の色当ての選択肢を、前置詞穴埋めと同じ方式にしました（v3.7.1）。問題ごとに変わる6択ではなく、答えになりうる43色が常に同じ順序（無色・白・灰・黒→赤→橙→黄→緑→青→紫→桃→褐色）で全部表示されます。色の場所を覚えれば速く選べます。別解も正解になる採点は今まで通りです','苦手に付けた語が前半に出やすくなる出題順にしました（v3.7.0）。「覚えた」語は対象外で、語数の表示は選択した数のままです','文字の大きさを5段階（小・やや小・標準・やや大・大）で選べるようにしました。ホームのテーマの下で切り替えられ、設定は保存されます','全本横断検索を追加しました。「検索」タブから全部の単語帳をまとめて探せます（空白で区切るとOR検索）。初回は全本を読み込むため少し時間がかかることがあります','漢文に連語・句形50件と重要語50件を追加し、全289件（11分野）になりました。追加分にも読み付箋が効きます','新しいゲーム「化学の色当て」を追加しました（1回15問・6択、全115問）。炎色反応・沈殿・溶液やイオン・錯イオン・指示薬・気体・単体や化合物の色を、色見本付きの選択肢で当てます。表記ゆれのある色は別解も正解になり、解説で本命と別解を示します。全問正解ならゲーム回数は減らず、学習量にも数えられます']},
   {date:'2026-12-19', items:['テストモードと解説画面の見やすさを改善し、単語データの修正とバグ修正を行いました（v3.6.1）。苦手単語ブックで「覚えた」が元の単語帳と連動するようになり、語彙力診断を途中でやめた分も学習量に数えられます']},
   {date:'2026-12-18', items:['新しいゲーム「コロケーション当て」を追加しました（1回15問・6択）。日本語の意味を見て、heavy rain の heavy のように直訳すると間違えやすい側を当てます。難関国立大の英作文レベルで、簡単なイディオムや基礎レベルは入れていません。解答後には、なぜその組み合わせかの解説が出ます','アプリのバージョン表示と更新案内を追加しました。ホーム上部の「単語帳」の上に現在のバージョン（v3.6.0）が出ます。新しいバージョンが公開されているときは、ホーム画面で再読み込みのやり方つきでお知らせします（ゲームやカードの途中では出ません）。バージョンの付け方は、新しい単語帳・ゲームの追加で真ん中の数字、UI程度の変更で右の数字、ジャンル変更や大規模な変更で左の数字が増えます','広告画面に「残り回数がありません。広告を見て復活できます」と表示するようにしました','漢文・古文・重要古文単語315・現代文のカード表面で、「漢字（ひらがな）」の読みの部分を黄色い付箋で隠すようにしました。付箋をタップすると剥がれて読みが見え、もう一度タップで戻ります（カードはめくれません）。クイズでも出題面の読みは付箋で隠れていて、タップで確認できます。裏面・一覧・選択肢・解答表示は今まで通りです','IT用語帳を種類別のジャンルに分け直しました。大ジャンルは「プロトコル（〜P＝protocol）／形式・フォーマット／仕組み・技術／概念・考え方／固有名詞／機能・操作」の6つで、その下に小ジャンル（プロトコル＞Web通信、固有名詞＞AIモデルなど）があります。出題範囲は大ジャンルごとでも小ジャンルごとでも選べます。あわせてHTTP・TCP・IP・UDP・SMTP・FTP・HTML・CSS・JavaScript・URL・JSON・CPU・GPU・メモリ・OS・サーバー・クライアント・データベース・SQLの19語を追加して全99語になりました']},
