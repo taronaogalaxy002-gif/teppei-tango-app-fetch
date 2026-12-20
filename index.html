@@ -2264,6 +2264,26 @@
   .fav-pick-actions{display:flex; gap:8px; margin-top:16px;}
   .fav-pick-actions .tips-close-btn{flex:1; margin-top:0;}
   .fav-pick-clear{color:#e5484d;}
+  /* 類義語・反対語バッジの見やすさ（2026-12-20、漢文追加に合わせて全ブック共通）
+     中央寄せをやめて左端を揃え、ラベル幅を固定して類義/反対のバッジ開始位置を
+     一直線に。ラベル色はバッジ色と対応させ、色+記号+文字で区別できるようにする。 */
+  .related-area:has(>.related-syn,>.related-ant){border-top:1px solid var(--border); padding-top:16px;}
+  .related-row.related-syn,.related-row.related-ant,
+  .lst-badges.lst-syn,.lst-badges.lst-ant{
+    flex-wrap:nowrap; justify-content:flex-start; gap:8px; width:100%; box-sizing:border-box;}
+  .lst-badges.lst-syn,.lst-badges.lst-ant{margin-top:8px;}
+  .related-label-syn,.related-label-ant{
+    flex:0 0 4.5em; font-size:.8125rem; font-weight:800; line-height:1.5; padding-top:6px;}
+  .related-label-syn{color:var(--badge-syn-text);}
+  .related-label-ant{color:var(--badge-ant-text);}
+  .related-syn .badges,.related-ant .badges,.lst-syn .badges,.lst-ant .badges{
+    flex:1 1 auto; min-width:0; justify-content:flex-start; gap:8px;}
+  .related-syn .badge-group,.related-ant .badge-group,
+  .lst-syn .badge-group,.lst-ant .badge-group{justify-content:flex-start; gap:8px;}
+  .badge-syn,.badge-ant,#screen-quiz .badge-syn,#screen-quiz .badge-ant{
+    font-size:.9375rem; line-height:1.45; font-weight:700; padding:6px 8px;
+    max-width:100%; box-sizing:border-box; text-align:left; overflow-wrap:anywhere;}
+  #screen-quiz .related-label-syn,#screen-quiz .related-label-ant{padding-top:6px;}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -5277,7 +5297,7 @@ document.getElementById('helpOverlay').addEventListener('click', (e)=>{ if(e.tar
      右   … UI程度の変更・小さな修正
    例: v3.5.1 → 新ゲーム追加で v3.6.0、次にUI修正で v3.6.1。
    リリース時は APP_VERSION と version.json の両方を上げること。 */
-var APP_VERSION = '3.7.5';
+var APP_VERSION = '3.7.6';
 function compareVersion(a, b){
   var pa = String(a == null ? '' : a).replace(/^v/i, '').split('.');
   var pb = String(b == null ? '' : b).replace(/^v/i, '').split('.');
@@ -5358,7 +5378,7 @@ function checkAppVersion(force){
 window.__appVersion = { version: APP_VERSION, compare: compareVersion, check: checkAppVersion };
 
 const UPDATES = [
-  {date:'2026-12-20', items:['漢文（範囲6基本句法〜8漢文常識を除く228件）に類義語・反対語を追加しました（v3.7.5）。カード裏と一覧の詳細に、他の単語帳と同じバッジで表示されます']},
+  {date:'2026-12-20', items:['類義語・反対語のバッジを見やすくしました（v3.7.6）。カード裏・一覧の詳細・クイズの解答で、中央寄せだったバッジを左端に揃え、文字を一段大きくしました。「= 類義語」「↔ 反対語」のラベルもバッジと同じ色になり、類義と反対が色と記号の両方で区別できます。漢文だけでなく、類義語・反対語のある単語帳すべてに効きます','漢文（範囲6基本句法〜8漢文常識を除く228件）に類義語・反対語を追加しました（v3.7.5）。カード裏と一覧の詳細に、他の単語帳と同じバッジで表示されます']},
   {date:'2026-12-20', items:['ホーム画面に「お気に入りの参考書」3枠を追加しました（v3.7.4）。覚え方のコツ・更新履歴・単語バトルの真下に同じ大きさで並びます。未設定の枠をタップすると大ジャンル→本の順に選んで設定でき、設定済みの枠はタップでその単語帳に一気に切り替わります。再設定は長押し（解除も選べます）。設定は保存され、同じ本を複数の枠に入れることもできます','化学の色当ての選択肢ボタンの内側の余白を整えました（v3.7.3）。色見本と色名の位置がボタンの文字数でばらついていたのを、左端に揃えて縦の列でも一直線に並ぶようにしました','文字の見た目を整えました（v3.7.2）。文字の大きさ5段階はホーム画面も含めて今まで通り効きますが、大きさを変えたときに一部の文字だけ伸び方が違ってバランスが崩れていたのと、ボタンの行間・折り返しが前と変わっていたのを、従来の見た目に戻しました。育成の木の文字も同じです','化学の色当ての解説に例外の一覧を足しました（v3.7.2）。「水酸化物は白色が基本」「硫化物は黒色が基本」のような一般則がある問題では、例外を全部名前と色で列挙します（炎色反応・ハロゲン化銀・クロム酸塩・水溶液のイオン・気体・金属単体なども同じ扱いです）']},
   {date:'2026-12-19', items:['化学の色当ての選択肢を、前置詞穴埋めと同じ方式にしました（v3.7.1）。問題ごとに変わる6択ではなく、答えになりうる43色が常に同じ順序（無色・白・灰・黒→赤→橙→黄→緑→青→紫→桃→褐色）で全部表示されます。色の場所を覚えれば速く選べます。別解も正解になる採点は今まで通りです','苦手に付けた語が前半に出やすくなる出題順にしました（v3.7.0）。「覚えた」語は対象外で、語数の表示は選択した数のままです','文字の大きさを5段階（小・やや小・標準・やや大・大）で選べるようにしました。ホームのテーマの下で切り替えられ、設定は保存されます','全本横断検索を追加しました。「検索」タブから全部の単語帳をまとめて探せます（空白で区切るとOR検索）。初回は全本を読み込むため少し時間がかかることがあります','漢文に連語・句形50件と重要語50件を追加し、全289件（11分野）になりました。追加分にも読み付箋が効きます','新しいゲーム「化学の色当て」を追加しました（1回15問・6択、全115問）。炎色反応・沈殿・溶液やイオン・錯イオン・指示薬・気体・単体や化合物の色を、色見本付きの選択肢で当てます。表記ゆれのある色は別解も正解になり、解説で本命と別解を示します。全問正解ならゲーム回数は減らず、学習量にも数えられます']},
   {date:'2026-12-19', items:['テストモードと解説画面の見やすさを改善し、単語データの修正とバグ修正を行いました（v3.6.1）。苦手単語ブックで「覚えた」が元の単語帳と連動するようになり、語彙力診断を途中でやめた分も学習量に数えられます']},
@@ -7806,10 +7826,10 @@ function renderCard(){
   const related = document.getElementById('relatedArea');
   let html = '';
   if(word.syn){
-    html += `<div class="related-row"><span class="related-label">= 類義語</span><div class="badges">${badgeGroupsHtml(word.syn, 'badge-syn')}</div></div>`;
+    html += `<div class="related-row related-syn"><span class="related-label related-label-syn">= 類義語</span><div class="badges">${badgeGroupsHtml(word.syn, 'badge-syn')}</div></div>`;
   }
   if(word.ant){
-    html += `<div class="related-row"><span class="related-label">↔ 反対語</span><div class="badges">${badgeGroupsHtml(word.ant, 'badge-ant')}</div></div>`;
+    html += `<div class="related-row related-ant"><span class="related-label related-label-ant">↔ 反対語</span><div class="badges">${badgeGroupsHtml(word.ant, 'badge-ant')}</div></div>`;
   }
   html += suppFoldHtml(word);
   html += dragonExplHtml(word);
@@ -8112,10 +8132,10 @@ function finishQuizQuestion(pickedBtn){
     if(word.ex) html += `<div class="ex-phrase"><span class="ex-tag">例文</span>${escA(word.ex)}${word.exj ? `<span class="ex-trans">${escA(word.exj)}</span>` : ''}</div>`;
   }
   if(word.syn){
-    html += `<div class="related-row"><span class="related-label">= 類義語</span><div class="badges">${badgeGroupsHtml(word.syn, 'badge-syn')}</div></div>`;
+    html += `<div class="related-row related-syn"><span class="related-label related-label-syn">= 類義語</span><div class="badges">${badgeGroupsHtml(word.syn, 'badge-syn')}</div></div>`;
   }
   if(word.ant){
-    html += `<div class="related-row"><span class="related-label">↔ 反対語</span><div class="badges">${badgeGroupsHtml(word.ant, 'badge-ant')}</div></div>`;
+    html += `<div class="related-row related-ant"><span class="related-label related-label-ant">↔ 反対語</span><div class="badges">${badgeGroupsHtml(word.ant, 'badge-ant')}</div></div>`;
   }
   html += idiomRowHtml(word);
   html += notesRowHtml(word);
@@ -11281,8 +11301,8 @@ function detailHtml(w){
   if(w.core && isKobun315) extra += '<div class="lst-ex ex-core"><span class="ex-tag">コアイメージ</span>' + semiHtml(w.core) + '</div>';
   if((curBook === 'target1000' || w._src === 'target1000') && typeof prepTermsHtmlForPhrase === 'function') extra += prepTermsHtmlForPhrase(w.en).replace(/class="ex-core prep-term"/g, 'class="lst-ex ex-core prep-term"');
   if(curBook === 'coffee' && w.why) extra += '<div class="lst-ex ex-etym">💡 なぜこの味？ ' + escA(w.why) + '</div>';
-  if(w.syn) extra += '<div class="lst-badges"><span class="related-label">= 類義語</span><div class="badges">' + badgeGroupsHtml(w.syn, 'badge-syn') + '</div></div>';
-  if(w.ant) extra += '<div class="lst-badges"><span class="related-label">↔ 反対語</span><div class="badges">' + badgeGroupsHtml(w.ant, 'badge-ant') + '</div></div>';
+  if(w.syn) extra += '<div class="lst-badges lst-syn"><span class="related-label related-label-syn">= 類義語</span><div class="badges">' + badgeGroupsHtml(w.syn, 'badge-syn') + '</div></div>';
+  if(w.ant) extra += '<div class="lst-badges lst-ant"><span class="related-label related-label-ant">↔ 反対語</span><div class="badges">' + badgeGroupsHtml(w.ant, 'badge-ant') + '</div></div>';
   extra += idiomRowHtml(w, true);
   extra += notesRowHtml(w, true);
   if(typeof dragonExplHtml === 'function') extra += dragonExplHtml(w, true);
