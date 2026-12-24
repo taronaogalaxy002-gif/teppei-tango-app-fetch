@@ -791,6 +791,22 @@
     display:flex; align-items:center; justify-content:center;
     font-size:.85rem; font-weight:800; color:var(--text-main);
   }
+  /* 保留ランプ（パチンコ風）: 次に出る保留4問分。消灯=暗い丸、
+     間違えた問題（1〜7日前）が来ると赤、覚えた語が来ると青く光る */
+  .hold-lamps{display:flex; gap:5px; align-items:center; flex:0 0 auto;
+    padding:7px 9px; background:var(--bg-elevated); border:1px solid var(--border); border-radius:20px;}
+  .hold-lamp{width:12px; height:12px; border-radius:50%; flex:0 0 auto;
+    background:radial-gradient(circle at 35% 35%, #565d68, #2e333b 70%);
+    box-shadow:inset 0 1px 2px rgba(0,0,0,.65), inset 0 -1px 1px rgba(255,255,255,.12);
+    transition:background .2s ease, box-shadow .2s ease;}
+  .hold-lamp.red{background:radial-gradient(circle at 35% 35%, #ffd2cc, #ff3524 52%, #b3001b);
+    box-shadow:0 0 8px 2px rgba(255,53,36,.8), 0 0 18px 5px rgba(255,53,36,.38), inset 0 1px 2px rgba(255,255,255,.55);
+    animation:holdLampPulse .9s ease-in-out infinite alternate;}
+  .hold-lamp.blue{background:radial-gradient(circle at 35% 35%, #d6ecff, #2f8bff 52%, #0047b3);
+    box-shadow:0 0 8px 2px rgba(47,139,255,.8), 0 0 18px 5px rgba(47,139,255,.38), inset 0 1px 2px rgba(255,255,255,.55);
+    animation:holdLampPulse .9s ease-in-out infinite alternate;}
+  @keyframes holdLampPulse{from{filter:brightness(.92);} to{filter:brightness(1.18);}}
+  @media (prefers-reduced-motion: reduce){.hold-lamp.red,.hold-lamp.blue{animation:none;}}
   .quiz-body{display:flex; flex-direction:column; flex:1; min-height:0;}
   .quiz-timer{text-align:center; font-size:.75rem; color:var(--text-sub); font-weight:700; margin-bottom:6px;}
   .quiz-question{
@@ -2678,6 +2694,7 @@
       <button type="button" class="icon-btn" id="quizCloseBtn">✕ 終了</button>
       <div class="quiz-ring" id="quizRing"><span id="quizCorrectCount">0</span></div>
       <div class="progress" id="quizProgressText">0 / 0</div>
+      <div class="hold-lamps" id="quizHoldLamps" role="img" aria-label="保留ランプ"><span class="hold-lamp"></span><span class="hold-lamp"></span><span class="hold-lamp"></span><span class="hold-lamp"></span></div>
     </header>
 
     <div class="quiz-actions"><button type="button" class="speak-btn" id="speakBtnQuiz"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3.5L12 18V6L7.5 10Z"/><path d="M15.5 9.5a3.6 3.6 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg> 発音</button><button type="button" class="learned-btn" id="learnedBtnQuiz" aria-pressed="false"><span>✓ 覚えた</span><span class="btn-sub">出題率 半分</span></button><button type="button" class="learned-btn weak-btn" id="weakBtnQuiz" aria-pressed="false">⚠ 苦手</button></div>
@@ -4252,17 +4269,26 @@ function updateWeakBtns(){
     if(b){ b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
   });
 }
-/* ================= 間違えた日付と復習優先出題（テストモード） =================
+/* ================= 間違えた日付と抽選出題（テストモード） =================
    テストモードで間違えた問題は、最後に間違えた日付（端末ローカル日付）を
    saved.wrongDates[本キー][語id] = 'YYYY-MM-DD' に記録する。ID体系は
    覚えた/苦手と同じ（苦手ブック等では _src/_sid で元ブックに解決）。
-   正解しても記録は消さない。1〜7日前（前日・前々日・1週間前）に間違えた
-   問題は復習対象としてテストの最初の方に確実に出し、4問に1回は復習対象で
-   ない問題を混ぜる。当日間違えた分は同日中は対象にしない（翌日から）。
-   8日以上前の記録は無効として掃除する。
-   優先順位: 復習対象は「覚えた語の後半回し」より優先する（後半組に回った
-   語でも復習対象なら前へ出す）。復習対象でない語は従来の並び（苦手の
-   前倒し・覚えたの後半回し含む）のまま。カード学習の並びには効かせない。
+   正解しても記録は消さない。当日間違えた分は同日中は通常扱い（翌日から
+   対象）。8日以上前の記録は無効として掃除する。
+   出題はデッキを最初に並べ替えるのではなく、次の問題へ進むたびに残り
+   問題から1問を抽選する。間違えた日からの経過日数で確率が変わる:
+     1・2・3・7日前（前日・前々日・3日前・1週間前）: 抽選の3/4でこの
+       グループから選ぶ（優先出題）
+     4・5・6日前: 抽選の1/100でしか選ばれない（逆に最後の方へ回る。
+       他のグループが尽きたら最後に出る）
+     それ以外（記録なし・当日・8日以上前）: 通常扱いで残りの確率
+   グループが欠けているときの確率の配り直しは drawNextQuestion 参照。
+   グループ内では残りの並び順（昇順/逆順/シャッフル＋苦手の前倒し＋
+   覚えた語の後半回し）で一番前の語を選ぶので、既存仕様はそのまま効く。
+   優先順位: 抽選のグループ分けが最優先で、覚えた語でも1〜3・7日前に
+   間違えていれば優先グループに入る。保留ランプは抽選済みの次の4問を
+   示し、間違えた問題（1〜7日前）が来ると赤、覚えた語が来ると青く光る
+   （両方当てはまるときは赤優先）。カード学習の並びには効かせない。
    ゲーム系（前置詞・コロケーション・暗算・色当て・語彙力診断等）は対象外:
    既存の語ID体系を持たない（生成問題・適応出題）ため。 */
 function localDateStr(d){
@@ -4301,33 +4327,74 @@ function recordWrongDate(w, todayStr){
   saved.wrongDates[o[0]][o[1]] = todayStr || localDateStr();
   persist();
 }
-function isReviewTarget(w, todayStr){
-  if(!w) return false;
+/* 最後に間違えた日から今日までの日数。記録なし・壊れた値は null */
+function wrongDiffDays(w, todayStr){
+  if(!w) return null;
   const o = weakOrigin(w);
   const rec = saved.wrongDates && saved.wrongDates[o[0]];
-  const diff = rec ? dateDiffDays(rec[o[1]], todayStr || localDateStr()) : null;
+  return rec ? dateDiffDays(rec[o[1]], todayStr || localDateStr()) : null;
+}
+/* 1〜7日前に間違えた問題か（保留ランプの赤判定にも使う） */
+function isReviewTarget(w, todayStr){
+  const diff = wrongDiffDays(w, todayStr);
   return diff !== null && diff >= 1 && diff <= 7;
 }
-/* 復習対象を3問、非対象を1問の割合で先頭から並べる。復習対象が尽きたら
-   残りは従来の並びのまま。非対象が尽きたら復習対象をそのまま続ける。 */
-function applyReviewOrder(deck, todayStr){
+/* 抽選グループ: 'hot'=1・2・3・7日前（確率3/4）、'cold'=4・5・6日前
+   （確率1/100で最後の方へ）、'normal'=それ以外（当日・記録なし含む） */
+function reviewGroup(w, todayStr){
+  const diff = wrongDiffDays(w, todayStr);
+  if(diff === 1 || diff === 2 || diff === 3 || diff === 7) return 'hot';
+  if(diff === 4 || diff === 5 || diff === 6) return 'cold';
+  return 'normal';
+}
+/* 残り問題 remaining（並び順つき）から次の1問を抽選して取り除き、返す。
+   確率: hot/normal/cold が全部あれば 3/4・24/100・1/100。
+   cold がなければ hot 3/4・normal 1/4。hot がなければ cold 1/100・
+   normal 99/100。normal がなければ hot 99/100・cold 1/100（cold は
+   最後まで残りにくい）。1グループだけならそこから確実に出る。 */
+function drawNextQuestion(remaining, todayStr, rand){
+  if(!remaining || !remaining.length) return null;
   todayStr = todayStr || localDateStr();
-  pruneWrongDates(todayStr);
-  const review = [], rest = [];
-  deck.forEach(w => { (isReviewTarget(w, todayStr) ? review : rest).push(w); });
-  if(!review.length) return deck.slice();
-  const out = [];
-  let ri = 0, ni = 0;
-  while(ri < review.length){
-    for(let k = 0; k < 3 && ri < review.length; k++) out.push(review[ri++]);
-    if(ni < rest.length) out.push(rest[ni++]);
-  }
-  while(ni < rest.length) out.push(rest[ni++]);
-  return out;
+  rand = rand || Math.random;
+  const groups = {hot: [], cold: [], normal: []};
+  remaining.forEach((w, i) => groups[reviewGroup(w, todayStr)].push(i));
+  const hasH = groups.hot.length > 0, hasC = groups.cold.length > 0, hasN = groups.normal.length > 0;
+  let pHot = 0, pCold = 0;
+  if(hasH && hasN && hasC){ pHot = 3/4; pCold = 1/100; }
+  else if(hasH && hasN){ pHot = 3/4; }
+  else if(hasH && hasC){ pHot = 99/100; pCold = 1/100; }
+  else if(hasN && hasC){ pCold = 1/100; }
+  else if(hasH){ pHot = 1; }
+  else if(hasC){ pCold = 1; }
+  const r = rand();
+  let pick = null;
+  if(r < pHot) pick = groups.hot[0];
+  else if(r < pHot + pCold) pick = groups.cold[0];
+  else if(hasN) pick = groups.normal[0];
+  else pick = hasH ? groups.hot[0] : groups.cold[0];
+  return remaining.splice(pick, 1)[0];
+}
+/* 保留ランプの色: 間違えた問題（1〜7日前）=赤、覚えた語=青、それ以外=消灯 */
+function holdLampState(w, todayStr){
+  if(!w) return 'off';
+  if(isReviewTarget(w, todayStr)) return 'red';
+  if(isLearned(w)) return 'blue';
+  return 'off';
+}
+function updateHoldLamps(){
+  const box = document.getElementById('quizHoldLamps');
+  if(!box) return;
+  const queue = (typeof quizState !== 'undefined' && quizState.holdQueue) || [];
+  box.querySelectorAll('.hold-lamp').forEach((lamp, i) => {
+    const st = holdLampState(queue[i]);
+    lamp.classList.toggle('red', st === 'red');
+    lamp.classList.toggle('blue', st === 'blue');
+  });
 }
 pruneWrongDates();
 window.__wrongDates = { record: recordWrongDate, prune: pruneWrongDates,
-  isReview: isReviewTarget, order: applyReviewOrder, today: localDateStr, diff: dateDiffDays };
+  isReview: isReviewTarget, group: reviewGroup, draw: drawNextQuestion,
+  lamp: holdLampState, today: localDateStr, diff: dateDiffDays };
 /* ツリービュー化で小ジャンルの開始位置を変えた本の旧セクション定義（保存済み選択の移行用） */
 const SECTION_TREE_MIGRATION = {
   target1000: {oldStarts:[1,181,421,661,831], total:1000},
@@ -5430,7 +5497,7 @@ document.getElementById('helpOverlay').addEventListener('click', (e)=>{ if(e.tar
      右   … UI程度の変更・小さな修正
    例: v3.5.1 → 新ゲーム追加で v3.6.0、次にUI修正で v3.6.1。
    リリース時は APP_VERSION と version.json の両方を上げること。 */
-var APP_VERSION = '3.10.0';
+var APP_VERSION = '3.10.1';
 function compareVersion(a, b){
   var pa = String(a == null ? '' : a).replace(/^v/i, '').split('.');
   var pb = String(b == null ? '' : b).replace(/^v/i, '').split('.');
@@ -5511,7 +5578,7 @@ function checkAppVersion(force){
 window.__appVersion = { version: APP_VERSION, compare: compareVersion, check: checkAppVersion };
 
 const UPDATES = [
-  {date:'2026-12-24', items:['テストモードで間違えた問題を、翌日から1週間、最初の方に優先して出すようにしました（v3.10.0）。間違えた日付を記録し、前日・前々日・1週間前までに間違えた問題は確実に早い順番で出ます（4問に1回は通常の問題も混ざります）。当日間違えた分は翌日から対象になり、1週間を超えた記録は自動で無効になります。正解しても記録はすぐには消えません。カード学習の並びは今まで通りです','英作文副詞（全84語）の表の日本語を、京大・阪大の英作文で出るような難解な言い回しに書き換えました（v3.10.0）。付箋の中の易しい意味・例文・類義語は今まで通りです']},
+  {date:'2026-12-24', items:['テストモードの出題を、次の問題へ進むたびの抽選に変えました（v3.10.1）。1・2・3・7日前に間違えた問題は確率3/4で優先して出て、4・5・6日前に間違えた問題は逆に確率1/100まで下がって最後の方に回ります。画面上部にパチンコ風の保留ランプを4つ付けました。次の保留が間違えた問題のときは赤く、覚えた語のときは青く光ります（通常は消灯）','テストモードで間違えた問題を、翌日から1週間、最初の方に優先して出すようにしました（v3.10.0）。間違えた日付を記録し、前日・前々日・1週間前までに間違えた問題は確実に早い順番で出ます（4問に1回は通常の問題も混ざります）。当日間違えた分は翌日から対象になり、1週間を超えた記録は自動で無効になります。正解しても記録はすぐには消えません。カード学習の並びは今まで通りです','英作文副詞（全84語）の表の日本語を、京大・阪大の英作文で出るような難解な言い回しに書き換えました（v3.10.0）。付箋の中の易しい意味・例文・類義語は今まで通りです']},
   {date:'2026-12-23', items:['音楽理論・楽器用語の単語帳を情報タブに追加しました（v3.9.0）。全60語で、音楽理論・ジャズ・ブルース・クラシック・音楽史・ギター・ドラム・ピアノ・録音機材の8ジャンルです。ii-V-Iやオルタードスケール、対位法やソナタ形式、バロックからロックまでの音楽史まで、ハイレベル寄りの内容を4行形式のカードで覚えられます']},
   {date:'2026-12-23', items:['AI社会で必要になる知識の単語帳を5冊追加しました（v3.8.0）。情報タブにAIリテラシー40語・論理・認知バイアス32語・法律・制度の基礎35語・お金・経済の基礎35語、数学・理科タブに統計・データの読み方39語で、合計181語です。AIの答えを検証する力、数字の読み方、論理の落とし穴、権利と契約、お金の仕組みを、IT用語帳と同じ4行形式のカードで覚えられます']},
   {date:'2026-12-22', items:['IT用語帳にネットワーク装置まわりの10語を追加しました（v3.7.7）。「仕組み・技術＞ネットワーク装置」という新しい小ジャンルで、OSI参照モデル・MACアドレス・IPアドレス・NIC・リピータ・ハブ（リピータハブ）・スイッチングハブ・ブリッジ・ルータ・ゲートウェイが入っています。信号=L1、MAC=L2、IP=L3、変換=ゲートウェイと、役割と層をセットで覚えられる内容です。全109語になりました']},
@@ -8092,12 +8159,31 @@ paintAutoSound();
 
 /* ================= Test (Quiz) Mode ================= */
 const quizState = {
-  deck: [], index: 0, correctCount: 0, answeredCount: 0,
+  deck: [], index: 0, correctCount: 0, answeredCount: 0, total: 0,
+  remaining: [], holdQueue: [],
   timerStart: 0, timerInterval: null, locked: false, _choiceWords: [], _token: 0,
 };
 
+/* 次の保留を抽選してキューを4問分まで補充する（保留分は抽選済み） */
+function refillHoldQueue(){
+  while(quizState.holdQueue.length < 4){
+    const nxt = drawNextQuestion(quizState.remaining);
+    if(!nxt) break;
+    quizState.holdQueue.push(nxt);
+  }
+  updateHoldLamps();
+}
+
 document.getElementById('testBtn').addEventListener('click', ()=>{
-  quizState.deck = applyReviewOrder(orderDeck(buildPool()));
+  const pool = orderDeck(buildPool());
+  pruneWrongDates();
+  quizState.total = pool.length;
+  quizState.remaining = pool.slice();
+  quizState.deck = [];
+  quizState.holdQueue = [];
+  const first = drawNextQuestion(quizState.remaining);
+  if(first) quizState.deck.push(first);
+  refillHoldQueue();
   QuizCombo.reset();
   quizState.index = 0;
   quizState.correctCount = 0;
@@ -8156,7 +8242,8 @@ function renderQuizQuestion(){
     quizQEl.style.whiteSpace = (curBook === 'capital' || curBook === 'coffee' || curBook === 'hyakunin' || curBook === 'kobun2' || curBook === 'kanbun' || curBook === 'gendai' || curBook === 'math' || isCodeBookKey(curBook)) ? 'pre-line' : '';
   }
   quizQEl.classList.toggle('long', String(questionText).length > 28 || String(questionText).includes('\n'));
-  document.getElementById('quizProgressText').textContent = progressLabel(quizState.index, quizState.deck.length);
+  document.getElementById('quizProgressText').textContent = progressLabel(quizState.index, quizState.total || quizState.deck.length);
+  updateHoldLamps();
 
   const noneCorrect = Math.random() < 0.15;
   const distractors = pickDistractors(word, noneCorrect ? 4 : 3);
@@ -8294,8 +8381,11 @@ function updateQuizRing(){
 }
 
 document.getElementById('quizNextBtn').addEventListener('click', ()=>{
-  if(quizState.index < quizState.deck.length-1){
+  if(quizState.index < (quizState.total || quizState.deck.length)-1){
     quizState.index++;
+    const nxt = quizState.holdQueue.shift();
+    if(nxt) quizState.deck.push(nxt);
+    refillHoldQueue();
     renderQuizQuestion();
   } else {
     finishQuiz();
@@ -8326,9 +8416,10 @@ function flushQuizAct(){
 function finishQuiz(){
   clearInterval(quizState.timerInterval);
   flushQuizAct();
-  const pct = quizState.deck.length ? Math.round(quizState.correctCount/quizState.deck.length*100) : 0;
+  const total = quizState.total || quizState.deck.length;
+  const pct = total ? Math.round(quizState.correctCount/total*100) : 0;
   document.getElementById('resultScoreText').textContent = pct + '%';
-  document.getElementById('resultDetailText').textContent = `${quizState.deck.length}問中 ${quizState.correctCount}問正解`;
+  document.getElementById('resultDetailText').textContent = `${total}問中 ${quizState.correctCount}問正解`;
   showScreen('quiz-result');
 }
 document.getElementById('resultBackBtn').addEventListener('click', ()=> showScreen('settings'));
