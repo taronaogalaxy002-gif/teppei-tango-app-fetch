@@ -2146,7 +2146,12 @@
      内側スクロール窓に閉じ込められていた (3)選択肢13.8px・補足10.9pxと小さい。
      対策: 操作列を1行化、解答後は画面全体の1スクロールで解説を全文表示
      （選択肢は上限高さの復習表示、次へは下部 sticky）、文字を一段大きく。 */
-  #screen-quiz .quiz-header{margin-bottom:8px;}
+  /* 右上FAB (#actBtn) と重ならないよう右側に余白を確保（保留ランプ・問題数表示用） */
+  #screen-quiz .quiz-header{margin-bottom:8px; padding-right:52px; gap:6px;}
+  #screen-quiz .quiz-header .icon-btn{white-space:nowrap; flex:0 0 auto; padding:6px 4px;}
+  #screen-quiz .quiz-header .progress{padding:6px 8px; flex:0 0 auto;}
+  #screen-quiz .hold-lamps{padding:6px 7px; gap:3px;}
+  #screen-quiz .hold-lamp{width:11px; height:11px;}
   #screen-quiz .quiz-actions{display:flex;flex:none;gap:8px;margin-bottom:8px;}
   #screen-quiz .quiz-actions .speak-btn,
   #screen-quiz .quiz-actions .learned-btn{flex:1 1 0;min-width:0;height:44px;min-height:44px;
@@ -2693,8 +2698,8 @@
     <header class="quiz-header">
       <button type="button" class="icon-btn" id="quizCloseBtn">✕ 終了</button>
       <div class="quiz-ring" id="quizRing"><span id="quizCorrectCount">0</span></div>
-      <div class="progress" id="quizProgressText">0 / 0</div>
       <div class="hold-lamps" id="quizHoldLamps" role="img" aria-label="保留ランプ"><span class="hold-lamp"></span><span class="hold-lamp"></span><span class="hold-lamp"></span><span class="hold-lamp"></span></div>
+      <div class="progress" id="quizProgressText">0 / 0</div>
     </header>
 
     <div class="quiz-actions"><button type="button" class="speak-btn" id="speakBtnQuiz"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3.5L12 18V6L7.5 10Z"/><path d="M15.5 9.5a3.6 3.6 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg> 発音</button><button type="button" class="learned-btn" id="learnedBtnQuiz" aria-pressed="false"><span>✓ 覚えた</span><span class="btn-sub">出題率 半分</span></button><button type="button" class="learned-btn weak-btn" id="weakBtnQuiz" aria-pressed="false">⚠ 苦手</button></div>
@@ -5497,7 +5502,7 @@ document.getElementById('helpOverlay').addEventListener('click', (e)=>{ if(e.tar
      右   … UI程度の変更・小さな修正
    例: v3.5.1 → 新ゲーム追加で v3.6.0、次にUI修正で v3.6.1。
    リリース時は APP_VERSION と version.json の両方を上げること。 */
-var APP_VERSION = '3.10.1';
+var APP_VERSION = '3.10.2';
 function compareVersion(a, b){
   var pa = String(a == null ? '' : a).replace(/^v/i, '').split('.');
   var pb = String(b == null ? '' : b).replace(/^v/i, '').split('.');
@@ -5578,7 +5583,7 @@ function checkAppVersion(force){
 window.__appVersion = { version: APP_VERSION, compare: compareVersion, check: checkAppVersion };
 
 const UPDATES = [
-  {date:'2026-12-24', items:['テストモードの出題を、次の問題へ進むたびの抽選に変えました（v3.10.1）。1・2・3・7日前に間違えた問題は確率3/4で優先して出て、4・5・6日前に間違えた問題は逆に確率1/100まで下がって最後の方に回ります。画面上部にパチンコ風の保留ランプを4つ付けました。次の保留が間違えた問題のときは赤く、覚えた語のときは青く光ります（通常は消灯）','テストモードで間違えた問題を、翌日から1週間、最初の方に優先して出すようにしました（v3.10.0）。間違えた日付を記録し、前日・前々日・1週間前までに間違えた問題は確実に早い順番で出ます（4問に1回は通常の問題も混ざります）。当日間違えた分は翌日から対象になり、1週間を超えた記録は自動で無効になります。正解しても記録はすぐには消えません。カード学習の並びは今まで通りです','英作文副詞（全84語）の表の日本語を、京大・阪大の英作文で出るような難解な言い回しに書き換えました（v3.10.0）。付箋の中の易しい意味・例文・類義語は今まで通りです']},
+  {date:'2026-12-24', items:['保留ランプの位置を直しました（v3.10.2）。右上のボタンと重なって見えなかったので、正解数の円と問題数表示の間に移しました。問題数表示は今までの位置に戻しています。点灯のルール（間違えた問題で赤・覚えた語で青）は変わりません','テストモードの出題を、次の問題へ進むたびの抽選に変えました（v3.10.1）。1・2・3・7日前に間違えた問題は確率3/4で優先して出て、4・5・6日前に間違えた問題は逆に確率1/100まで下がって最後の方に回ります。画面上部にパチンコ風の保留ランプを4つ付けました。次の保留が間違えた問題のときは赤く、覚えた語のときは青く光ります（通常は消灯）','テストモードで間違えた問題を、翌日から1週間、最初の方に優先して出すようにしました（v3.10.0）。間違えた日付を記録し、前日・前々日・1週間前までに間違えた問題は確実に早い順番で出ます（4問に1回は通常の問題も混ざります）。当日間違えた分は翌日から対象になり、1週間を超えた記録は自動で無効になります。正解しても記録はすぐには消えません。カード学習の並びは今まで通りです','英作文副詞（全84語）の表の日本語を、京大・阪大の英作文で出るような難解な言い回しに書き換えました（v3.10.0）。付箋の中の易しい意味・例文・類義語は今まで通りです']},
   {date:'2026-12-23', items:['音楽理論・楽器用語の単語帳を情報タブに追加しました（v3.9.0）。全60語で、音楽理論・ジャズ・ブルース・クラシック・音楽史・ギター・ドラム・ピアノ・録音機材の8ジャンルです。ii-V-Iやオルタードスケール、対位法やソナタ形式、バロックからロックまでの音楽史まで、ハイレベル寄りの内容を4行形式のカードで覚えられます']},
   {date:'2026-12-23', items:['AI社会で必要になる知識の単語帳を5冊追加しました（v3.8.0）。情報タブにAIリテラシー40語・論理・認知バイアス32語・法律・制度の基礎35語・お金・経済の基礎35語、数学・理科タブに統計・データの読み方39語で、合計181語です。AIの答えを検証する力、数字の読み方、論理の落とし穴、権利と契約、お金の仕組みを、IT用語帳と同じ4行形式のカードで覚えられます']},
   {date:'2026-12-22', items:['IT用語帳にネットワーク装置まわりの10語を追加しました（v3.7.7）。「仕組み・技術＞ネットワーク装置」という新しい小ジャンルで、OSI参照モデル・MACアドレス・IPアドレス・NIC・リピータ・ハブ（リピータハブ）・スイッチングハブ・ブリッジ・ルータ・ゲートウェイが入っています。信号=L1、MAC=L2、IP=L3、変換=ゲートウェイと、役割と層をセットで覚えられる内容です。全109語になりました']},
