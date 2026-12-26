@@ -3803,6 +3803,33 @@ function nextRankIdx(curIdx, total){
   if(curIdx >= 2 && total >= RANKS[curIdx - 1].min) return curIdx;
   return Math.max(cand, curIdx - 1);
 }
+/* 他人の表示ランク推定: 取得できた活動記録を週（月曜はじまり）ごとに集計し、
+   遡れる最初の週から nextRankIdx（ヒステリシス＋降格1段階）で判定を積み上げて
+   今週のランクを推定する。今週の合計は使わない（判定は週替わり時のみ。
+   週の途中で表示が変わらない）。
+   weekTotals は {その週の月曜0時のms: 合計}。今週分が混ざっていても無視する。
+   限界: 記録は直近300件しか取得できないため、遡れる週より前は分からない。
+   最初の週の判定はブロンズ起点（=その週の合計そのままのランク）になるので、
+   記録が途中で切れている人は実際より低く出ることがある（高くは出ない）。
+   例: マスターの人が前週1400〜2099語でも、その前の週に2100以上が記録に
+   残っていればマスター維持と判定できる。 */
+function estimateRankIdx(weekTotals, curMondayMs){
+  const weekMs = 7 * 24 * 3600 * 1000;
+  const keys = Object.keys(weekTotals || {})
+    .map(k => Number(k))
+    .filter(ms => Number.isFinite(ms) && ms < curMondayMs)
+    .sort((a, b) => a - b);
+  if(!keys.length) return 0;
+  let idx = 0;
+  let ms = keys[0];
+  let guard = 0;
+  while(ms < curMondayMs && guard < 520){
+    idx = nextRankIdx(idx, Number(weekTotals[ms]) || 0);
+    ms += weekMs;
+    guard++;
+  }
+  return idx;
+}
 const Rank = {
   data(){
     if(!saved.rank || typeof saved.rank !== 'object') saved.rank = {week: null, idx: 0, totals: {}, diagWeek: null, diagCount: 0};
@@ -3821,6 +3848,7 @@ const Rank = {
     const oldDiagAllowance = RANKS[R.idx].diag;
     const idxBeforeJudge = R.idx;
     if(R.week !== cur){
+      let prevIdxCandidate = idxBeforeJudge;
       const prev = new Date(); prev.setDate(prev.getDate() - 7);
       const lastKey = mondayStr(prev);
       /* 保存週から今週まで、経過した週ごとに1回ずつ判定する。
@@ -3834,6 +3862,7 @@ const Rank = {
         let keyMs = savedMs;
         while(steps > 0){
           const key = streakDateStr(new Date(keyMs));
+          if(keyMs === curMs - weekMs) prevIdxCandidate = R.idx; /* 直前週の判定前idx */
           R.idx = nextRankIdx(R.idx, Number(R.totals[key]) || 0);
           keyMs += weekMs; steps--;
           if(R.idx === 0 && steps > 0){
@@ -3853,10 +3882,14 @@ const Rank = {
            保存週が未来（端末時計のずれ等）のときは判定せず週キーだけ直す */
         R.idx = nextRankIdx(R.idx, Number(R.totals[lastKey]) || 0);
       }
-      R.prevIdx = idxBeforeJudge; /* 前週分の遅延回収で維持判定をやり直すため判定前のidxを保持 */
+      R.prevIdx = prevIdxCandidate; /* 前週分の遅延回収で維持判定をやり直すため、直前週の判定前idxを保持 */
       R.week = cur;
       const keys = Object.keys(R.totals).sort();
-      while(keys.length > 4){ delete R.totals[keys.shift()]; }
+      while(keys.length > 4){
+        const oldest = keys[0];
+        if(oldest >= lastKey) break; /* 直前週・今週（と未来キー）は残す */
+        delete R.totals[keys.shift()];
+      }
       persist();
     }
     if(R.diagWeek !== cur){
@@ -5508,7 +5541,7 @@ document.getElementById('helpOverlay').addEventListener('click', (e)=>{ if(e.tar
      右   … UI程度の変更・小さな修正
    例: v3.5.1 → 新ゲーム追加で v3.6.0、次にUI修正で v3.6.1。
    リリース時は APP_VERSION と version.json の両方を上げること。 */
-var APP_VERSION = '3.10.5';
+var APP_VERSION = '3.10.6';
 function compareVersion(a, b){
   var pa = String(a == null ? '' : a).replace(/^v/i, '').split('.');
   var pb = String(b == null ? '' : b).replace(/^v/i, '').split('.');
@@ -5589,6 +5622,7 @@ function checkAppVersion(force){
 window.__appVersion = { version: APP_VERSION, compare: compareVersion, check: checkAppVersion };
 
 const UPDATES = [
+  {date:'2026-12-27', items:['みんなの勉強記録で、他の人のランク表示を直しました（v3.10.6）。マスターの人が前週1400語以上で維持条件を満たしていても、2100語未満だとプラチナ表示になってしまっていたため、週ごとの学習量からランクの移り変わりをたどって判定するようにしました。自分のランクの判定は今まで通りです']},
   {date:'2026-12-26', items:['B\'z発売日当ての日付選択をカレンダー式にしました（v3.10.5）。選んだ年・月の当時の実際のカレンダー通りに、日付が曜日ごとにそろって並びます。曜日見出し（日〜土）付きで、日曜は赤・土曜は青です。月の日数もその年・月通りで、うるう年の2月は29日まで選べます。ボタンの大きさと年・月の選び方は今まで通りです']},
   {date:'2026-12-25', items:['広告に新しいバナーを3枚追加しました（v3.10.4）。ルーレット・エースラッシュ（スロット）・純愛ラッシュ（狐のスロット）の3枚で、ホーム画面と広告画面のローテーションに加わります。広告の仕組み（15秒見ると5回追加）は今まで通りです']},
   {date:'2026-12-24', items:['保留ランプの色の判定を直しました（v3.10.3）。今までは間違えた記録がある問題だけ赤く光っていましたが、苦手チェックが付いた語も赤く光るようにしました。覚えた語は青、苦手・間違えたと覚えたの両方に当てはまるときは赤が優先です','保留ランプの位置を直しました（v3.10.2）。右上のボタンと重なって見えなかったので、正解数の円と問題数表示の間に移しました。問題数表示は今までの位置に戻しています。点灯のルール（間違えた問題で赤・覚えた語で青）は変わりません','テストモードの出題を、次の問題へ進むたびの抽選に変えました（v3.10.1）。1・2・3・7日前に間違えた問題は確率3/4で優先して出て、4・5・6日前に間違えた問題は逆に確率1/100まで下がって最後の方に回ります。画面上部にパチンコ風の保留ランプを4つ付けました。次の保留が間違えた問題のときは赤く、覚えた語のときは青く光ります（通常は消灯）','テストモードで間違えた問題を、翌日から1週間、最初の方に優先して出すようにしました（v3.10.0）。間違えた日付を記録し、前日・前々日・1週間前までに間違えた問題は確実に早い順番で出ます（4問に1回は通常の問題も混ざります）。当日間違えた分は翌日から対象になり、1週間を超えた記録は自動で無効になります。正解しても記録はすぐには消えません。カード学習の並びは今まで通りです','英作文副詞（全84語）の表の日本語を、京大・阪大の英作文で出るような難解な言い回しに書き換えました（v3.10.0）。付箋の中の易しい意味・例文・類義語は今まで通りです']},
@@ -9326,7 +9360,7 @@ const Act = {
     const study = mine.filter(r => Act.STUDY_KINDS.includes(r.kind));
     const studyTotal = study.reduce((a, r) => a + (r.questions || 0), 0);
     const daySet = new Set(study.map(r => { const d = new Date(r.created_at); return d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate(); }));
-    const rankIdx = (key === 'u:' + Act.code()) ? Rank.idx() : rankIdxForTotal((Act._panelLastTotals || {})[key] || 0);
+    const rankIdx = (key === 'u:' + Act.code()) ? Rank.idx() : ((Act._panelRankIdx && key in Act._panelRankIdx) ? Act._panelRankIdx[key] : rankIdxForTotal((Act._panelLastTotals || {})[key] || 0));
     const color = RANKS[rankIdx].color;
     let streak = null, streakAt = -1;
     for(const r of mine){
@@ -9414,6 +9448,7 @@ const Act = {
       const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
       const totals = {};
       const lastTotals = {};
+      const weekTotalsByKey = {}; /* key -> {月曜ms: 合計}（完了した週のみ） */
       const displayNames = {};
       const lastMonday = new Date(monday); lastMonday.setDate(lastMonday.getDate() - 7);
       rows.forEach(r => {
@@ -9424,12 +9459,26 @@ const Act = {
            入れると履歴のランク色だけが実態より上がって見える） */
         if(!Act.STUDY_KINDS.includes(r.kind)) return;
         if(t >= monday) totals[key] = (totals[key] || 0) + r.questions;
-        else if(t >= lastMonday) lastTotals[key] = (lastTotals[key] || 0) + r.questions;
+        else {
+          if(t >= lastMonday) lastTotals[key] = (lastTotals[key] || 0) + r.questions;
+          const wk = new Date(t.getFullYear(), t.getMonth(), t.getDate() - ((t.getDay() + 6) % 7)).getTime();
+          if(!weekTotalsByKey[key]) weekTotalsByKey[key] = {};
+          weekTotalsByKey[key][wk] = (weekTotalsByKey[key][wk] || 0) + r.questions;
+        }
       });
       Act._panelLastTotals = lastTotals;
       Act._panelNames = displayNames;
+      /* 他人のランクは週ごとの合計から判定を積み上げて推定する
+         （前週合計だけで判定すると、マスター維持条件1400以上を満たしていても
+           2100未満ならプラチナ表示になってしまうため） */
+      const rankIdxByKey = {};
+      rows.forEach(r => {
+        const key = Act.personKey(r);
+        if(!(key in rankIdxByKey)) rankIdxByKey[key] = estimateRankIdx(weekTotalsByKey[key] || {}, monday.getTime());
+      });
+      Act._panelRankIdx = rankIdxByKey;
       const colorByKey = {};
-      rows.forEach(r => { const key = Act.personKey(r); if(!(key in colorByKey)) colorByKey[key] = RANKS[rankIdxForTotal(lastTotals[key] || 0)].color; });
+      rows.forEach(r => { const key = Act.personKey(r); if(!(key in colorByKey)) colorByKey[key] = RANKS[rankIdxByKey[key] || 0].color; });
       colorByKey['u:' + Act.code()] = RANKS[Rank.idx()].color;
       Act._rankColors = colorByKey;
       const rank = Object.entries(totals).sort((a,b) => b[1] - a[1]);
