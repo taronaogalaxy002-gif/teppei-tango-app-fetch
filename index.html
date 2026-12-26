@@ -659,6 +659,8 @@
     border-radius:10px 0 10px 0;}
   .yomi-sticky.peeled .yomi-sticky-cover{transform:rotate(-14deg) translate(-112%,-46%); opacity:0; pointer-events:none;}
   @media (prefers-reduced-motion: reduce){ .yomi-sticky-cover{transition:none;} }
+  /* 重要古文単語315: 括弧内（漢字・活用形・品詞・補足）を隠す付箋。長い内容でも折り返す */
+  .paren-sticky{max-width:100%; overflow-wrap:anywhere; text-align:left;}
 
   .hint{margin:0; font-size:.75rem; color:var(--text-sub);}
 
@@ -5541,7 +5543,7 @@ document.getElementById('helpOverlay').addEventListener('click', (e)=>{ if(e.tar
      右   … UI程度の変更・小さな修正
    例: v3.5.1 → 新ゲーム追加で v3.6.0、次にUI修正で v3.6.1。
    リリース時は APP_VERSION と version.json の両方を上げること。 */
-var APP_VERSION = '3.10.6';
+var APP_VERSION = '3.10.7';
 function compareVersion(a, b){
   var pa = String(a == null ? '' : a).replace(/^v/i, '').split('.');
   var pb = String(b == null ? '' : b).replace(/^v/i, '').split('.');
@@ -5622,7 +5624,7 @@ function checkAppVersion(force){
 window.__appVersion = { version: APP_VERSION, compare: compareVersion, check: checkAppVersion };
 
 const UPDATES = [
-  {date:'2026-12-27', items:['みんなの勉強記録で、他の人のランク表示を直しました（v3.10.6）。マスターの人が前週1400語以上で維持条件を満たしていても、2100語未満だとプラチナ表示になってしまっていたため、週ごとの学習量からランクの移り変わりをたどって判定するようにしました。自分のランクの判定は今まで通りです']},
+  {date:'2026-12-27', items:['重要古文単語315の括弧内を、だいたい付箋で隠すようにしました（v3.10.7）。カードの表・裏とクイズの出題面・解答面で、ふりがなだけでなく「かいまみる（垣間見る）」の漢字や、意味の後ろの活用形・品詞・補足も黄色い付箋の下に入ります。付箋をタップすると剥がれて見え、もう一度タップで戻ります（カードはめくれません）。4択の選択肢と一覧は今まで通り全部見えます','みんなの勉強記録で、他の人のランク表示を直しました（v3.10.6）。マスターの人が前週1400語以上で維持条件を満たしていても、2100語未満だとプラチナ表示になってしまっていたため、週ごとの学習量からランクの移り変わりをたどって判定するようにしました。自分のランクの判定は今まで通りです']},
   {date:'2026-12-26', items:['B\'z発売日当ての日付選択をカレンダー式にしました（v3.10.5）。選んだ年・月の当時の実際のカレンダー通りに、日付が曜日ごとにそろって並びます。曜日見出し（日〜土）付きで、日曜は赤・土曜は青です。月の日数もその年・月通りで、うるう年の2月は29日まで選べます。ボタンの大きさと年・月の選び方は今まで通りです']},
   {date:'2026-12-25', items:['広告に新しいバナーを3枚追加しました（v3.10.4）。ルーレット・エースラッシュ（スロット）・純愛ラッシュ（狐のスロット）の3枚で、ホーム画面と広告画面のローテーションに加わります。広告の仕組み（15秒見ると5回追加）は今まで通りです']},
   {date:'2026-12-24', items:['保留ランプの色の判定を直しました（v3.10.3）。今までは間違えた記録がある問題だけ赤く光っていましたが、苦手チェックが付いた語も赤く光るようにしました。覚えた語は青、苦手・間違えたと覚えたの両方に当てはまるときは赤が優先です','保留ランプの位置を直しました（v3.10.2）。右上のボタンと重なって見えなかったので、正解数の円と問題数表示の間に移しました。問題数表示は今までの位置に戻しています。点灯のルール（間違えた問題で赤・覚えた語で青）は変わりません','テストモードの出題を、次の問題へ進むたびの抽選に変えました（v3.10.1）。1・2・3・7日前に間違えた問題は確率3/4で優先して出て、4・5・6日前に間違えた問題は逆に確率1/100まで下がって最後の方に回ります。画面上部にパチンコ風の保留ランプを4つ付けました。次の保留が間違えた問題のときは赤く、覚えた語のときは青く光ります（通常は消灯）','テストモードで間違えた問題を、翌日から1週間、最初の方に優先して出すようにしました（v3.10.0）。間違えた日付を記録し、前日・前々日・1週間前までに間違えた問題は確実に早い順番で出ます（4問に1回は通常の問題も混ざります）。当日間違えた分は翌日から対象になり、1週間を超えた記録は自動で無効になります。正解しても記録はすぐには消えません。カード学習の並びは今まで通りです','英作文副詞（全84語）の表の日本語を、京大・阪大の英作文で出るような難解な言い回しに書き換えました（v3.10.0）。付箋の中の易しい意味・例文・類義語は今まで通りです']},
@@ -7984,6 +7986,44 @@ function wireYomiSticky(root){
     });
   });
 }
+/* 重要古文単語315: 括弧内を「だいたい」付箋で隠す。
+   en側は「かな（漢字）」の漢字も、ja側は活用形・品詞・補足（（女性が）等の意味の補いも含む）も対象。
+   ネストした括弧は一番外側をまるごと1枚で隠す。全角・半角両対応。
+   例外は空・空白だけの括弧のみ（隠す中身がないため）。データ自体は変えず表示だけ。
+   選択肢（4択）と一覧は対象外（選択肢を隠すと解けなくなるため通常表示）。 */
+function parenStickyHtml(text){
+  return String(text == null ? '' : text).split(/[;；]/).map(part => {
+    let out = '', buf = '', depth = 0, open = '', inner = '';
+    const flush = () => { out += escA(buf); buf = ''; };
+    for(const ch of part){
+      if(depth === 0 && (ch === '（' || ch === '(')){
+        flush(); depth = 1; open = ch; inner = '';
+      } else if(depth > 0 && (ch === '（' || ch === '(')){
+        depth++; inner += ch;
+      } else if(depth > 0 && (ch === '）' || ch === ')')){
+        depth--;
+        if(depth === 0){
+          const close = open === '（' ? '）' : ')';
+          if(inner.trim() === ''){
+            out += escA(open + inner + close);
+          } else {
+            out += open
+              + '<span class="yomi-sticky paren-sticky" role="button" tabindex="0" aria-label="付箋を剥がして括弧内を見る">'
+              + '<span class="yomi-sticky-under">' + escA(inner) + '</span>'
+              + '<span class="yomi-sticky-cover"></span></span>' + close;
+          }
+          inner = '';
+        } else inner += ch;
+      } else if(depth > 0){
+        inner += ch;
+      } else buf += ch;
+    }
+    if(depth > 0) buf += open + inner; /* 閉じ括弧がない場合はそのまま表示 */
+    flush();
+    return out;
+  }).join('<br>');
+}
+function isKobun315Word(word){ return curBook === 'kobun315' || (word && word._src === 'kobun315'); }
 function renderCard(){
   stopMorse();
   updateMorsePlayBtns();
@@ -8008,7 +8048,15 @@ function renderCard(){
   setCardText(document.getElementById('frontText'), front, structuredBook && state.direction === 'ja-en', capPre, hyModeFront, state.direction === 'ja-en' ? jaMode : '');
   setCardText(document.getElementById('backText'), back, structuredBook && state.direction !== 'ja-en', capPre, hyModeBack, state.direction === 'ja-en' ? '' : jaMode);
   /* 漢文・古文など: 表面が漢字＋（読み）の面なら、読みを付箋で隠す（毎回作り直すので次カードでは閉じた状態） */
-  if(state.direction !== 'ja-en' && isYomiStickyBook(word._src || curBook)){
+  if(isKobun315Word(word)){
+    /* 重要古文単語315: 表・裏とも括弧内（漢字・活用形・品詞・補足）を付箋で隠す */
+    [['frontText', front], ['backText', back]].forEach(([id, txt])=>{
+      const el = document.getElementById(id);
+      el.innerHTML = parenStickyHtml(txt);
+      el.style.whiteSpace = capPre;
+      wireYomiSticky(el);
+    });
+  } else if(state.direction !== 'ja-en' && isYomiStickyBook(word._src || curBook)){
     const frontEl = document.getElementById('frontText');
     frontEl.innerHTML = yomiStickyHtml(front);
     frontEl.style.whiteSpace = capPre;
@@ -8275,6 +8323,12 @@ function renderQuizQuestion(){
     quizQEl.classList.add('hy-back');
     quizQEl.classList.remove('code-back','info-back','morse-code','ai-back','math-back');
     quizQEl.style.whiteSpace = '';
+  } else if(isKobun315Word(word)){
+    /* 重要古文単語315: 出題面の括弧内は付箋で隠す。選択肢は通常表示 */
+    quizQEl.innerHTML = parenStickyHtml(questionText);
+    quizQEl.classList.remove('hy-back','code-back','info-back','morse-code','ai-back','math-back');
+    quizQEl.style.whiteSpace = '';
+    wireYomiSticky(quizQEl);
   } else if(subField === 'ja' && applyJaBack(quizQEl, questionText, word._src || curBook)){
     quizQEl.classList.remove('hy-back');
   } else if(subField === 'en' && isYomiStickyBook(word._src || curBook)){
@@ -8386,6 +8440,11 @@ function finishQuizQuestion(pickedBtn){
     revealEl.classList.add('hy-back');
     revealEl.classList.remove('code-back','info-back','morse-code','ai-back','math-back');
     revealEl.style.whiteSpace = '';
+  } else if(isKobun315Word(word)){
+    revealEl.innerHTML = parenStickyHtml(word[answerField]);
+    revealEl.classList.remove('hy-back','code-back','info-back','morse-code','ai-back','math-back');
+    revealEl.style.whiteSpace = '';
+    wireYomiSticky(revealEl);
   } else if(answerField === 'ja' && applyJaBack(revealEl, word.ja, word._src || curBook)){
     revealEl.classList.remove('hy-back');
   } else {
