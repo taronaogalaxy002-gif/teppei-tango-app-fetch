@@ -1566,6 +1566,10 @@
   .bz-opt:active{transform:scale(.95);}
   .bz-opt:disabled{cursor:default;}
   .bz-opt.sel{border-color:var(--accent); background:var(--accent); color:var(--btn-text);}
+  .bz-dow{display:flex; align-items:center; justify-content:center; font-size:.8rem; font-weight:800; color:var(--text-sub); padding:2px 0 0;}
+  .bz-blank{min-height:40px;}
+  .bz-sun{color:#c0392b;}
+  .bz-sat{color:#2f6fb2;}
   .bz-back{display:block; margin:12px auto 0; padding:8px 18px; border:1px solid var(--border); border-radius:999px; background:transparent; color:var(--text-sub); font-size:.88rem; font-weight:700; cursor:pointer; font-family:var(--font-sans);}
   .bz-next{width:100%; margin-top:14px;}
   .bz-end{display:block; margin:16px auto 4px; padding:9px 22px; border:1.5px solid var(--border); border-radius:999px; background:transparent; color:var(--text-sub); font-size:.92rem; font-weight:800; cursor:pointer; font-family:var(--font-sans);}
@@ -5504,7 +5508,7 @@ document.getElementById('helpOverlay').addEventListener('click', (e)=>{ if(e.tar
      右   … UI程度の変更・小さな修正
    例: v3.5.1 → 新ゲーム追加で v3.6.0、次にUI修正で v3.6.1。
    リリース時は APP_VERSION と version.json の両方を上げること。 */
-var APP_VERSION = '3.10.4';
+var APP_VERSION = '3.10.5';
 function compareVersion(a, b){
   var pa = String(a == null ? '' : a).replace(/^v/i, '').split('.');
   var pb = String(b == null ? '' : b).replace(/^v/i, '').split('.');
@@ -5585,6 +5589,7 @@ function checkAppVersion(force){
 window.__appVersion = { version: APP_VERSION, compare: compareVersion, check: checkAppVersion };
 
 const UPDATES = [
+  {date:'2026-12-26', items:['B\'z発売日当ての日付選択をカレンダー式にしました（v3.10.5）。選んだ年・月の当時の実際のカレンダー通りに、日付が曜日ごとにそろって並びます。曜日見出し（日〜土）付きで、日曜は赤・土曜は青です。月の日数もその年・月通りで、うるう年の2月は29日まで選べます。ボタンの大きさと年・月の選び方は今まで通りです']},
   {date:'2026-12-25', items:['広告に新しいバナーを3枚追加しました（v3.10.4）。ルーレット・エースラッシュ（スロット）・純愛ラッシュ（狐のスロット）の3枚で、ホーム画面と広告画面のローテーションに加わります。広告の仕組み（15秒見ると5回追加）は今まで通りです']},
   {date:'2026-12-24', items:['保留ランプの色の判定を直しました（v3.10.3）。今までは間違えた記録がある問題だけ赤く光っていましたが、苦手チェックが付いた語も赤く光るようにしました。覚えた語は青、苦手・間違えたと覚えたの両方に当てはまるときは赤が優先です','保留ランプの位置を直しました（v3.10.2）。右上のボタンと重なって見えなかったので、正解数の円と問題数表示の間に移しました。問題数表示は今までの位置に戻しています。点灯のルール（間違えた問題で赤・覚えた語で青）は変わりません','テストモードの出題を、次の問題へ進むたびの抽選に変えました（v3.10.1）。1・2・3・7日前に間違えた問題は確率3/4で優先して出て、4・5・6日前に間違えた問題は逆に確率1/100まで下がって最後の方に回ります。画面上部にパチンコ風の保留ランプを4つ付けました。次の保留が間違えた問題のときは赤く、覚えた語のときは青く光ります（通常は消灯）','テストモードで間違えた問題を、翌日から1週間、最初の方に優先して出すようにしました（v3.10.0）。間違えた日付を記録し、前日・前々日・1週間前までに間違えた問題は確実に早い順番で出ます（4問に1回は通常の問題も混ざります）。当日間違えた分は翌日から対象になり、1週間を超えた記録は自動で無効になります。正解しても記録はすぐには消えません。カード学習の並びは今まで通りです','英作文副詞（全84語）の表の日本語を、京大・阪大の英作文で出るような難解な言い回しに書き換えました（v3.10.0）。付箋の中の易しい意味・例文・類義語は今まで通りです']},
   {date:'2026-12-23', items:['音楽理論・楽器用語の単語帳を情報タブに追加しました（v3.9.0）。全60語で、音楽理論・ジャズ・ブルース・クラシック・音楽史・ギター・ドラム・ピアノ・録音機材の8ジャンルです。ii-V-Iやオルタードスケール、対位法やソナタ形式、バロックからロックまでの音楽史まで、ハイレベル寄りの内容を4行形式のカードで覚えられます']},
@@ -11856,11 +11861,29 @@ function renderBzStep(){
     });
   });
   $('bzStepLabel').textContent = BZ.answered ? $('bzStepLabel').textContent
-    : step === 'y' ? '年を選んでね' : step === 'm' ? '月を選んでね' : '日を選んでね';
+    : step === 'y' ? '年を選んでね' : step === 'm' ? '月を選んでね'
+    : (sel.y && sel.m ? sel.y + '年' + sel.m + '月の日を選んでね' : '日を選んでね');
   var vals = step === 'y' ? BZ_YEARS : step === 'm' ? BZ_MONTHS : BZ_DAYS;
-  var opts = vals.map(function(v){
-    return '<button type="button" class="bz-opt' + (sel[step] === v ? ' sel' : '') + '" data-bz-val="' + v + '">' + v + '</button>';
-  }).join('');
+  var opts;
+  if(step === 'd' && sel.y && sel.m){
+    /* 選んだ年・月の当時のカレンダー通りに曜日をそろえる */
+    var firstDow = new Date(sel.y, sel.m - 1, 1).getDay();
+    var dim = new Date(sel.y, sel.m, 0).getDate();
+    var dows = ['日','月','火','水','木','金','土'];
+    opts = dows.map(function(w, i){
+      return '<span class="bz-dow' + (i === 0 ? ' bz-sun' : i === 6 ? ' bz-sat' : '') + '">' + w + '</span>';
+    }).join('');
+    for(var bi = 0; bi < firstDow; bi++) opts += '<span class="bz-blank" aria-hidden="true"></span>';
+    for(var dv = 1; dv <= dim; dv++){
+      var dow = (firstDow + dv - 1) % 7;
+      opts += '<button type="button" class="bz-opt' + (dow === 0 ? ' bz-sun' : dow === 6 ? ' bz-sat' : '')
+        + (sel.d === dv ? ' sel' : '') + '" data-bz-val="' + dv + '">' + dv + '</button>';
+    }
+  } else {
+    opts = vals.map(function(v){
+      return '<button type="button" class="bz-opt' + (sel[step] === v ? ' sel' : '') + '" data-bz-val="' + v + '">' + v + '</button>';
+    }).join('');
+  }
   $('bzGridWrap').innerHTML = '<div class="bz-grid bz-grid-' + step + '">' + opts + '</div>';
   $('bzGridWrap').querySelectorAll('.bz-opt').forEach(function(b){
     b.addEventListener('click', function(){ pickBz(parseInt(b.getAttribute('data-bz-val'), 10)); });
