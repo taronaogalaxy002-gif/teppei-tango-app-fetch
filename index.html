@@ -659,8 +659,12 @@
     border-radius:10px 0 10px 0;}
   .yomi-sticky.peeled .yomi-sticky-cover{transform:rotate(-14deg) translate(-112%,-46%); opacity:0; pointer-events:none;}
   @media (prefers-reduced-motion: reduce){ .yomi-sticky-cover{transition:none;} }
-  /* 重要古文単語315: 括弧内（漢字・活用形・品詞・補足）を隠す付箋。長い内容でも折り返す */
-  .paren-sticky{max-width:100%; overflow-wrap:anywhere; text-align:left;}
+  /* 重要古文単語315: 読み・漢字・活用形だけを隠す付箋。カバーに何が隠れているかラベル表示 */
+  .paren-sticky{max-width:100%; overflow-wrap:anywhere; text-align:left; box-sizing:border-box;}
+  .paren-sticky .yomi-sticky-cover{display:flex; align-items:center; justify-content:center;
+    font-size:.58em; font-weight:800; color:#7a5c00; letter-spacing:.02em; white-space:nowrap; overflow:hidden;}
+  .paren-sticky[data-kind="yomi"], .paren-sticky[data-kind="kanji"]{min-width:2.5em; text-align:center;}
+  .paren-sticky[data-kind="katsuyo"]{min-width:3.3em; text-align:center;}
 
   .hint{margin:0; font-size:.75rem; color:var(--text-sub);}
 
@@ -5543,7 +5547,7 @@ document.getElementById('helpOverlay').addEventListener('click', (e)=>{ if(e.tar
      右   … UI程度の変更・小さな修正
    例: v3.5.1 → 新ゲーム追加で v3.6.0、次にUI修正で v3.6.1。
    リリース時は APP_VERSION と version.json の両方を上げること。 */
-var APP_VERSION = '3.10.7';
+var APP_VERSION = '3.10.8';
 function compareVersion(a, b){
   var pa = String(a == null ? '' : a).replace(/^v/i, '').split('.');
   var pb = String(b == null ? '' : b).replace(/^v/i, '').split('.');
@@ -5624,7 +5628,7 @@ function checkAppVersion(force){
 window.__appVersion = { version: APP_VERSION, compare: compareVersion, check: checkAppVersion };
 
 const UPDATES = [
-  {date:'2026-12-27', items:['重要古文単語315の括弧内を、だいたい付箋で隠すようにしました（v3.10.7）。カードの表・裏とクイズの出題面・解答面で、ふりがなだけでなく「かいまみる（垣間見る）」の漢字や、意味の後ろの活用形・品詞・補足も黄色い付箋の下に入ります。付箋をタップすると剥がれて見え、もう一度タップで戻ります（カードはめくれません）。4択の選択肢と一覧は今まで通り全部見えます','みんなの勉強記録で、他の人のランク表示を直しました（v3.10.6）。マスターの人が前週1400語以上で維持条件を満たしていても、2100語未満だとプラチナ表示になってしまっていたため、週ごとの学習量からランクの移り変わりをたどって判定するようにしました。自分のランクの判定は今まで通りです']},
+  {date:'2026-12-27', items:['重要古文単語315の付箋を直しました（v3.10.8）。付箋で隠すのは「読み」「漢字」「活用形」の3種類だけになり、品詞や意味の補いは今まで通り見えます。付箋の上には何が隠れているか（読み／漢字／活用形）も書いてあります。読みと漢字はカードの表面・クイズの出題面だけで隠れ、裏面・解答面では見えます。活用形は裏面・解答面でも付箋です。タップで剥がれて、もう一度タップで戻ります（カードはめくれません）。4択の選択肢と一覧は全部見えます','みんなの勉強記録で、他の人のランク表示を直しました（v3.10.6）。マスターの人が前週1400語以上で維持条件を満たしていても、2100語未満だとプラチナ表示になってしまっていたため、週ごとの学習量からランクの移り変わりをたどって判定するようにしました。自分のランクの判定は今まで通りです']},
   {date:'2026-12-26', items:['B\'z発売日当ての日付選択をカレンダー式にしました（v3.10.5）。選んだ年・月の当時の実際のカレンダー通りに、日付が曜日ごとにそろって並びます。曜日見出し（日〜土）付きで、日曜は赤・土曜は青です。月の日数もその年・月通りで、うるう年の2月は29日まで選べます。ボタンの大きさと年・月の選び方は今まで通りです']},
   {date:'2026-12-25', items:['広告に新しいバナーを3枚追加しました（v3.10.4）。ルーレット・エースラッシュ（スロット）・純愛ラッシュ（狐のスロット）の3枚で、ホーム画面と広告画面のローテーションに加わります。広告の仕組み（15秒見ると5回追加）は今まで通りです']},
   {date:'2026-12-24', items:['保留ランプの色の判定を直しました（v3.10.3）。今までは間違えた記録がある問題だけ赤く光っていましたが、苦手チェックが付いた語も赤く光るようにしました。覚えた語は青、苦手・間違えたと覚えたの両方に当てはまるときは赤が優先です','保留ランプの位置を直しました（v3.10.2）。右上のボタンと重なって見えなかったので、正解数の円と問題数表示の間に移しました。問題数表示は今までの位置に戻しています。点灯のルール（間違えた問題で赤・覚えた語で青）は変わりません','テストモードの出題を、次の問題へ進むたびの抽選に変えました（v3.10.1）。1・2・3・7日前に間違えた問題は確率3/4で優先して出て、4・5・6日前に間違えた問題は逆に確率1/100まで下がって最後の方に回ります。画面上部にパチンコ風の保留ランプを4つ付けました。次の保留が間違えた問題のときは赤く、覚えた語のときは青く光ります（通常は消灯）','テストモードで間違えた問題を、翌日から1週間、最初の方に優先して出すようにしました（v3.10.0）。間違えた日付を記録し、前日・前々日・1週間前までに間違えた問題は確実に早い順番で出ます（4問に1回は通常の問題も混ざります）。当日間違えた分は翌日から対象になり、1週間を超えた記録は自動で無効になります。正解しても記録はすぐには消えません。カード学習の並びは今まで通りです','英作文副詞（全84語）の表の日本語を、京大・阪大の英作文で出るような難解な言い回しに書き換えました（v3.10.0）。付箋の中の易しい意味・例文・類義語は今まで通りです']},
@@ -7986,42 +7990,68 @@ function wireYomiSticky(root){
     });
   });
 }
-/* 重要古文単語315: 括弧内を「だいたい」付箋で隠す。
-   en側は「かな（漢字）」の漢字も、ja側は活用形・品詞・補足（（女性が）等の意味の補いも含む）も対象。
-   ネストした括弧は一番外側をまるごと1枚で隠す。全角・半角両対応。
-   例外は空・空白だけの括弧のみ（隠す中身がないため）。データ自体は変えず表示だけ。
-   選択肢（4択）と一覧は対象外（選択肢を隠すと解けなくなるため通常表示）。 */
-function parenStickyHtml(text){
-  return String(text == null ? '' : text).split(/[;；]/).map(part => {
-    let out = '', buf = '', depth = 0, open = '', inner = '';
-    const flush = () => { out += escA(buf); buf = ''; };
-    for(const ch of part){
-      if(depth === 0 && (ch === '（' || ch === '(')){
-        flush(); depth = 1; open = ch; inner = '';
-      } else if(depth > 0 && (ch === '（' || ch === '(')){
-        depth++; inner += ch;
-      } else if(depth > 0 && (ch === '）' || ch === ')')){
-        depth--;
-        if(depth === 0){
-          const close = open === '（' ? '）' : ')';
-          if(inner.trim() === ''){
-            out += escA(open + inner + close);
-          } else {
-            out += open
-              + '<span class="yomi-sticky paren-sticky" role="button" tabindex="0" aria-label="付箋を剥がして括弧内を見る">'
-              + '<span class="yomi-sticky-under">' + escA(inner) + '</span>'
-              + '<span class="yomi-sticky-cover"></span></span>' + close;
-          }
-          inner = '';
-        } else inner += ch;
-      } else if(depth > 0){
-        inner += ch;
-      } else buf += ch;
+/* 重要古文単語315: 付箋は「読み・漢字・活用形」の3種類のみ（2026-12-27絞り直し）。
+   - 読み: 漢字の直後の括弧内がかなのみ（例 潜（かづ）く、側（そば））。
+     en側でかな表記の直後に続く長いかな括弧は別読み（例 いとけなし（いときなし））として読み扱い。
+   - 漢字: en側で括弧内に漢字を含むもの（例 かいまみる（垣間見る）、A眺む・B詠む）。
+     ただし「～打消」等の用法注記は対象外。
+   - 活用形: 〜行四段/上二段/下二段/上一段/下一段/変格、ク活用・シク活用・ナリ活用等。
+   品詞（名詞・副詞等）・意味の補い（（女性が）等）・敬語注記などは通常表示。
+   読み・漢字は表面（カード表面／クイズ出題面）のみ。裏面・解答面では通常表示。
+   活用形は裏面・解答面でも付箋。付箋カバーには「読み」「漢字」「活用形」のラベルを表示。
+   ネスト括弧は外側が対象外なら中身を再帰処理する（例 （貴人の側（そば）に）の（そば））。
+   選択肢（4択）と一覧は対象外。データ自体は変えず表示だけ。 */
+function k315ParenKind(inner, prev, field){
+  const t = inner.trim();
+  if(t === '') return null;
+  if(/(活用|変格|[ァ-ヶ]行(四段|上二段|下二段|上一段|下一段))/.test(t) && !/[ぁ-ん]{3,}/.test(t.replace(/という説も/g, ''))) return 'katsuyo';
+  const kanaOnly = /^[ぁ-んァ-ヶー・/〜]+$/.test(t);
+  if(kanaOnly){
+    if(/[一-龯々]/.test(prev)) return 'yomi';
+    if(prev === '）' || prev === ')') return 'yomi'; /* 仕（つか）（う）まつる の（う） */
+    if(field === 'en' && t.length >= 3 && /[ぁ-ん]/.test(prev)) return 'yomi'; /* 別読み */
+    return null;
+  }
+  if(field === 'en' && /[一-龯々]/.test(t) && !t.startsWith('～') && !t.startsWith('~')) return 'kanji';
+  return null;
+}
+const K315_STICKY_LABEL = {yomi: '読み', kanji: '漢字', katsuyo: '活用形'};
+function parenStickyHtml(text, field, surface){
+  const renderSeg = (part) => {
+    let out = '', buf = '', i = 0, lastClose = '';
+    const chars = [...part];
+    while(i < chars.length){
+      const ch = chars[i];
+      if(ch !== '（' && ch !== '('){ buf += ch; i++; continue; }
+      /* 対応する閉じ括弧を探す */
+      let depth = 0, j = i, inner = '';
+      for(; j < chars.length; j++){
+        const c = chars[j];
+        if(c === '（' || c === '('){ depth++; if(depth > 1) inner += c; }
+        else if(c === '）' || c === ')'){ depth--; if(depth === 0) break; inner += c; }
+        else if(depth > 0) inner += c;
+      }
+      if(j >= chars.length){ buf += chars.slice(i).join(''); break; } /* 閉じ括弧なしはそのまま */
+      const prev = buf ? [...buf].pop() : lastClose;
+      const kind = k315ParenKind(inner, prev, field);
+      const hide = kind && (kind === 'katsuyo' || surface);
+      out += escA(buf); buf = '';
+      const open = ch, close = chars[j];
+      if(hide){
+        const label = K315_STICKY_LABEL[kind];
+        out += open
+          + '<span class="yomi-sticky paren-sticky" data-kind="' + kind + '" role="button" tabindex="0" aria-label="付箋を剥がして' + label + 'を見る">'
+          + '<span class="yomi-sticky-under">' + escA(inner) + '</span>'
+          + '<span class="yomi-sticky-cover">' + label + '</span></span>' + close;
+      } else {
+        out += escA(open) + renderSeg(inner) + escA(close);
+      }
+      lastClose = close; i = j + 1;
     }
-    if(depth > 0) buf += open + inner; /* 閉じ括弧がない場合はそのまま表示 */
-    flush();
+    out += escA(buf);
     return out;
-  }).join('<br>');
+  };
+  return String(text == null ? '' : text).split(/[;；]/).map(renderSeg).join('<br>');
 }
 function isKobun315Word(word){ return curBook === 'kobun315' || (word && word._src === 'kobun315'); }
 function renderCard(){
@@ -8049,10 +8079,11 @@ function renderCard(){
   setCardText(document.getElementById('backText'), back, structuredBook && state.direction !== 'ja-en', capPre, hyModeBack, state.direction === 'ja-en' ? '' : jaMode);
   /* 漢文・古文など: 表面が漢字＋（読み）の面なら、読みを付箋で隠す（毎回作り直すので次カードでは閉じた状態） */
   if(isKobun315Word(word)){
-    /* 重要古文単語315: 表・裏とも括弧内（漢字・活用形・品詞・補足）を付箋で隠す */
-    [['frontText', front], ['backText', back]].forEach(([id, txt])=>{
+    /* 重要古文単語315: 読み・漢字は表面のみ、活用形は表・裏とも付箋 */
+    [['frontText', front, state.direction === 'ja-en' ? 'ja' : 'en', true],
+     ['backText', back, state.direction === 'ja-en' ? 'en' : 'ja', false]].forEach(([id, txt, fld, surf])=>{
       const el = document.getElementById(id);
-      el.innerHTML = parenStickyHtml(txt);
+      el.innerHTML = parenStickyHtml(txt, fld, surf);
       el.style.whiteSpace = capPre;
       wireYomiSticky(el);
     });
@@ -8324,8 +8355,8 @@ function renderQuizQuestion(){
     quizQEl.classList.remove('code-back','info-back','morse-code','ai-back','math-back');
     quizQEl.style.whiteSpace = '';
   } else if(isKobun315Word(word)){
-    /* 重要古文単語315: 出題面の括弧内は付箋で隠す。選択肢は通常表示 */
-    quizQEl.innerHTML = parenStickyHtml(questionText);
+    /* 重要古文単語315: 出題面は読み・漢字・活用形を付箋で隠す。選択肢は通常表示 */
+    quizQEl.innerHTML = parenStickyHtml(questionText, subField, true);
     quizQEl.classList.remove('hy-back','code-back','info-back','morse-code','ai-back','math-back');
     quizQEl.style.whiteSpace = '';
     wireYomiSticky(quizQEl);
@@ -8441,7 +8472,7 @@ function finishQuizQuestion(pickedBtn){
     revealEl.classList.remove('code-back','info-back','morse-code','ai-back','math-back');
     revealEl.style.whiteSpace = '';
   } else if(isKobun315Word(word)){
-    revealEl.innerHTML = parenStickyHtml(word[answerField]);
+    revealEl.innerHTML = parenStickyHtml(word[answerField], answerField, false); /* 解答面は活用形のみ付箋 */
     revealEl.classList.remove('hy-back','code-back','info-back','morse-code','ai-back','math-back');
     revealEl.style.whiteSpace = '';
     wireYomiSticky(revealEl);
