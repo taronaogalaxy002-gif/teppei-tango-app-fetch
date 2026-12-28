@@ -981,6 +981,7 @@
   #screen-prep{overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;}
   #screen-colloc{overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;}
   #screen-chemcolor{overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;}
+  #screen-accent{overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;}
   /* バージョン表示（ヘッダーの「単語帳」の上）。帯の色はテーマごとに違うので、
      小さな背景ピル＋十分なコントラストの文字色で全テーマ読めるようにする */
   .app-version{display:inline-block; position:relative; z-index:1;
@@ -1007,6 +1008,30 @@
   .cl-grid .pp-opt{min-height:48px; font-size:1rem; padding:8px 4px; overflow-wrap:anywhere;}
   #screen-colloc .quiz-header{margin-bottom:6px;}
   .cl-type{color:var(--text-sub); font-size:.85rem;}
+
+  /* 発音アクセント: 母音の核の真上に▼ボタン、文字は列で揃える */
+  #screen-accent{overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;}
+  #screen-accent .quiz-header{margin-bottom:6px; padding-right:52px;}
+  .ac-ask{text-align:center; font-weight:800; font-size:1rem; margin:10px 0 4px;}
+  .ac-word{display:flex; justify-content:center; align-items:flex-end; margin:6px auto 2px;
+    width:min(100%, calc(var(--acn) * 36px)); padding:14px 6px 12px;
+    border:1px solid var(--border); border-radius:var(--radius); background:var(--bg-elevated);}
+  .ac-col{flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center;}
+  .ac-tri{width:100%; min-height:44px; padding:2px 0; border:none; background:transparent;
+    color:var(--text-sub); font-size:1rem; line-height:1; cursor:pointer; font-family:var(--font-sans);
+    display:flex; align-items:flex-end; justify-content:center;}
+  .ac-tri:active{transform:scale(.9);}
+  .ac-tri-none{visibility:hidden; cursor:default;}
+  .ac-tri.is-primary{color:#3d9e4d; font-size:1.35rem;}
+  .ac-tri.is-secondary{color:#e08a00; font-size:1.15rem;}
+  .ac-tri.is-ok{color:#3d9e4d;}
+  .ac-tri.is-ng{color:#c0392b;}
+  .ac-letter{font-weight:800; line-height:1.25; text-align:center;
+    font-size:clamp(1.05rem, calc((100vw - 64px) / var(--acn) * 1.5), 2.1rem);}
+  .ac-letter.is-primary{color:#3d9e4d; text-decoration:underline; text-underline-offset:4px;}
+  .ac-letter.is-secondary{color:#e08a00; text-decoration:underline dotted; text-underline-offset:4px;}
+  .ac-ja{text-align:center; color:var(--text-sub); font-size:.95rem; margin-top:8px;}
+  .ac-ipa{color:var(--text-sub); font-size:.92em; font-weight:700;}
   /* 化学の色当て: 前置詞方式で答えになりうる43色を固定順（無彩色→赤→橙→黄→緑→青→紫→桃→褐色）
      で常に全表示する4列グリッド＋色スウォッチ（白色・淡色も枠線で見えるように全色枠線付き。
      無色は白で代用せずチェッカーボード＋斜線で示す） */
@@ -2392,17 +2417,18 @@
     <div class="panel games-panel">
     <button type="button" class="games-toggle" id="gamesToggle" aria-expanded="false" aria-controls="gamesBody">
       <span class="games-toggle-title"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8h10a5 5 0 0 1 5 5c0 2-1.6 3.5-3.4 3.5-1 0-1.9-.5-2.6-1.3H8c-.7.8-1.6 1.3-2.6 1.3C3.6 16.5 2 15 2 13a5 5 0 0 1 5-5Z"/><path d="M7.5 11v4M5.5 13h4"/><circle cx="16" cy="11.5" r=".6" fill="currentColor"/><circle cx="18.2" cy="13.7" r=".6" fill="currentColor"/></svg> ゲーム</span>
-      <span class="games-toggle-sub">前置詞・化学の色 など12種</span>
+      <span class="games-toggle-sub">前置詞・アクセント など13種</span>
       <span class="games-chevron" aria-hidden="true">▸</span>
     </button>
     <div class="games-body" id="gamesBody" hidden>
     <div class="mode-grid">
     <button type="button" class="start-btn" id="diagBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16"/><path d="M8 16v-5M12 16V8M16 16v-8"/></svg> 語彙力診断（25問）</button>
-    <button type="button" class="start-btn" id="flashBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 7h6"/><path d="M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg> 数学フラッシュ計算</button>
-    <button type="button" class="start-btn" id="azBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg> 暗算ゲーム（20問）</button>
-    <button type="button" class="start-btn" id="prepBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><text x="12" y="16.5" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" stroke="none">Aa</text></svg> 前置詞穴埋め</button>
+    <button type="button" class="start-btn" id="flashBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 7h6"/><path d="M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg> 数学フラッシュ計算（既定35問）</button>
+    <button type="button" class="start-btn" id="azBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg> 暗算ゲーム（15問）</button>
+    <button type="button" class="start-btn" id="prepBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><text x="12" y="16.5" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" stroke="none">Aa</text></svg> 前置詞穴埋め（15問）</button>
     <button type="button" class="start-btn" id="collocBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 .4l3-3a4.24 4.24 0 1 0-6-6l-1.7 1.7"/><path d="M14 10a4 4 0 0 0-6-.4l-3 3a4.24 4.24 0 1 0 6 6l1.7-1.7"/></svg> コロケーション当て（15問）</button>
-    <button type="button" class="start-btn" id="chemColorBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3h4"/><path d="M11 3v6l-5.2 9.4A2 2 0 0 0 7.6 21h8.8a2 2 0 0 0 1.8-2.6L13 9V3"/><path d="M8.5 15h7"/></svg> 化学の色当て（15問）</button>
+    <button type="button" class="start-btn" id="chemColorBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3h4"/><path d="M11 3v6l-5.2 9.4A2 2 0 0 0 7.6 21h8.8a2 2 0 0 0 1.8-2.6L13 9V3"/><path d="M8.5 15h7"/></svg> 化学の色当て（20問）</button>
+    <button type="button" class="start-btn" id="accentBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12l-6 7Z"/><path d="M5 17h14M8 21h8"/></svg> 発音アクセント（15問）</button>
     <button type="button" class="start-btn" id="coffeeBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5Z"/><path d="M16 11h1.5a2.8 2.8 0 0 1 0 5.6H16"/><path d="M8.5 6.5c0-1 .8-1.2.8-2.2M12 6.5c0-1 .8-1.2.8-2.2"/></svg> コーヒードリップメーカー</button>
     <button type="button" class="start-btn" id="bzBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg> B'z発売日当て</button>
     <button type="button" class="start-btn" id="sheepBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="10" r="3"/><circle cx="12.5" cy="8.5" r="3.4"/><circle cx="16.5" cy="11" r="2.8"/><path d="M8 15v4M15.5 15v4"/></svg> ドパガキ卒業ゲーム</button>
@@ -2792,6 +2818,14 @@
     <div id="ccBody"></div>
   </section>
 
+  <section id="screen-accent" class="screen">
+    <header class="quiz-header">
+      <button type="button" class="icon-btn" id="acClose">✕ 終了</button>
+      <div class="progress" id="acProg"></div>
+    </header>
+    <div id="acBody"></div>
+  </section>
+
 <section id="screen-coffee" class="screen">
   <header class="quiz-header">
     <button type="button" class="icon-btn" id="cfClose">✕ 終了</button>
@@ -2996,7 +3030,7 @@
         </ul>
         <h4>ゲームの回数と広告</h4>
         <ul>
-          <li>語彙力診断・数学フラッシュ計算・暗算ゲーム・前置詞穴埋め・コロケーション当て・化学の色当て・B'z発売日当ては、ランクで決まる週の回数を共通で使うよ。回数が減るのは結果画面まで行ったときだけ（途中でやめたら減らない）。全問正解（満点）だった回は回数が減らないよ。</li>
+          <li>語彙力診断・数学フラッシュ計算・暗算ゲーム・前置詞穴埋め・コロケーション当て・化学の色当て・発音アクセント・B'z発売日当ては、ランクで決まる週の回数を共通で使うよ。回数が減るのは結果画面まで行ったときだけ（途中でやめたら減らない）。全問正解（満点）だった回は回数が減らないよ。</li>
           <li>回数を使い切ったら、広告を15秒見ると5回追加される。追加分は週が変わっても、使い切るまで残るよ。プラチナランク以上は、ホーム画面の広告を「✕ 閉じる」で閉じられるよ（再読み込みするとまた出る）。</li>
           <li>カード・テスト・一覧表示・コーヒードリップメーカー・ドパガキ卒業ゲーム・外部リンク（英文法ブロック工房・麻雀何切る・共通テスト自己採点など）は回数制限なし。</li>
         </ul>
@@ -5299,7 +5333,7 @@ function shuffle(arr){
    監視して幅を決めるので、既存の数字表示はそのまま残る。
    数字でない表示（イントロ・設定・結果など）では消える。
    対象: カード / テスト / 語彙力診断 / 数学フラッシュ計算 / 暗算 /
-         前置詞穴埋め / コロケーション当て / 化学の色当て /
+         前置詞穴埋め / コロケーション当て / 化学の色当て / 発音アクセント /
          コーヒードリップメーカー（全7ステップ）
          ドパガキ卒業ゲームは45秒の時間で伸びる（go/reset から呼ぶ）。
    対象外: B'z発売日当て（卵サバイバルで総数なし・プール再シャッフル）、
@@ -5339,7 +5373,7 @@ var TopBar = (function(){
     if(!(total > 0) || !(cur > 0)) return null;
     return cur / total;
   }
-  var IDS = ['progressText','quizProgressText','dgProg','flProg','azProg','ppProg','clProg','ccProg','cfProg'];
+  var IDS = ['progressText','quizProgressText','dgProg','flProg','azProg','ppProg','clProg','ccProg','acProg','cfProg'];
   if(window.MutationObserver){
     var obs = new MutationObserver(function(muts){
       for(var i = 0; i < muts.length; i++){
@@ -5553,7 +5587,7 @@ document.getElementById('helpOverlay').addEventListener('click', (e)=>{ if(e.tar
      右   … UI程度の変更・小さな修正
    例: v3.5.1 → 新ゲーム追加で v3.6.0、次にUI修正で v3.6.1。
    リリース時は APP_VERSION と version.json の両方を上げること。 */
-var APP_VERSION = '3.11.2';
+var APP_VERSION = '3.12.0';
 function compareVersion(a, b){
   var pa = String(a == null ? '' : a).replace(/^v/i, '').split('.');
   var pb = String(b == null ? '' : b).replace(/^v/i, '').split('.');
@@ -5634,6 +5668,7 @@ function checkAppVersion(force){
 window.__appVersion = { version: APP_VERSION, compare: compareVersion, check: checkAppVersion };
 
 const UPDATES = [
+  {date:'2026-12-28', items:['新しいゲーム「発音アクセント」を追加しました（v3.12.0）。1回15問、単語の母音の上にある▼をタップしてアクセントの位置を当てます。第一強勢を当てるモードと、第二強勢（サブ）を当てるモードが選べて、答え合わせでは発音記号と、なぜ間違えやすいか・関連する単語の解説が出ます。最難関国公立向けに、間違えやすい単語ばかり159語を入れました','ゲームの1回の問題数を、問題の重さに合わせてそろえました（v3.12.0）。暗算ゲームは20問→15問、前置詞穴埋めは10問→15問、化学の色当ては15問→20問、数学フラッシュ計算は既定で全部で35問（範囲ごとに5問単位で変更できます）になりました。語彙力診断25問とコロケーション当て15問は今まで通りです']},
   {date:'2026-12-28', items:['現代文の「哲学・宗教」84項目のカード裏で、「英語では」の表現を増やしました（v3.11.2）。各項目に、英語長文で実際に目にする特徴的な語句を3〜5個ずつ入れています（例：無知の知は I know that I know nothing、洞窟の比喩は prisoners chained in a cave / shadows on the wall、自由意志は moral responsibility / could have done otherwise）。主張やキーワードなどの説明は今まで通りです']},
   {date:'2026-12-28', items:['みんなの勉強記録で、他の人のランク表示が実際より低く出ることがある問題を直しました（v3.11.1）。ランクの推定に直近300件の記録しか使っていなかったため、昇格した週の記録が途中で切れて週の合計が少なく見え、マスターの人がプラチナと表示されることがありました。今は全期間の学習記録から推定します。自分のランクや今週の合計の表示は今まで通りです。']},
   {date:'2026-12-28', items:['現代文の単語帳に「哲学・宗教」ジャンル84項目を追加しました（v3.11.0）。倫理に出てくる思想家・概念と、難関大の英語長文のテーマになる話題で、古代ギリシャ・ローマ（ソクラテス・プラトン・アリストテレスなど）／認識・真理（真偽・経験論と合理論・反証可能性など）／倫理・自由・正義（自由意志・義務論と功利主義・ロールズなど）／近代〜現代の思想家／宗教の基本（キリスト教・イスラム教・仏教など）／英語長文・評論テーマ（信仰と理性・悪の問題・幸福論など）の6つの小ジャンルに分かれています。カード裏には主張・キーワードと対立軸・英語での言い方も入っています。出題範囲は大ジャンル「現代文の基礎」と「哲学・宗教」の2つから選ぶ形になりました（今までの選択はそのまま引き継がれます）']},
@@ -9420,6 +9455,7 @@ const Act = {
     if(r.kind === 'prep') return r.book + ' 前置詞穴埋め' + r.questions + '問（正解' + r.correct + '）';
     if(r.kind === 'colloc') return 'コロケーション当て' + r.questions + '問（正解' + r.correct + '）';
     if(r.kind === 'chemcolor') return '化学の色当て' + r.questions + '問（正解' + r.correct + '）';
+    if(r.kind === 'accent') return '発音アクセント' + r.questions + '問（正解' + r.correct + '）';
     if(r.kind === 'anzan') return r.book + ' 暗算ゲーム' + r.questions + '問（正解' + r.correct + '）';
     if(r.kind === 'bzdate') return (r.book && r.book !== 'bzdate' ? r.book : "B'z発売日当て") + ' をやった';
     if(r.kind === 'sheep') return 'ドパガキ卒業ゲーム 羊' + r.questions + '匹';
@@ -9471,7 +9507,7 @@ const Act = {
   },
   /* 学習量に数えるkind。ランキングの週合計・個人詳細・自分のランク集計
      （studyGrow）で同じ集合を使う。B'z発売日当ては含めない */
-  STUDY_KINDS: ['quiz', 'card', 'flash', 'anzan', 'prep', 'colloc', 'chemcolor', 'diag'],
+  STUDY_KINDS: ['quiz', 'card', 'flash', 'anzan', 'prep', 'colloc', 'chemcolor', 'accent', 'diag'],
   playerStats(key){
     const rows = Act._panelRows || [];
     const mine = rows.filter(r => Act.personKey(r) === key);
@@ -9885,7 +9921,7 @@ var RANGES = [
 ];
 
 /* ---- 状態と画面 ---- */
-var counts = { jh:10, m1:10, mA:10, m2:10, mB:10, m3:10, mC:10 };
+var counts = { jh:5, m1:5, mA:5, m2:5, mB:5, m3:5, mC:5 };
 try{ var savedCounts = JSON.parse(localStorage.getItem('flash_counts_v1') || 'null'); if(savedCounts) for(var kk in counts) if(typeof savedCounts[kk] === 'number') counts[kk] = savedCounts[kk]; }catch(e){}
 var S = null; /* {queue, idx, input, results:[{range, ok, ms}], startedAt, lock} */
 
@@ -9896,12 +9932,12 @@ function renderSetup(){
   S = null;
   $('flProg').textContent = 'フラッシュ計算';
   var html = '<div class="fl-title">🧮 数学フラッシュ計算</div>'
-    + '<p class="fl-note">範囲ごとに問題数を選んでね（10問単位・0で出題なし）。全部で <b id="flTotal">' + totalCount() + '</b> 問</p>';
+    + '<p class="fl-note">範囲ごとに問題数を選んでね（5問単位・0で出題なし。既定は全部で35問）。全部で <b id="flTotal">' + totalCount() + '</b> 問</p>';
   RANGES.forEach(function(rg){
     html += '<div class="fl-row"><span class="fl-rname">' + rg.name + '</span>'
-      + '<button type="button" class="fl-step" data-range="' + rg.key + '" data-step="-10">−</button>'
+      + '<button type="button" class="fl-step" data-range="' + rg.key + '" data-step="-5">−</button>'
       + '<span class="fl-cnt" id="flCnt-' + rg.key + '">' + counts[rg.key] + '問</span>'
-      + '<button type="button" class="fl-step" data-range="' + rg.key + '" data-step="10">＋</button></div>';
+      + '<button type="button" class="fl-step" data-range="' + rg.key + '" data-step="5">＋</button></div>';
   });
   html += '<button type="button" class="start-btn fl-start" id="flStart">スタート</button>'
     + '<p class="fl-note">基礎の暗算レベル。答えは下のキーで入力（π・e・√・sin・x なども打てるよ）。分数は 5/6 のように入力してね</p>';
@@ -10062,7 +10098,7 @@ var fc = $('flClose'); if(fc) fc.addEventListener('click', function(){
 })();
 
 /* ================= 暗算ゲーム ================= */
-/* 1回20問。因数分解・まる桁のかけ算・多項式の割り算の余り・2桁×2桁・
+/* 1回15問。因数分解・まる桁のかけ算・多項式の割り算の余り・2桁×2桁・
    平方数・分数小数・平方根・対数指数など、答えが数値で確定する問題を
    カテゴリを混ぜて出題し、数学フラッシュ計算と同じ電卓風キーで答える。
    回数は他ゲームと共通プール（結果画面で1回消費、全問正解なら消費なし、
@@ -10077,7 +10113,7 @@ function sgn(n){ return n >= 0 ? ' + ' + n : ' − ' + (-n); }
 function tm(n, suf){ if(!n) return ''; var c = Math.abs(n) === 1 && suf ? '' : Math.abs(n); return (n > 0 ? ' + ' : ' − ') + c + suf; }
 function gcd(a,b){ return b ? gcd(b, a%b) : a; }
 function fracStr(n,d){ var g=gcd(Math.abs(n),Math.abs(d)); n/=g; d/=g; return d===1 ? ''+n : n+'/'+d; }
-var ROUND_N = 20;
+var ROUND_N = 15;
 
 var GENS_EASY = [
 { cat:'因数分解', make:function(){ var a=R(2,9), b=R(2,9); return {q:'x² − '+(a+b)+'x + '+(a*b)+' = (x − □)(x − '+b+') の □ は ?', ans:a, calc:''+a}; } },
@@ -10192,9 +10228,9 @@ function renderIntro(){
     + '<button type="button" class="lv-btn' + (azLevel === 'easy' ? ' on' : '') + '" data-azlv="easy" aria-pressed="' + (azLevel === 'easy') + '">簡単</button>'
     + '<button type="button" class="lv-btn' + (azLevel === 'normal' ? ' on' : '') + '" data-azlv="normal" aria-pressed="' + (azLevel === 'normal') + '">通常</button>'
     + '</div>'
-    + '<p class="fl-note">1回20問。' + lvNote + '</p>'
+    + '<p class="fl-note">1回15問。' + lvNote + '</p>'
     + '<p class="fl-note">答えは下のキーで入力。分数は 5/6、小数は 0.5 のように打ってね。全問正解ならゲーム回数は減らないよ。</p>'
-    + '<button type="button" class="start-btn fl-start" id="azStart">スタート（20問）</button>';
+    + '<button type="button" class="start-btn fl-start" id="azStart">スタート（15問）</button>';
   $('azBody').querySelectorAll('[data-azlv]').forEach(function(b){
     b.addEventListener('click', function(){ setAzLevel(b.getAttribute('data-azlv')); renderIntro(); });
   });
@@ -10340,7 +10376,7 @@ var SINGLE_SET = {};
 SINGLE.forEach(function(p){ SINGLE_SET[p] = true; });
 /* 複合前置詞（長いものから照合） */
 var COMPOUND = ['in accordance with','in addition to','with regard to','in front of','in spite of','because of','in terms of','in case of','according to','next to','out of','instead of','in place of','in favor of','in charge of','in search of','in view of','in light of','in need of'];
-var ROUND_N = 10;
+var ROUND_N = 15;
 
 var PP = null; /* {queue, idx, results:[{item, picked, ok}], answers} */
 var ppLevel = 'normal';
@@ -10496,8 +10532,8 @@ function renderPrepIntro(pool){
     '<div class="fl-title">🔤 前置詞穴埋め</div>'
     + '<div class="lv-label">難易度</div>'
     + '<div class="lv-seg" role="group" aria-label="前置詞穴埋めの難易度">' + btn('easy', '簡単') + btn('normal', '普通') + btn('hard', '難しい') + '</div>'
-    + '<p class="fl-note">1回10問。' + notes[ppLevel] + '選択肢は全部表示されるよ。全問正解ならゲーム回数は減らないよ。</p>'
-    + '<button type="button" class="start-btn fl-start" id="ppStart">スタート（10問）</button>';
+    + '<p class="fl-note">1回15問。' + notes[ppLevel] + '選択肢は全部表示されるよ。全問正解ならゲーム回数は減らないよ。</p>'
+    + '<button type="button" class="start-btn fl-start" id="ppStart">スタート（15問）</button>';
   $('ppBody').querySelectorAll('[data-pplv]').forEach(function(b){
     b.addEventListener('click', function(){ setPpLevel(b.getAttribute('data-pplv')); renderPrepIntro(pool); });
   });
@@ -12354,7 +12390,7 @@ function closeAd(){
   var mode = pending; pending = null;
   /* 各モードの開く関数はそれぞれの即時関数の中にあるため、ホームのボタンを
      クリックして開き直す（ゲートも通るが、ボーナス追加後なので開ける） */
-  var btnId = mode === 'diag' ? 'diagBtn' : mode === 'flash' ? 'flashBtn' : mode === 'anzan' ? 'azBtn' : mode === 'prep' ? 'prepBtn' : mode === 'colloc' ? 'collocBtn' : mode === 'chemcolor' ? 'chemColorBtn' : mode === 'bzdate' ? 'bzBtn' : null;
+  var btnId = mode === 'diag' ? 'diagBtn' : mode === 'flash' ? 'flashBtn' : mode === 'anzan' ? 'azBtn' : mode === 'prep' ? 'prepBtn' : mode === 'colloc' ? 'collocBtn' : mode === 'chemcolor' ? 'chemColorBtn' : mode === 'accent' ? 'accentBtn' : mode === 'bzdate' ? 'bzBtn' : null;
   if(btnId){ var b = $(btnId); if(b){ b.click(); return; } }
   showScreen('settings');
 }
@@ -12514,7 +12550,7 @@ var close = $('clClose'); if(close) close.addEventListener('click', function(){
 
 /* ================= 化学の色当てゲーム =================
    炎色反応・沈殿・溶液・錯イオン・指示薬・気体・単体化合物の色を
-   固定43色・固定順の選択肢（前置詞方式）で当てる。1回15問、全115問。選択肢は色名＋色スウォッチで表示し
+   固定43色・固定順の選択肢（前置詞方式）で当てる。1回20問、全115問。選択肢は色名＋色スウォッチで表示し
    （無色はチェッカーボード＋斜線、白色・淡色は枠線付き）、表記ゆれは
    別解（alt）も正解にする（前置詞当ての別解方式）。回数消費・満点
    ノーカウント・学習量算入（kind='chemcolor'）は既存ゲームと同じ。 */
@@ -12524,7 +12560,7 @@ function $(id){ return document.getElementById(id); }
 function esc(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){
   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
-var ROUND_N = 15;
+var ROUND_N = 20;
 var CC_HEX = {"無色":"transparent","白色":"#FFFFFF","銀白色":"#C3C9D1","灰色":"#8A8D93","黒色":"#1C1C1E","黒紫色":"#2E1A47","青色":"#1E6FD9","深青色":"#1440A0","濃青色":"#0F2B6B","淡青色":"#A8D8EA","青白色":"#C7E6F2","青紫色":"#5B4CAD","紫色":"#7B3FA0","淡紫色":"#C5A3D9","赤紫色":"#A6267A","桃色":"#F2A0B5","淡桃色":"#F8D0D8","淡赤色":"#F0A49C","赤色":"#D92323","深赤色":"#9E1B1B","暗赤色":"#7F1D1D","紅色":"#C2183A","深紅色":"#8E0E2E","血赤色":"#A31621","橙赤色":"#EE5A24","赤橙色":"#E8481F","橙色":"#F07D18","橙黄色":"#F2A007","黄色":"#F2C200","淡黄色":"#F7E8A0","黄金色":"#D4AF37","黄緑色":"#8CC63F","淡黄緑色":"#DCE8A3","緑色":"#2E9E4F","淡緑色":"#B5D8A7","緑白色":"#DCEBD2","灰緑色":"#7A8B6F","青緑色":"#14919B","黄褐色":"#B07D2B","赤褐色":"#8C3B22","褐色":"#7A4A21","茶色":"#8B5A2B","暗褐色":"#4E3421"};
 /* 固定選択肢: 答えになりうる43色を常にこの順序で全表示する（前置詞方式。問題ごとに変わらない） */
 var CC_ORDER = ["無色", "白色", "銀白色", "灰色", "黒色", "黒紫色", "淡赤色", "赤色", "深赤色", "暗赤色", "紅色", "深紅色", "血赤色", "橙赤色", "赤橙色", "橙色", "橙黄色", "淡黄色", "黄色", "黄金色", "淡黄緑色", "黄緑色", "淡緑色", "緑色", "緑白色", "灰緑色", "青緑色", "青白色", "淡青色", "青色", "深青色", "濃青色", "青紫色", "淡紫色", "紫色", "赤紫色", "淡桃色", "桃色", "黄褐色", "赤褐色", "褐色", "茶色", "暗褐色"];
@@ -12572,8 +12608,8 @@ function renderIntro(){
   $('ccProg').textContent = '化学の色当て';
   $('ccBody').innerHTML =
     '<div class="fl-title">🧪 化学の色当て</div>'
-    + '<p class="fl-note">1回15問。全115問から、炎色反応・沈殿・溶液やイオン・錯イオン・指示薬・気体・単体や化合物の色を当てるよ。選択肢は前置詞当てと同じで、答えになりうる43色が常に同じ順序で全部出るよ。色見本付き（無色は市松模様＋斜線）。表記ゆれのある色は別解も正解になるよ。全問正解ならゲーム回数は減らないよ。</p>'
-    + '<button type="button" class="start-btn fl-start" id="ccStart">スタート（15問）</button>';
+    + '<p class="fl-note">1回20問。全115問から、炎色反応・沈殿・溶液やイオン・錯イオン・指示薬・気体・単体や化合物の色を当てるよ。選択肢は前置詞当てと同じで、答えになりうる43色が常に同じ順序で全部出るよ。色見本付き（無色は市松模様＋斜線）。表記ゆれのある色は別解も正解になるよ。全問正解ならゲーム回数は減らないよ。</p>'
+    + '<button type="button" class="start-btn fl-start" id="ccStart">スタート（20問）</button>';
   $('ccStart').addEventListener('click', function(){
     if(Rank.gameRemaining() <= 0){ if(typeof openAd === 'function') openAd('chemcolor'); return; }
     startRound();
@@ -12705,6 +12741,216 @@ var btn = $('chemColorBtn'); if(btn) btn.addEventListener('click', openChemColor
 var close = $('ccClose'); if(close) close.addEventListener('click', function(){
   /* 途中でやめたら回数は消費しない */
   CC = null; closePop(); showScreen('settings');
+});
+})();
+
+/* ================= 発音アクセントゲーム =================
+   英単語の各音節の母音の核の上に▼ボタンを置き、第一強勢（または
+   第二強勢＝サブ）の位置を当てる。1回15問。データは最難関国公立向けで、
+   日本人が間違えやすい語（強勢移動ファミリー・品詞移動・-ate型・
+   勘違い定番・第二強勢のある長語）中心。nuc は母音の核の文字だけを
+   大文字にした綴り（小文字に戻すと単語と一致）。p=第一強勢の核番号、
+   s=第二強勢の核番号（-1は無し、サブモードでは出題しない）。
+   回数消費・満点ノーカウント・学習量算入（kind='accent'）は既存ゲームと同じ。 */
+(function(){
+'use strict';
+function $(id){ return document.getElementById(id); }
+function esc(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+var ROUND_N = 15;
+var AC_DATA = [{"ipa":"ˈfoʊtəˌɡræf","ja":"写真","note":"派生語では強勢が移るため原形は第1音節に置く。","nuc":"phOtOgrAph","p":0,"pos":"名詞","rel":"photography / photographer","s":2,"type":"移動型","w":"photograph"},{"ipa":"fəˈtɑːɡrəfər","ja":"写真家","note":"photographと同じ位置ではなく第2音節が強い。","nuc":"phOtOgrAphEr","p":1,"pos":"名詞","rel":"photograph / photography","s":-1,"type":"移動型","w":"photographer"},{"ipa":"ˌekəˈnɑːmɪk","ja":"経済の","note":"-icの直前の音節に第一強勢が来る。","nuc":"EcOnOmIc","p":2,"pos":"形容詞","rel":"economy / economical","s":0,"type":"-ic型","w":"economic"},{"ipa":"ɪˈkɑːnəmi","ja":"経済","note":"economicと違い第2音節が強い。","nuc":"EcOnOmY","p":1,"pos":"名詞","rel":"economic / economical","s":-1,"type":"移動型","w":"economy"},{"ipa":"ˌekəˈnɑːmɪkəl","ja":"経済的な・節約になる","note":"-icalでも強勢は-icの直前に残る。","nuc":"EcOnOmIcAl","p":2,"pos":"形容詞","rel":"economy / economic","s":0,"type":"-ical型","w":"economical"},{"ipa":"ˈdeməˌkræt","ja":"民主主義者","note":"democracyと違い第1音節が強い。","nuc":"dEmOcrAt","p":0,"pos":"名詞","rel":"democracy / democratic","s":2,"type":"移動型","w":"democrat"},{"ipa":"ˌdeməˈkrætɪk","ja":"民主的な","note":"-icの直前が第一強勢になる。","nuc":"dEmOcrAtIc","p":2,"pos":"形容詞","rel":"democrat / democracy","s":0,"type":"-ic型","w":"democratic"},{"ipa":"ˈpɑːlətɪks","ja":"政治","note":"politicalと違い第1音節が強い。","nuc":"pOlItIcs","p":0,"pos":"名詞","rel":"political / politician","s":-1,"type":"移動型","w":"politics"},{"ipa":"pəˈlɪtɪkəl","ja":"政治の","note":"-icalの強勢はその2つ前の音節に来る。","nuc":"pOlItIcAl","p":1,"pos":"形容詞","rel":"politics / politician","s":-1,"type":"-ical型","w":"political"},{"ipa":"ˌpɑːləˈtɪʃən","ja":"政治家","note":"-ianの直前の音節に第一強勢が来る。","nuc":"pOlItIciAn","p":2,"pos":"名詞","rel":"politics / political","s":0,"type":"-ian型","w":"politician"},{"ipa":"baɪˈɑːlədʒi","ja":"生物学","note":"-logyではその直前の音節が強い。","nuc":"bIOlOgY","p":1,"pos":"名詞","rel":"biological / biography","s":-1,"type":"移動型","w":"biology"},{"ipa":"ˌbaɪəˈlɑːdʒɪkəl","ja":"生物学の","note":"biologyより強勢が後ろへ移る。","nuc":"bIOlOgIcAl","p":2,"pos":"形容詞","rel":"biology / biographical","s":0,"type":"-ical型","w":"biological"},{"ipa":"baɪˈɑːɡrəfi","ja":"伝記","note":"-graphyでは直前の音節に強勢が移る。","nuc":"bIOgrAphY","p":1,"pos":"名詞","rel":"biographical / photography","s":-1,"type":"移動型","w":"biography"},{"ipa":"ˌbaɪəˈɡræfɪkəl","ja":"伝記の","note":"biographyと違い第3音節が強い。","nuc":"bIOgrAphIcAl","p":2,"pos":"形容詞","rel":"biography / biological","s":0,"type":"-ical型","w":"biographical"},{"ipa":"dʒiˈɑːɡrəfi","ja":"地理学","note":"第1音節ではなく第2音節が強い。","nuc":"gEOgrAphY","p":1,"pos":"名詞","rel":"geographic / biography","s":-1,"type":"移動型","w":"geography"},{"ipa":"ˌdʒiəˈɡræfɪk","ja":"地理の","note":"-icの直前に第一強勢が来る。","nuc":"gEOgrAphIc","p":2,"pos":"形容詞","rel":"geography / photographic","s":0,"type":"-ic型","w":"geographic"},{"ipa":"ˈhɪstəri","ja":"歴史","note":"historianやhistoricと違い第1音節が強い。","nuc":"hIstOrY","p":0,"pos":"名詞","rel":"historian / historic","s":-1,"type":"移動型","w":"history"},{"ipa":"hɪˈstɔːriən","ja":"歴史家","note":"-ianが付くと強勢が第2音節へ移る。","nuc":"hIstOrIAn","p":1,"pos":"名詞","rel":"history / historic","s":-1,"type":"-ian型","w":"historian"},{"ipa":"hɪˈstɔːrɪk","ja":"歴史上重要な","note":"-icの直前の音節が強い。","nuc":"hIstOrIc","p":1,"pos":"形容詞","rel":"history / historical","s":-1,"type":"-ic型","w":"historic"},{"ipa":"hɪˈstɔːrɪkəl","ja":"歴史の","note":"historicと同じ音節に強勢が残る。","nuc":"hIstOrIcAl","p":1,"pos":"形容詞","rel":"history / historic","s":-1,"type":"-ical型","w":"historical"},{"ipa":"ˈɪndəstri","ja":"産業","note":"industrialと違い第1音節が強い。","nuc":"IndUstrY","p":0,"pos":"名詞","rel":"industrial / university","s":-1,"type":"移動型","w":"industry"},{"ipa":"ɪnˈdʌstriəl","ja":"産業の","note":"-ialが付くと強勢が第2音節へ移る。","nuc":"IndUstrIAl","p":1,"pos":"形容詞","rel":"industry / historical","s":-1,"type":"移動型","w":"industrial"},{"ipa":"ˌjuːnəˈvɜːrsəl","ja":"普遍的な","note":"universeと違い第3音節が強い。","nuc":"UnIvErsAl","p":2,"pos":"形容詞","rel":"university / universe","s":0,"type":"移動型","w":"universal"},{"ipa":"ˈjuːnəˌvɜːrs","ja":"宇宙","note":"派生語と違い第1音節が強い。","nuc":"UnIvErse","p":0,"pos":"名詞","rel":"university / universal","s":2,"type":"移動型","w":"universe"},{"ipa":"ˈæktɪv","ja":"活動的な","note":"activityと違い第1音節が強い。","nuc":"ActIve","p":0,"pos":"形容詞","rel":"activity / create","s":-1,"type":"移動型","w":"active"},{"ipa":"ækˈtɪvəti","ja":"活動","note":"-ityが付くと強勢が第2音節へ移る。","nuc":"ActIvItY","p":1,"pos":"名詞","rel":"active / university","s":-1,"type":"-ity型","w":"activity"},{"ipa":"kriˈeɪt","ja":"創造する","note":"第1音節ではなく第2音節が強い。","nuc":"crEAte","p":1,"pos":"動詞","rel":"creation / creative","s":-1,"type":"移動型","w":"create"},{"ipa":"kriˈeɪʃən","ja":"創造","note":"-tionの直前の音節に強勢が来る。","nuc":"crEAtiOn","p":1,"pos":"名詞","rel":"create / creative","s":-1,"type":"-tion型","w":"creation"},{"ipa":"kriˈeɪtɪv","ja":"創造的な","note":"createと同じ音節に強勢が残る。","nuc":"crEAtIve","p":1,"pos":"形容詞","rel":"create / creation","s":-1,"type":"移動型","w":"creative"},{"ipa":"ˈedʒəˌkeɪt","ja":"教育する","note":"educationと違い第1音節が強い。","nuc":"EdUcAte","p":0,"pos":"動詞","rel":"education / create","s":2,"type":"移動型","w":"educate"},{"ipa":"ɪnˈfɔːrm","ja":"知らせる","note":"informationでは強勢の中心が後ろへ移る。","nuc":"InfOrm","p":1,"pos":"動詞","rel":"information / decide","s":-1,"type":"移動型","w":"inform"},{"ipa":"dɪˈsaɪd","ja":"決める","note":"decisionでは母音も変わり強勢は第2音節に残る。","nuc":"dEcIde","p":1,"pos":"動詞","rel":"decision / divide","s":-1,"type":"移動型","w":"decide"},{"ipa":"dɪˈsɪʒən","ja":"決定","note":"-sionの直前の音節に強勢が来る。","nuc":"dEcIsiOn","p":1,"pos":"名詞","rel":"decide / division","s":-1,"type":"-sion型","w":"decision"},{"ipa":"dɪˈvaɪd","ja":"分ける","note":"divisionでは母音が短くなり強勢は第2音節に残る。","nuc":"dIvIde","p":1,"pos":"動詞","rel":"division / decide","s":-1,"type":"移動型","w":"divide"},{"ipa":"dɪˈvɪʒən","ja":"分割","note":"-sionの直前が強い。","nuc":"dIvIsiOn","p":1,"pos":"名詞","rel":"divide / decision","s":-1,"type":"-sion型","w":"division"},{"ipa":"kənˈkluːd","ja":"結論づける","note":"conclusionでも第2音節が強い。","nuc":"cOnclUde","p":1,"pos":"動詞","rel":"conclusion / divide","s":-1,"type":"移動型","w":"conclude"},{"ipa":"kənˈkluːʒən","ja":"結論","note":"-sionの直前の音節に強勢が来る。","nuc":"cOnclUsiOn","p":1,"pos":"名詞","rel":"conclude / decision","s":-1,"type":"-sion型","w":"conclusion"},{"ipa":"ˈmjuːzɪk","ja":"音楽","note":"musicianと違い第1音節が強い。","nuc":"mUsIc","p":0,"pos":"名詞","rel":"musician / library","s":-1,"type":"移動型","w":"music"},{"ipa":"mjuˈzɪʃən","ja":"音楽家","note":"-ianの直前の音節が強い。","nuc":"mUsIciAn","p":1,"pos":"名詞","rel":"music / politician","s":-1,"type":"-ian型","w":"musician"},{"ipa":"ˈlaɪˌbreri","ja":"図書館","note":"librarianと違い第1音節が強い。","nuc":"lIbrArY","p":0,"pos":"名詞","rel":"librarian / music","s":1,"type":"移動型","w":"library"},{"ipa":"laɪˈbreriən","ja":"司書","note":"-ianが付くと強勢が第2音節へ移る。","nuc":"lIbrArIAn","p":1,"pos":"名詞","rel":"library / historian","s":-1,"type":"-ian型","w":"librarian"},{"ipa":"ˈkænədə","ja":"カナダ","note":"Canadianと違い第1音節が強い。","nuc":"cAnAdA","p":0,"pos":"名詞","rel":"Canadian / Japan","s":-1,"type":"移動型","w":"Canada"},{"ipa":"kəˈneɪdiən","ja":"カナダの","note":"-ianの直前が強く母音も変わる。","nuc":"cAnAdIAn","p":1,"pos":"形容詞","rel":"Canada / Japanese","s":-1,"type":"-ian型","w":"Canadian"},{"ipa":"dʒəˈpæn","ja":"日本","note":"Japaneseでは強勢がさらに後ろへ移る。","nuc":"jApAn","p":1,"pos":"名詞","rel":"Japanese / Canada","s":-1,"type":"移動型","w":"Japan"},{"ipa":"ˌdʒæpəˈniːz","ja":"日本の","note":"-eseに第一強勢が来る。","nuc":"jApAnEse","p":2,"pos":"形容詞","rel":"Japan / Canadian","s":0,"type":"-ese型","w":"Japanese"},{"ipa":"ˈætəm","ja":"原子","note":"atomicと違い第1音節が強い。","nuc":"AtOm","p":0,"pos":"名詞","rel":"atomic / academy","s":-1,"type":"移動型","w":"atom"},{"ipa":"əˈtɑːmɪk","ja":"原子の","note":"-icの直前の音節が強い。","nuc":"AtOmIc","p":1,"pos":"形容詞","rel":"atom / economic","s":-1,"type":"-ic型","w":"atomic"},{"ipa":"əˈkædəmi","ja":"学園・アカデミー","note":"第1音節ではなく第2音節が強い。","nuc":"AcAdEmY","p":1,"pos":"名詞","rel":"academic / atom","s":-1,"type":"移動型","w":"academy"},{"ipa":"ˈrekərd","ja":"記録","note":"名詞は第1音節、動詞は第2音節に強勢が移る。","nuc":"rEcOrd","p":0,"pos":"名詞","rel":"動詞はrɪˈkɔːrd","s":-1,"type":"品詞移動型","w":"record"},{"ipa":"rɪˈkɔːrd","ja":"記録する","note":"動詞は第2音節に強勢があり、母音もɔːになる。","nuc":"rEcOrd","p":1,"pos":"動詞","rel":"名詞はˈrekərd","s":-1,"type":"品詞移動型","w":"record"},{"ipa":"ˈprezənt","ja":"贈り物・現在","note":"名詞・形容詞は第1音節、動詞は第2音節に強勢が移る。","nuc":"prEsEnt","p":0,"pos":"名詞","rel":"動詞はprɪˈzent","s":-1,"type":"品詞移動型","w":"present"},{"ipa":"prɪˈzent","ja":"提示する","note":"動詞は第2音節に強勢があり、eがはっきり発音される。","nuc":"prEsEnt","p":1,"pos":"動詞","rel":"名詞・形容詞はˈprezənt","s":-1,"type":"品詞移動型","w":"present"},{"ipa":"ˈɪnkriːs","ja":"増加","note":"名詞は第1音節、動詞は第2音節に強勢が移る。","nuc":"IncrEase","p":0,"pos":"名詞","rel":"動詞はɪnˈkriːs","s":-1,"type":"品詞移動型","w":"increase"},{"ipa":"ɪnˈkriːs","ja":"増加する","note":"動詞は第2音節に強勢があり、eaがiːになる。","nuc":"IncrEase","p":1,"pos":"動詞","rel":"名詞はˈɪnkriːs","s":-1,"type":"品詞移動型","w":"increase"},{"ipa":"ˈdiːkriːs","ja":"減少","note":"名詞は第1音節、動詞は第2音節に強勢が移る。","nuc":"dEcrEase","p":0,"pos":"名詞","rel":"動詞はdɪˈkriːs","s":-1,"type":"品詞移動型","w":"decrease"},{"ipa":"dɪˈkriːs","ja":"減少する","note":"動詞は第2音節に強勢があり、第1音節は弱くなる。","nuc":"dEcrEase","p":1,"pos":"動詞","rel":"名詞はˈdiːkriːs","s":-1,"type":"品詞移動型","w":"decrease"},{"ipa":"ˈɑːbdʒɪkt","ja":"物体・目的","note":"名詞は第1音節、動詞は第2音節に強勢が移る。","nuc":"ObjEct","p":0,"pos":"名詞","rel":"動詞はəbˈdʒekt","s":-1,"type":"品詞移動型","w":"object"},{"ipa":"əbˈdʒekt","ja":"反対する","note":"動詞は第2音節に強勢があり、第1音節はəになる。","nuc":"ObjEct","p":1,"pos":"動詞","rel":"名詞はˈɑːbdʒɪkt","s":-1,"type":"品詞移動型","w":"object"},{"ipa":"ˈkɑːndʌkt","ja":"行為・管理","note":"名詞は第1音節、動詞は第2音節に強勢が移る。","nuc":"cOndUct","p":0,"pos":"名詞","rel":"動詞はkənˈdʌkt","s":-1,"type":"品詞移動型","w":"conduct"},{"ipa":"kənˈdʌkt","ja":"行う・指揮する","note":"動詞は第2音節に強勢があり、第1音節はəになる。","nuc":"cOndUct","p":1,"pos":"動詞","rel":"名詞はˈkɑːndʌkt","s":-1,"type":"品詞移動型","w":"conduct"},{"ipa":"ˈproʊduːs","ja":"農産物","note":"名詞は第1音節、動詞は第2音節に強勢が移る。","nuc":"prOdUce","p":0,"pos":"名詞","rel":"動詞はprəˈduːs","s":-1,"type":"品詞移動型","w":"produce"},{"ipa":"prəˈduːs","ja":"生産する","note":"動詞は第2音節に強勢があり、第1音節はəになる。","nuc":"prOdUce","p":1,"pos":"動詞","rel":"名詞はˈproʊduːs","s":-1,"type":"品詞移動型","w":"produce"},{"ipa":"ˈproʊtest","ja":"抗議","note":"名詞は第1音節、動詞は第2音節に強勢が移る。","nuc":"prOtEst","p":0,"pos":"名詞","rel":"動詞はprəˈtest","s":-1,"type":"品詞移動型","w":"protest"},{"ipa":"prəˈtest","ja":"抗議する","note":"動詞は第2音節に強勢があり、第1音節はəになる。","nuc":"prOtEst","p":1,"pos":"動詞","rel":"名詞はˈproʊtest","s":-1,"type":"品詞移動型","w":"protest"},{"ipa":"ˈpɜːrmɪt","ja":"許可証","note":"名詞は第1音節、動詞は第2音節に強勢が移る。","nuc":"pErmIt","p":0,"pos":"名詞","rel":"動詞はpərˈmɪt","s":-1,"type":"品詞移動型","w":"permit"},{"ipa":"pərˈmɪt","ja":"許可する","note":"動詞は第2音節に強勢があり、第1音節は弱くなる。","nuc":"pErmIt","p":1,"pos":"動詞","rel":"名詞はˈpɜːrmɪt","s":-1,"type":"品詞移動型","w":"permit"},{"ipa":"ˈkɑːnflɪkt","ja":"対立・紛争","note":"名詞は第1音節、動詞は第2音節に強勢が移る。","nuc":"cOnflIct","p":0,"pos":"名詞","rel":"動詞はkənˈflɪkt","s":-1,"type":"品詞移動型","w":"conflict"},{"ipa":"kənˈflɪkt","ja":"対立する","note":"動詞は第2音節に強勢があり、第1音節はəになる。","nuc":"cOnflIct","p":1,"pos":"動詞","rel":"名詞はˈkɑːnflɪkt","s":-1,"type":"品詞移動型","w":"conflict"},{"ipa":"ˈkɑːntrækt","ja":"契約","note":"名詞は第1音節、動詞は第2音節に強勢が移る。","nuc":"cOntrAct","p":0,"pos":"名詞","rel":"動詞はkənˈtrækt","s":-1,"type":"品詞移動型","w":"contract"},{"ipa":"kənˈtrækt","ja":"契約する・縮小する","note":"動詞は第2音節に強勢があり、第1音節はəになる。","nuc":"cOntrAct","p":1,"pos":"動詞","rel":"名詞はˈkɑːntrækt","s":-1,"type":"品詞移動型","w":"contract"},{"ipa":"ˈkɑːntræst","ja":"対照","note":"名詞は第1音節、動詞は第2音節に強勢が移る。","nuc":"cOntrAst","p":0,"pos":"名詞","rel":"動詞はkənˈtræst","s":-1,"type":"品詞移動型","w":"contrast"},{"ipa":"kənˈtræst","ja":"対照する","note":"動詞は第2音節に強勢があり、第1音節はəになる。","nuc":"cOntrAst","p":1,"pos":"動詞","rel":"名詞はˈkɑːntræst","s":-1,"type":"品詞移動型","w":"contrast"},{"ipa":"ˈɪmpɔːrt","ja":"輸入・輸入品","note":"名詞は第1音節、動詞は第2音節に強勢が移る。","nuc":"ImpOrt","p":0,"pos":"名詞","rel":"動詞はɪmˈpɔːrt","s":-1,"type":"品詞移動型","w":"import"},{"ipa":"ɪmˈpɔːrt","ja":"輸入する","note":"動詞は第2音節に強勢があり、orがɔːrになる。","nuc":"ImpOrt","p":1,"pos":"動詞","rel":"名詞はˈɪmpɔːrt","s":-1,"type":"品詞移動型","w":"import"},{"ipa":"ˈekspɔːrt","ja":"輸出・輸出品","note":"名詞は第1音節、動詞は第2音節に強勢が移る。","nuc":"ExpOrt","p":0,"pos":"名詞","rel":"動詞はɪkˈspɔːrt","s":-1,"type":"品詞移動型","w":"export"},{"ipa":"ɪkˈspɔːrt","ja":"輸出する","note":"動詞は第2音節に強勢があり、第1音節はɪになる。","nuc":"ExpOrt","p":1,"pos":"動詞","rel":"名詞はˈekspɔːrt","s":-1,"type":"品詞移動型","w":"export"},{"ipa":"ˈɪnsʌlt","ja":"侮辱","note":"名詞は第1音節、動詞は第2音節に強勢が移る。","nuc":"InsUlt","p":0,"pos":"名詞","rel":"動詞はɪnˈsʌlt","s":-1,"type":"品詞移動型","w":"insult"},{"ipa":"ɪnˈsʌlt","ja":"侮辱する","note":"動詞は第2音節に強勢があり、uがʌになる。","nuc":"InsUlt","p":1,"pos":"動詞","rel":"名詞はˈɪnsʌlt","s":-1,"type":"品詞移動型","w":"insult"},{"ipa":"ˈrebəl","ja":"反逆者","note":"名詞は第1音節、動詞は第2音節に強勢が移る。","nuc":"rEbEl","p":0,"pos":"名詞","rel":"動詞はrɪˈbel","s":-1,"type":"品詞移動型","w":"rebel"},{"ipa":"rɪˈbel","ja":"反抗する","note":"動詞は第2音節に強勢があり、第2音節のeがはっきりする。","nuc":"rEbEl","p":1,"pos":"動詞","rel":"名詞はˈrebəl","s":-1,"type":"品詞移動型","w":"rebel"},{"ipa":"ˈsʌspekt","ja":"容疑者","note":"名詞は第1音節、動詞は第2音節に強勢が移る。","nuc":"sUspEct","p":0,"pos":"名詞","rel":"動詞はsəˈspekt","s":-1,"type":"品詞移動型","w":"suspect"},{"ipa":"səˈspekt","ja":"疑う","note":"動詞は第2音節に強勢があり、第1音節はəになる。","nuc":"sUspEct","p":1,"pos":"動詞","rel":"名詞はˈsʌspekt","s":-1,"type":"品詞移動型","w":"suspect"},{"ipa":"ˈsʌbdʒɪkt","ja":"主題・科目・主語","note":"名詞・形容詞は第1音節、動詞は第2音節に強勢が移る。","nuc":"sUbjEct","p":0,"pos":"名詞","rel":"動詞はsəbˈdʒekt","s":-1,"type":"品詞移動型","w":"subject"},{"ipa":"səbˈdʒekt","ja":"服従させる・さらす","note":"動詞は第2音節に強勢があり、第1音節はəになる。","nuc":"sUbjEct","p":1,"pos":"動詞","rel":"名詞・形容詞はˈsʌbdʒɪkt","s":-1,"type":"品詞移動型","w":"subject"},{"ipa":"ˈprɑːdʒekt","ja":"計画・事業","note":"名詞は第1音節、動詞は第2音節に強勢が移る。","nuc":"prOjEct","p":0,"pos":"名詞","rel":"動詞はprəˈdʒekt","s":-1,"type":"品詞移動型","w":"project"},{"ipa":"prəˈdʒekt","ja":"投影する・予測する","note":"動詞は第2音節に強勢があり、第1音節はəになる。","nuc":"prOjEct","p":1,"pos":"動詞","rel":"名詞はˈprɑːdʒekt","s":-1,"type":"品詞移動型","w":"project"},{"ipa":"ˈɡrædʒuət","ja":"卒業生","note":"名詞では-ateがətと弱化し、動詞のeɪtと区別される。","nuc":"grAdUAte","p":0,"pos":"名詞","rel":"動詞はˈɡrædʒuˌeɪt","s":-1,"type":"-ate型","w":"graduate"},{"ipa":"ˈɡrædʒuˌeɪt","ja":"卒業する","note":"動詞では-ateに第二強勢がありeɪtと発音される。","nuc":"grAdUAte","p":0,"pos":"動詞","rel":"名詞はˈɡrædʒuət","s":2,"type":"-ate型","w":"graduate"},{"ipa":"ˈestɪmət","ja":"見積もり・推定","note":"名詞では-ateがətと弱化し、動詞のeɪtと区別される。","nuc":"EstImAte","p":0,"pos":"名詞","rel":"動詞はˈestɪˌmeɪt","s":-1,"type":"-ate型","w":"estimate"},{"ipa":"ˈestɪˌmeɪt","ja":"推定する","note":"動詞では-ateに第二強勢がありeɪtと発音される。","nuc":"EstImAte","p":0,"pos":"動詞","rel":"名詞はˈestɪmət","s":2,"type":"-ate型","w":"estimate"},{"ipa":"ˈsepərət","ja":"別々の","note":"形容詞では-ateがətと弱化し、動詞のeɪtと区別される。","nuc":"sEpArAte","p":0,"pos":"形容詞","rel":"動詞はˈsepəˌreɪt","s":-1,"type":"-ate型","w":"separate"},{"ipa":"ˈsepəˌreɪt","ja":"分ける","note":"動詞では-ateに第二強勢がありeɪtと発音される。","nuc":"sEpArAte","p":0,"pos":"動詞","rel":"形容詞はˈsepərət","s":2,"type":"-ate型","w":"separate"},{"ipa":"dɪˈlɪbərət","ja":"意図的な・慎重な","note":"形容詞では-ateがətと弱化し、第一強勢は第2音節にある。","nuc":"dElIbErAte","p":1,"pos":"形容詞","rel":"動詞はdɪˈlɪbəˌreɪt","s":-1,"type":"-ate型","w":"deliberate"},{"ipa":"dɪˈlɪbəˌreɪt","ja":"熟考する・審議する","note":"動詞では-ateに第二強勢がありeɪtと発音される。","nuc":"dElIbErAte","p":1,"pos":"動詞","rel":"形容詞はdɪˈlɪbərət","s":3,"type":"-ate型","w":"deliberate"},{"ipa":"əˈproʊpriət","ja":"適切な","note":"形容詞では-ateがətと弱化し、第一強勢は第2音節にある。","nuc":"ApprOprIAte","p":1,"pos":"形容詞","rel":"動詞はəˈproʊpriˌeɪt","s":-1,"type":"-ate型","w":"appropriate"},{"ipa":"əˈproʊpriˌeɪt","ja":"充当する・盗用する","note":"動詞では-ateに第二強勢がありeɪtと発音される。","nuc":"ApprOprIAte","p":1,"pos":"動詞","rel":"形容詞はəˈproʊpriət","s":3,"type":"-ate型","w":"appropriate"},{"ipa":"ˈmɑːdərət","ja":"適度な・穏健な","note":"形容詞では-ateがətと弱化し、動詞のeɪtと区別される。","nuc":"mOdErAte","p":0,"pos":"形容詞","rel":"動詞はˈmɑːdəˌreɪt","s":-1,"type":"-ate型","w":"moderate"},{"ipa":"ˈmɑːdəˌreɪt","ja":"和らげる・司会する","note":"動詞では-ateに第二強勢がありeɪtと発音される。","nuc":"mOdErAte","p":0,"pos":"動詞","rel":"形容詞はˈmɑːdərət","s":2,"type":"-ate型","w":"moderate"},{"ipa":"ˈædvəkət","ja":"提唱者・弁護士","note":"名詞では-ateがətと弱化し、動詞のeɪtと区別される。","nuc":"AdvOcAte","p":0,"pos":"名詞","rel":"動詞はˈædvəˌkeɪt","s":-1,"type":"-ate型","w":"advocate"},{"ipa":"ˈædvəˌkeɪt","ja":"提唱する","note":"動詞では-ateに第二強勢がありeɪtと発音される。","nuc":"AdvOcAte","p":0,"pos":"動詞","rel":"名詞はˈædvəkət","s":2,"type":"-ate型","w":"advocate"},{"ipa":"ˈduːplɪkət","ja":"複製・写し","note":"名詞では-ateがətと弱化し、動詞のeɪtと区別される。","nuc":"dUplIcAte","p":0,"pos":"名詞","rel":"動詞はˈduːplɪˌkeɪt","s":-1,"type":"-ate型","w":"duplicate"},{"ipa":"ˈduːplɪˌkeɪt","ja":"複製する","note":"動詞では-ateに第二強勢がありeɪtと発音される。","nuc":"dUplIcAte","p":0,"pos":"動詞","rel":"名詞はˈduːplɪkət","s":2,"type":"-ate型","w":"duplicate"},{"ipa":"ɪˈlæbərət","ja":"精巧な・入念な","note":"形容詞では-ateがətと弱化し、第一強勢は第2音節にある。","nuc":"ElAbOrAte","p":1,"pos":"形容詞","rel":"動詞はɪˈlæbəˌreɪt","s":-1,"type":"-ate型","w":"elaborate"},{"ipa":"hoʊˈtel","ja":"ホテル","note":"日本語の「ホテル」の平板な読みに引かれやすいが、英語では後ろのtelに強勢がある。","nuc":"hOtEl","p":1,"pos":"名詞","rel":"motel / hostel","s":-1,"type":"後ろ強勢","w":"hotel"},{"ipa":"məˈʃiːn","ja":"機械","note":"chは「チ」ではなくʃで、強勢は後ろのchineにある。","nuc":"mAchIne","p":1,"pos":"名詞","rel":"machinery / mechanic","s":-1,"type":"後ろ強勢","w":"machine"},{"ipa":"pəˈliːs","ja":"警察","note":"語頭は弱いpəで、強勢は後ろのliceにある。","nuc":"pOlIce","p":1,"pos":"名詞","rel":"policy / policeman","s":-1,"type":"後ろ強勢","w":"police"},{"ipa":"kəˈrɪr","ja":"経歴、職業","note":"careと違い語頭は弱く、強勢は後ろのreerにある。","nuc":"cArEer","p":1,"pos":"名詞","rel":"care / careful","s":-1,"type":"後ろ強勢","w":"career"},{"ipa":"ˈresəpi","ja":"調理法、レシピ","note":"末尾のeも発音して3音節になり、強勢は語頭にある。","nuc":"rEcIpE","p":0,"pos":"名詞","rel":"receipt / cuisine","s":-1,"type":"-e終わり","w":"recipe"},{"ipa":"kəˈtæstrəfi","ja":"大惨事","note":"末尾pheはfiと読み、強勢は2番目のtasにある。","nuc":"cAtAstrOphE","p":1,"pos":"名詞","rel":"catastrophic","s":-1,"type":"-e終わり","w":"catastrophe"},{"ipa":"əˈpɑːstrəfi","ja":"アポストロフィ","note":"末尾pheはfiと読み、強勢は2番目のposにある。","nuc":"ApOstrOphE","p":1,"pos":"名詞","rel":"catastrophe / epitome","s":-1,"type":"-e終わり","w":"apostrophe"},{"ipa":"haɪˈpɜːrbəli","ja":"誇張法","note":"末尾leはliと読み、強勢は2番目のperにある。","nuc":"hYpErbOlE","p":1,"pos":"名詞","rel":"hyperbolic","s":-1,"type":"-e終わり","w":"hyperbole"},{"ipa":"ɪˈpɪtəmi","ja":"典型、縮図","note":"末尾meはmiと読み、強勢は2番目のpitにある。","nuc":"EpItOmE","p":1,"pos":"名詞","rel":"epitomize","s":-1,"type":"-e終わり","w":"epitome"},{"ipa":"fɪˈnɑːmɪnɑːn","ja":"現象","note":"phはfの音で、強勢は2番目のnomにある。","nuc":"phEnOmEnOn","p":1,"pos":"名詞","rel":"phenomena / phenomenal","s":-1,"type":"学術語","w":"phenomenon"},{"ipa":"kraɪˈtɪriən","ja":"基準","note":"語頭criはクライと読み、強勢は2番目のteにある。","nuc":"crItErIOn","p":1,"pos":"名詞","rel":"criteria / critical","s":-1,"type":"学術語","w":"criterion"},{"ipa":"bjʊˈrɑːkrəsi","ja":"官僚制","note":"-cracy型はその直前の音節に強勢が置かれる。","nuc":"bUrEaucrAcY","p":1,"pos":"名詞","rel":"democracy / bureaucratic","s":-1,"type":"学術語","w":"bureaucracy"},{"ipa":"saɪˈkɑːlədʒi","ja":"心理学","note":"-ology型はその直前の音節に強勢が置かれ、pは発音しない。","nuc":"psYchOlOgY","p":1,"pos":"名詞","rel":"biology / technology","s":-1,"type":"学術語","w":"psychology"},{"ipa":"dɪˈmɑːkrəsi","ja":"民主主義","note":"-cracy型はその直前の音節に強勢が置かれる。","nuc":"dEmOcrAcY","p":1,"pos":"名詞","rel":"democratic / bureaucracy","s":-1,"type":"学術語","w":"democracy"},{"ipa":"fəˈlɑːsəfi","ja":"哲学","note":"-osophy型はその直前の音節に強勢が置かれる。","nuc":"phIlOsOphY","p":1,"pos":"名詞","rel":"philosopher / philosophical","s":-1,"type":"学術語","w":"philosophy"},{"ipa":"tekˈnɑːlədʒi","ja":"科学技術","note":"-ology型はその直前の音節に強勢が置かれる。","nuc":"tEchnOlOgY","p":1,"pos":"名詞","rel":"technological / biology","s":-1,"type":"学術語","w":"technology"},{"ipa":"fəˈtɑːɡrəfi","ja":"写真撮影","note":"photoと違い強勢が2番目へ移り、語頭の母音が弱くなる。","nuc":"phOtOgrAphY","p":1,"pos":"名詞","rel":"photograph / photographer","s":-1,"type":"学術語","w":"photography"},{"ipa":"əˈnæləsɪs","ja":"分析","note":"-sis終わりではその直前の音節に強勢が置かれる。","nuc":"AnAlYsIs","p":1,"pos":"名詞","rel":"analyze / analyses","s":-1,"type":"学術語","w":"analysis"},{"ipa":"haɪˈpɑːθəsɪs","ja":"仮説","note":"-sis終わりではその直前の音節に強勢が置かれる。","nuc":"hYpOthEsIs","p":1,"pos":"名詞","rel":"hypotheses / hypothetical","s":-1,"type":"学術語","w":"hypothesis"},{"ipa":"əˈnɑːnɪməs","ja":"匿名の","note":"語頭は弱いəで、強勢は2番目のnonにある。","nuc":"AnOnYmOus","p":1,"pos":"形容詞","rel":"anonymity / synonym","s":-1,"type":"学術語","w":"anonymous"},{"ipa":"dɪˈveləpmənt","ja":"発達、開発","note":"-mentを付けてもdevelopの強勢位置は変わらない。","nuc":"dEvElOpmEnt","p":1,"pos":"名詞","rel":"develop / developed","s":-1,"type":"学術語","w":"development"},{"ipa":"ɪnˈvaɪrənmənt","ja":"環境","note":"-mentを付けても強勢は2番目のviに残る。","nuc":"EnvIrOnmEnt","p":1,"pos":"名詞","rel":"environmental","s":-1,"type":"学術語","w":"environment"},{"ipa":"ˌɔːrɡənəˈzeɪʃən","ja":"組織","note":"-ationの直前に第一強勢があり、語頭に第二強勢がある。","nuc":"OrgAnIzAtiOn","p":3,"pos":"名詞","rel":"organize / organizational","s":0,"type":"第二強勢","w":"organization"},{"ipa":"kəˌmjuːnəˈkeɪʃən","ja":"伝達、意思疎通","note":"-ationの直前に第一強勢があり、2番目のmuに第二強勢がある。","nuc":"cOmmUnIcAtiOn","p":3,"pos":"名詞","rel":"communicate / community","s":1,"type":"第二強勢","w":"communication"},{"ipa":"rɪˌspɑːnsəˈbɪləti","ja":"責任","note":"-ity型はその直前に第一強勢があり、sponに第二強勢がある。","nuc":"rEspOnsIbIlItY","p":3,"pos":"名詞","rel":"responsible / possibility","s":1,"type":"第二強勢","w":"responsibility"},{"ipa":"ˌjuːnəˈvɜːrsəti","ja":"大学","note":"-ity型はその直前に第一強勢があり、語頭に第二強勢がある。","nuc":"UnIvErsItY","p":2,"pos":"名詞","rel":"universal / universe","s":0,"type":"第二強勢","w":"university"},{"ipa":"ˌɑːpərˈtuːnəti","ja":"機会","note":"-ity型はその直前に第一強勢があり、語頭に第二強勢がある。","nuc":"OppOrtUnItY","p":2,"pos":"名詞","rel":"opportune / community","s":0,"type":"第二強勢","w":"opportunity"},{"ipa":"ˌɪntərˈnæʃənəl","ja":"国際的な","note":"-tional型はその直前に第一強勢があり、語頭に第二強勢がある。","nuc":"IntErnAtiOnAl","p":2,"pos":"形容詞","rel":"nation / national","s":0,"type":"第二強勢","w":"international"},{"ipa":"ˌedʒəˈkeɪʃən","ja":"教育","note":"-ationの直前に第一強勢があり、語頭に第二強勢がある。","nuc":"EdUcAtiOn","p":2,"pos":"名詞","rel":"educate / educational","s":0,"type":"第二強勢","w":"education"},{"ipa":"ˌɪnfərˈmeɪʃən","ja":"情報","note":"-ationの直前に第一強勢があり、語頭に第二強勢がある。","nuc":"InfOrmAtiOn","p":2,"pos":"名詞","rel":"inform / informative","s":0,"type":"第二強勢","w":"information"},{"ipa":"ɪˌmædʒəˈneɪʃən","ja":"想像力","note":"-ationの直前に第一強勢があり、2番目のmaに第二強勢がある。","nuc":"ImAgInAtiOn","p":3,"pos":"名詞","rel":"imagine / imaginary","s":1,"type":"第二強勢","w":"imagination"},{"ipa":"ˌpɑːpjəˈleɪʃən","ja":"人口","note":"-ationの直前に第一強勢があり、語頭に第二強勢がある。","nuc":"pOpUlAtiOn","p":2,"pos":"名詞","rel":"populate / popular","s":0,"type":"第二強勢","w":"population"},{"ipa":"kənˌɡrætʃəˈleɪʃən","ja":"祝い、祝辞","note":"-ationの直前に第一強勢があり、2番目のgraに第二強勢がある。","nuc":"cOngrAtUlAtiOn","p":3,"pos":"名詞","rel":"congratulate / congratulations","s":1,"type":"第二強勢","w":"congratulation"},{"ipa":"prəˌnʌnsiˈeɪʃən","ja":"発音","note":"pronounceと母音が変わり、第一強勢は-ationの直前、第二強勢はnunにある。","nuc":"prOnUncIAtiOn","p":3,"pos":"名詞","rel":"pronounce / communication","s":1,"type":"第二強勢","w":"pronunciation"},{"ipa":"ˌreprɪˈzentətɪv","ja":"代表者","note":"第一強勢はsentにあり、語頭repに第二強勢がある。","nuc":"rEprEsEntAtIve","p":2,"pos":"名詞","rel":"represent / representation","s":0,"type":"第二強勢","w":"representative"},{"ipa":"ˌeləˈmentəri","ja":"初歩的な","note":"第一強勢はmenにあり、語頭elに第二強勢がある。","nuc":"ElEmEntArY","p":2,"pos":"形容詞","rel":"element / documentary","s":0,"type":"第二強勢","w":"elementary"},{"ipa":"ˌdɑːkjəˈmentəri","ja":"ドキュメンタリー","note":"第一強勢はmenにあり、語頭docに第二強勢がある。","nuc":"dOcUmEntArY","p":2,"pos":"名詞","rel":"document / elementary","s":0,"type":"第二強勢","w":"documentary"},{"ipa":"voʊˈkæbjəˌleri","ja":"語彙","note":"第一強勢はcabにあり、後ろのlarに第二強勢がある。","nuc":"vOcAbUlArY","p":1,"pos":"名詞","rel":"vocal / dictionary","s":3,"type":"第二強勢","w":"vocabulary"},{"ipa":"ˈdɪkʃəˌneri","ja":"辞書","note":"第一強勢は語頭にあり、後ろのnarに第二強勢がある。","nuc":"dIctiOnArY","p":0,"pos":"名詞","rel":"dictate / vocabulary","s":2,"type":"第二強勢","w":"dictionary"},{"ipa":"ˈnesəˌseri","ja":"必要な","note":"第一強勢は語頭にあり、後ろのsarに第二強勢がある。","nuc":"nEcEssArY","p":0,"pos":"形容詞","rel":"necessarily / secretary","s":2,"type":"第二強勢","w":"necessary"},{"ipa":"ˈsekrəˌteri","ja":"秘書","note":"第一強勢は語頭にあり、後ろのtarに第二強勢がある。","nuc":"sEcrEtArY","p":0,"pos":"名詞","rel":"secret / necessary","s":2,"type":"第二強勢","w":"secretary"},{"ipa":"ˈkætəˌɡɔːri","ja":"範疇、分類","note":"第一強勢は語頭にあり、後ろのgoに第二強勢がある。","nuc":"cAtEgOrY","p":0,"pos":"名詞","rel":"categorize / territory","s":2,"type":"第二強勢","w":"category"},{"ipa":"ˈterəˌtɔːri","ja":"領土、領域","note":"第一強勢は語頭にあり、後ろのtoに第二強勢がある。","nuc":"tErrItOrY","p":0,"pos":"名詞","rel":"territorial / category","s":2,"type":"第二強勢","w":"territory"},{"ipa":"ˈserəˌmoʊni","ja":"儀式","note":"第一強勢は語頭にあり、後ろのmoに第二強勢がある。","nuc":"cErEmOnY","p":0,"pos":"名詞","rel":"ceremonial / harmony","s":2,"type":"第二強勢","w":"ceremony"},{"ipa":"ˌænəˈvɜːrsəri","ja":"記念日","note":"第一強勢はverにあり、語頭anに第二強勢がある。","nuc":"AnnIvErsArY","p":2,"pos":"名詞","rel":"annual / university","s":0,"type":"第二強勢","w":"anniversary"},{"ipa":"ˌpɜːrsəˈnæləti","ja":"人格、個性","note":"-ity型はその直前に第一強勢があり、語頭に第二強勢がある。","nuc":"pErsOnAlItY","p":2,"pos":"名詞","rel":"person / personal","s":0,"type":"第二強勢","w":"personality"},{"ipa":"ˌkjʊriˈɑːsəti","ja":"好奇心","note":"-ity型はその直前に第一強勢があり、語頭に第二強勢がある。","nuc":"cUrIOsItY","p":2,"pos":"名詞","rel":"curious / generosity","s":0,"type":"第二強勢","w":"curiosity"},{"ipa":"ɪˌlekˈtrɪsəti","ja":"電気","note":"-ity型はその直前に第一強勢があり、2番目のlecに第二強勢がある。","nuc":"ElEctrIcItY","p":2,"pos":"名詞","rel":"electric / electronic","s":1,"type":"第二強勢","w":"electricity"},{"ipa":"ˌpɑːsəˈbɪləti","ja":"可能性","note":"-ity型はその直前に第一強勢があり、語頭に第二強勢がある。","nuc":"pOssIbIlItY","p":2,"pos":"名詞","rel":"possible / responsibility","s":0,"type":"第二強勢","w":"possibility"},{"ipa":"ˌsensəˈtɪvəti","ja":"感受性、感度","note":"-ity型はその直前に第一強勢があり、語頭に第二強勢がある。","nuc":"sEnsItIvItY","p":2,"pos":"名詞","rel":"sensitive / sense","s":0,"type":"第二強勢","w":"sensitivity"},{"ipa":"ˌɪndəˈvɪdʒuəl","ja":"個人","note":"第一強勢はvidにあり、語頭inに第二強勢がある。","nuc":"IndIvIdUAl","p":2,"pos":"名詞","rel":"individually / divide","s":0,"type":"第二強勢","w":"individual"},{"ipa":"ˌɪndɪˈpendənt","ja":"独立した","note":"第一強勢はpenにあり、語頭inに第二強勢がある。","nuc":"IndEpEndEnt","p":2,"pos":"形容詞","rel":"independence / depend","s":0,"type":"第二強勢","w":"independent"},{"ipa":"ˌʌndərˈstændɪŋ","ja":"理解","note":"第一強勢はstandにあり、語頭unに第二強勢がある。","nuc":"UndErstAndIng","p":2,"pos":"名詞","rel":"understand / misunderstand","s":0,"type":"第二強勢","w":"understanding"},{"ipa":"ˌentərˈteɪnmənt","ja":"娯楽","note":"第一強勢はtainにあり、語頭enに第二強勢がある。","nuc":"EntErtAinmEnt","p":2,"pos":"名詞","rel":"entertain / entertainer","s":0,"type":"第二強勢","w":"entertainment"},{"ipa":"ˌmæθəˈmætɪks","ja":"数学","note":"-ics型はその直前に第一強勢があり、語頭に第二強勢がある。","nuc":"mAthEmAtIcs","p":2,"pos":"名詞","rel":"mathematical / physics","s":0,"type":"第二強勢","w":"mathematics"},{"w":"elaborate","pos":"動詞","ja":"詳しく述べる","ipa":"ɪˈlæbəˌreɪt","nuc":"ElAbOrAte","p":1,"s":3,"type":"-ate型","note":"動詞では-ateに第二強勢がありeɪtと発音される。","rel":"形容詞はɪˈlæbərət"}];
+var AC = null;
+var acMode = 'primary'; /* 'primary'=第一強勢 / 'secondary'=第二強勢（サブ） */
+try{ var savedMode = localStorage.getItem('accent_mode_v1'); if(savedMode === 'secondary' || savedMode === 'primary') acMode = savedMode; }catch(e){}
+
+function nuclei(item){
+  var out = [];
+  for(var i=0;i<item.nuc.length;i++){
+    var c = item.nuc[i];
+    if(c >= 'A' && c <= 'Z') out.push(i);
+  }
+  return out;
+}
+function poolFor(mode){
+  return AC_DATA.filter(function(x){ return mode === 'primary' ? true : x.s >= 0; });
+}
+function openAccent(){
+  if(Rank.gameRemaining() <= 0){ if(typeof openAd === 'function') openAd('accent'); return; }
+  showScreen('accent');
+  renderIntro();
+}
+function renderIntro(){
+  AC = null;
+  closePop();
+  $('acProg').textContent = '発音アクセント';
+  var subN = poolFor('secondary').length;
+  $('acBody').innerHTML =
+    '<div class="fl-title">▼ 発音アクセント</div>'
+    + '<p class="fl-note">1回15問。単語の母音の上にある▼をタップして、アクセント（強勢）の位置を当ててね。最難関国公立向けで、間違えやすい単語ばかりだよ。全問正解ならゲーム回数は減らないよ。</p>'
+    + '<div class="lv-label">モード</div>'
+    + '<div class="lv-seg" role="group" aria-label="アクセントのモード">'
+    + '<button type="button" class="lv-btn' + (acMode === 'primary' ? ' on' : '') + '" data-acmode="primary">第一強勢を当てる</button>'
+    + '<button type="button" class="lv-btn' + (acMode === 'secondary' ? ' on' : '') + '" data-acmode="secondary">第二強勢（サブ）を当てる</button>'
+    + '</div>'
+    + '<p class="fl-note" id="acModeNote">' + (acMode === 'primary'
+        ? '一番強く読む母音はどれ？'
+        : 'サブのアクセント（第二強勢）がある単語だけ出るよ（全' + subN + '語）。一番強いところじゃなく、二番目に強い母音を当ててね。')
+    + '</p>'
+    + '<button type="button" class="start-btn fl-start" id="acStart">スタート（15問）</button>';
+  $('acBody').querySelectorAll('[data-acmode]').forEach(function(b){
+    b.addEventListener('click', function(){
+      acMode = b.getAttribute('data-acmode');
+      try{ localStorage.setItem('accent_mode_v1', acMode); }catch(e){}
+      renderIntro();
+    });
+  });
+  $('acStart').addEventListener('click', function(){
+    if(Rank.gameRemaining() <= 0){ if(typeof openAd === 'function') openAd('accent'); return; }
+    startRound();
+  });
+}
+function startRound(){
+  var q = shuffle(poolFor(acMode).slice()).slice(0, ROUND_N);
+  AC = { queue: q, idx: 0, results: [], counted: false, mode: acMode };
+  renderQ();
+}
+function wordHtml(item, reveal, picked){
+  /* 文字ごとに列を作り、母音の核の文字の真上に▼ボタンを置く */
+  var nucIdx = nuclei(item);
+  var html = '<div class="ac-word" style="--acn:' + item.w.length + '" role="group" aria-label="' + esc(item.w) + '">';
+  for(var i=0;i<item.w.length;i++){
+    var ord = nucIdx.indexOf(i);
+    html += '<span class="ac-col">';
+    if(ord >= 0){
+      var cls = 'ac-tri';
+      if(reveal){
+        if(ord === item.p) cls += ' is-primary';
+        else if(ord === item.s) cls += ' is-secondary';
+        if(picked === ord && picked !== (AC.mode === 'primary' ? item.p : item.s)) cls += ' is-ng';
+        if(picked === ord && picked === (AC.mode === 'primary' ? item.p : item.s)) cls += ' is-ok';
+      }
+      html += '<button type="button" class="' + cls + '" data-ac="' + ord + '" aria-label="' + (ord + 1) + '番目の母音' + (reveal ? (ord === item.p ? '（第一強勢）' : ord === item.s ? '（第二強勢）' : '') : '') + '"' + (reveal ? ' disabled' : '') + '>▼</button>';
+    } else {
+      html += '<span class="ac-tri ac-tri-none" aria-hidden="true">▼</span>';
+    }
+    var lcls = 'ac-letter';
+    if(reveal && ord === item.p) lcls += ' is-primary';
+    else if(reveal && ord === item.s) lcls += ' is-secondary';
+    html += '<span class="' + lcls + '">' + esc(item.w[i]) + '</span></span>';
+  }
+  html += '</div>';
+  return html;
+}
+function renderQ(){
+  closePop();
+  var cur = AC.queue[AC.idx];
+  var answered = false;
+  $('acProg').textContent = '第 ' + (AC.idx + 1) + ' 問 / 全 ' + AC.queue.length + ' 問';
+  $('acBody').innerHTML =
+    '<div class="fl-qmeta"><span class="cl-type">' + esc(cur.type || '') + '・' + esc(cur.pos) + '</span><span>' + (AC.idx + 1) + ' / ' + AC.queue.length + ' 問目</span></div>'
+    + '<p class="ac-ask">' + (AC.mode === 'primary' ? '第一強勢（一番強いアクセント）はどこ？' : '第二強勢（サブのアクセント）はどこ？') + '</p>'
+    + '<div id="acWordWrap">' + wordHtml(cur, false, -1) + '</div>'
+    + '<div class="ac-ja">' + esc(cur.ja) + '（' + esc(cur.pos) + '）</div>'
+    + '<div class="fl-feedback" id="acFb"></div>'
+    + '<button type="button" class="start-btn pp-next" id="acNext" style="display:none;">次へ</button>';
+  $('acBody').querySelectorAll('.ac-tri[data-ac]').forEach(function(b){
+    b.addEventListener('click', function(){
+      if(!AC || answered) return;
+      answered = true;
+      var picked = parseInt(b.getAttribute('data-ac'), 10);
+      var ans = AC.mode === 'primary' ? cur.p : cur.s;
+      var ok = picked === ans;
+      AC.results.push({ item: cur, picked: picked, ok: ok });
+      $('acWordWrap').innerHTML = wordHtml(cur, true, picked);
+      var fb = $('acFb');
+      fb.className = 'fl-feedback ' + (ok ? 'ok' : 'ng');
+      fb.textContent = ok ? '○ 正解！' : '× 正解は ' + (ans + 1) + '番目の母音';
+      $('acNext').style.display = '';
+      showPop(cur, ok, picked);
+    });
+  });
+  $('acNext').addEventListener('click', goNext);
+}
+function goNext(){
+  closePop();
+  AC.idx++;
+  if(AC.idx >= AC.queue.length) finish();
+  else renderQ();
+}
+function stressLine(item){
+  var s = '第一強勢は' + (item.p + 1) + '番目の母音';
+  s += item.s >= 0 ? '、第二強勢（サブ）は' + (item.s + 1) + '番目の母音' : '、第二強勢はなし';
+  return s;
+}
+function showPop(cur, ok, picked){
+  closePop();
+  var lastQ = AC.idx >= AC.queue.length - 1;
+  var div = document.createElement('div');
+  div.className = 'pp-pop'; div.id = 'acPop';
+  div.innerHTML = '<div class="pp-pop-card">'
+    + '<div class="pp-pop-res ' + (ok ? 'ok' : 'ng') + '">' + (ok ? '○ 正解！' : '× 不正解') + '</div>'
+    + '<div class="pp-pop-en">' + esc(cur.w) + ' <span class="ac-ipa">/' + esc(cur.ipa) + '/</span></div>'
+    + '<div class="pp-pop-ja">' + esc(cur.ja) + '（' + esc(cur.pos) + '）・' + stressLine(cur) + '</div>'
+    + (cur.note ? '<div class="pp-pop-note">' + esc(cur.note) + '</div>' : '')
+    + (cur.rel ? '<div class="pp-pop-syn">関連：' + esc(cur.rel) + '</div>' : '')
+    + '<div class="pp-pop-btns"><button type="button" class="start-btn" id="acPopClose">閉じる</button>'
+    + '<button type="button" class="start-btn" id="acPopNext">' + (lastQ ? '結果を見る' : '次へ') + '</button></div>'
+    + '</div>';
+  document.body.appendChild(div);
+  $('acPopClose').addEventListener('click', closePop);
+  $('acPopNext').addEventListener('click', goNext);
+  div.addEventListener('click', function(e){ if(e.target === div) closePop(); });
+}
+function closePop(){ var p = $('acPop'); if(p && p.parentNode) p.parentNode.removeChild(p); }
+function finish(){
+  closePop();
+  var res = AC.results;
+  var correct = 0;
+  res.forEach(function(r){ if(r.ok) correct++; });
+  var perfectAll = res.length === AC.queue.length && correct === res.length;
+  if(AC && !AC.counted){ if(!perfectAll) Rank.useGame(); AC.counted = true; updateDiagSummary(); }
+  var acc = res.length ? Math.round(correct / res.length * 100) : 0;
+  $('acProg').textContent = '結果';
+  var wrong = res.filter(function(r){ return !r.ok; });
+  var rows = '';
+  wrong.forEach(function(r){
+    rows += '<div class="pp-rev-row"><div class="pp-rev-ph">' + esc(r.item.w) + ' <span class="ac-ipa">/' + esc(r.item.ipa) + '/</span></div>'
+      + '<div class="pp-rev-ja">' + esc(r.item.ja) + '（' + esc(r.item.pos) + '）・' + stressLine(r.item) + '</div>'
+      + '<div class="pp-rev-pick">あなたの答え: ' + (r.picked + 1) + '番目の母音 → 正解: ' + ((AC.mode === 'primary' ? r.item.p : r.item.s) + 1) + '番目の母音</div>'
+      + (r.item.note ? '<div class="pp-pop-note">' + esc(r.item.note) + '</div>' : '')
+      + (r.item.rel ? '<div class="pp-pop-syn">関連：' + esc(r.item.rel) + '</div>' : '') + '</div>';
+  });
+  $('acBody').innerHTML =
+    '<div class="fl-title">結果（' + (AC.mode === 'primary' ? '第一強勢' : '第二強勢') + 'モード）</div>'
+    + '<div class="fl-stats">'
+    + '<div class="fl-stat"><div class="lb">正答率</div><div class="vl">' + acc + '%</div></div>'
+    + '<div class="fl-stat"><div class="lb">正解</div><div class="vl">' + correct + ' / ' + res.length + ' 問</div></div>'
+    + '</div>'
+    + (wrong.length ? '<div class="pp-rev-title">間違えた問題（復習）</div>' + rows
+                    : '<p class="fl-note">全問正解！すごい！' + (perfectAll ? '満点なのでゲーム回数は減らないよ' : '') + '</p>')
+    + '<div class="fl-rbtns"><button type="button" class="start-btn" id="acRetry">もう一度</button>'
+    + '<button type="button" class="start-btn" id="acBack">ホームに戻る</button></div>';
+  try{
+    if(typeof Act !== 'undefined' && Act.post) Act.post('accent', res.length, correct, '発音アクセント');
+    if(typeof studyGrow === 'function') studyGrow(res.length);
+  }catch(e){}
+  var mode = AC.mode;
+  AC = null;
+  $('acRetry').addEventListener('click', function(){
+    if(Rank.gameRemaining() <= 0){ if(typeof openAd === 'function') openAd('accent'); return; }
+    acMode = mode;
+    startRound();
+  });
+  $('acBack').addEventListener('click', function(){ showScreen('settings'); });
+}
+window.__accent = { DATA: AC_DATA, ROUND_N: ROUND_N, poolFor: poolFor, nuclei: nuclei,
+  state: function(){ return AC; }, open: openAccent,
+  setMode: function(m){ acMode = m; }, getMode: function(){ return acMode; } };
+var btn = $('accentBtn'); if(btn) btn.addEventListener('click', openAccent);
+var close = $('acClose'); if(close) close.addEventListener('click', function(){
+  /* 途中でやめたら回数は消費しない */
+  AC = null; closePop(); showScreen('settings');
 });
 })();
 
