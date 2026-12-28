@@ -1041,6 +1041,9 @@
     border-radius:var(--radius); background:var(--bg-elevated); overflow-wrap:break-word;}
   .ls-blank{color:var(--accent, #3d9e4d); border-bottom:2px solid currentColor; padding:0 2px; white-space:nowrap;}
   .ls-blank.is-answer{color:#3d9e4d;}
+  .ls-blank.is-empty{color:var(--text-sub); letter-spacing:2px;}
+  .ls-blank.is-none{color:var(--text-sub); font-size:.85em;}
+  .ls-opt-cur.is-none{color:var(--text-sub);}
   .ls-play{width:100%; margin:4px 0 10px;}
   .ls-play:disabled{opacity:.55;}
   .ls-reels{display:flex; justify-content:center; gap:8px; margin:6px 0 10px;}
@@ -5619,7 +5622,7 @@ document.getElementById('helpOverlay').addEventListener('click', (e)=>{ if(e.tar
      右   … UI程度の変更・小さな修正
    例: v3.5.1 → 新ゲーム追加で v3.6.0、次にUI修正で v3.6.1。
    リリース時は APP_VERSION と version.json の両方を上げること。 */
-var APP_VERSION = '3.13.0';
+var APP_VERSION = '3.13.1';
 function compareVersion(a, b){
   var pa = String(a == null ? '' : a).replace(/^v/i, '').split('.');
   var pb = String(b == null ? '' : b).replace(/^v/i, '').split('.');
@@ -5700,6 +5703,7 @@ function checkAppVersion(force){
 window.__appVersion = { version: APP_VERSION, compare: compareVersion, check: checkAppVersion };
 
 const UPDATES = [
+  {date:'2026-12-28', items:['リスニングスロットのリールを、いつも3つ表示する形にしました（v3.13.1）。最初は3つとも空欄で、文の中も空欄になっています。1つ目と2つ目は一度回すと空欄には戻れず、3つ目は空欄が「無し」に変わります。2語のフレーズは3つ目が「無し」で正解、3語のフレーズは3つ目の単語まで合って正解です。3つとも選ぶまでは答え合わせできません']},
   {date:'2026-12-28', items:['新しいゲーム「リスニングスロット」を追加しました（v3.13.0）。1回15問、文が速めに1回だけ読まれて、その中の2〜3語のフレーズ（did you や pick up のような、繋がって聞こえるやつ）をスロットのリールを縦に回して当てます。回答するまでは2回聞けません。難易度は「共テ」（短めの文）と「東大リスニング」（長めで情報量多め）が選べて、答え合わせでは発音記号と「どこが繋がって聞こえたか」の解説、ゆっくり聞くボタンと、もう一度聞く（速め）ボタンが出ます。全135問（共テ66問・東大69問）入れました']},
   {date:'2026-12-28', items:['新しいゲーム「発音アクセント」を追加しました（v3.12.0）。1回15問、単語の母音の上にある▼をタップしてアクセントの位置を当てます。第一強勢を当てるモードと、第二強勢（サブ）を当てるモードが選べて、答え合わせでは発音記号と、なぜ間違えやすいか・関連する単語の解説が出ます。最難関国公立向けに、間違えやすい単語ばかり159語を入れました','ゲームの1回の問題数を、問題の重さに合わせてそろえました（v3.12.0）。暗算ゲームは20問→15問、前置詞穴埋めは10問→15問、化学の色当ては15問→20問、数学フラッシュ計算は既定で全部で35問（範囲ごとに5問単位で変更できます）になりました。語彙力診断25問とコロケーション当て15問は今まで通りです']},
   {date:'2026-12-28', items:['現代文の「哲学・宗教」84項目のカード裏で、「英語では」の表現を増やしました（v3.11.2）。各項目に、英語長文で実際に目にする特徴的な語句を3〜5個ずつ入れています（例：無知の知は I know that I know nothing、洞窟の比喩は prisoners chained in a cave / shadows on the wall、自由意志は moral responsibility / could have done otherwise）。主張やキーワードなどの説明は今まで通りです']},
@@ -12990,8 +12994,11 @@ var close = $('acClose'); if(close) close.addEventListener('click', function(){
 
 /* ================= リスニングスロット =================
    文を音声で1回だけ聞き、その中の2〜3語フレーズ（リンキング・弱形の
-   定番）をスロットのリール（左=動詞など、真ん中=前置詞・副詞、
-   右=なし or 同じ種類）で縦に回して当てる。1回15問。
+   定番）をスロットのリールで縦に回して当てる。1回15問。
+   リールは常に3つ（左=動詞など、真ん中=前置詞・副詞、右=同じ種類＋「無し」）。
+   初期状態は全リール空欄で文中のフレーズも空欄。1・2つ目は一度動かすと
+   空欄の選択肢が消え、3つ目は空欄が「無し」に変わる（空欄には戻れない）。
+   2語フレーズは3つ目「無し」で正解、3語フレーズは3つ目の単語まで合って正解。
    難易度: 共テ（短めの文）/ 東大リスニング（長めで情報量多め）。
    音声は速め（共テ rate 1.15 / 東大 rate 1.3）。回答前は再生1回だけ。
    回答後の解説では ゆっくり（0.65）と通常（速め）の再再生ができる。
@@ -13043,7 +13050,7 @@ function renderIntro(){
   $('lsProg').textContent = 'リスニングスロット';
   $('lsBody').innerHTML =
     '<div class="fl-title">🎰 リスニングスロット</div>'
-    + '<p class="fl-note">1回15問。文が速めに1回だけ読まれるよ。その中の2〜3語のフレーズ（繋がって聞こえるやつ）を、スロットのリールを縦に回して当ててね。回答するまでは2回聞けないよ。全問正解ならゲーム回数は減らないよ。</p>'
+    + '<p class="fl-note">1回15問。文が速めに1回だけ読まれるよ。その中のフレーズ（繋がって聞こえるやつ）を、3つのスロットのリールを縦に回して当ててね。最初は全部空欄で、3つ目のリールには「無し」もあるよ（2語のフレーズなら3つ目は「無し」が正解）。回答するまでは2回聞けないよ。全問正解ならゲーム回数は減らないよ。</p>'
     + '<div class="lv-label">難易度</div>'
     + '<div class="lv-seg" role="group" aria-label="リスニングの難易度">'
     + '<button type="button" class="lv-btn' + (lsMode === 'kyote' ? ' on' : '') + '" data-lsmode="kyote">共テ</button>'
@@ -13071,13 +13078,25 @@ function startRound(){
   LS = { queue: q, idx: 0, results: [], counted: false, mode: lsMode };
   renderQ();
 }
+var NONE_LABEL = '無し';
 function setupReels(item){
-  /* 各リールの選択肢をシャッフルし、初期位置はランダム（全部正解で始まらない） */
-  var reels = item.opts.map(function(opts){ return shuffle(opts.slice()); });
-  var pos = reels.map(function(r){ return Math.floor(Math.random() * r.length); });
-  var allRight = reels.every(function(r, i){ return r[pos[i]] === item.ph[i]; });
-  if(allRight) pos[0] = (pos[0] + 1) % reels[0].length;
-  return { reels: reels, pos: pos };
+  /* リールは常に3つ。先頭に空欄('')を置き、初期位置は空欄。
+     3つ目の単語候補は、3語フレーズなら opts[2]、2語フレーズなら
+     2つ目と同じ種類の候補から正解を除いたもの（「無し」は空欄の位置が
+     動かした後に「無し」へ変わることで選択肢になる）。 */
+  var third = item.ph.length >= 3 ? item.opts[2].slice()
+    : item.opts[1].filter(function(o){ return o !== item.ph[1]; });
+  var reels = [shuffle(item.opts[0].slice()), shuffle(item.opts[1].slice()), shuffle(third)];
+  reels.forEach(function(r){ r.unshift(''); });
+  return { reels: reels, pos: [0, 0, 0], touched: [false, false, false] };
+}
+function reelLabel(setup, ri, val){
+  /* 空欄の表示: 3つ目だけ、動かした後は「無し」になる */
+  if(val !== '') return val;
+  return (ri === 2 && setup.touched[2]) ? NONE_LABEL : '';
+}
+function pickedOf(setup){
+  return setup.reels.map(function(r, i){ return reelLabel(setup, i, r[setup.pos[i]]); });
 }
 function renderQ(){
   closePop();
@@ -13086,10 +13105,10 @@ function renderQ(){
   var setup = setupReels(cur);
   var played = false;
   var answered = false;
-  LS.cur = { item: cur, reels: setup.reels, pos: setup.pos, played: false };
+  LS.cur = { item: cur, reels: setup.reels, pos: setup.pos, touched: setup.touched, played: false };
   $('lsProg').textContent = '第 ' + (LS.idx + 1) + ' 問 / 全 ' + LS.queue.length + ' 問';
   $('lsBody').innerHTML =
-    '<div class="fl-qmeta"><span class="cl-type">' + (LS.mode === 'kyote' ? '共テ' : '東大リスニング') + '・' + cur.ph.length + '語フレーズ</span><span>' + (LS.idx + 1) + ' / ' + LS.queue.length + ' 問目</span></div>'
+    '<div class="fl-qmeta"><span class="cl-type">' + (LS.mode === 'kyote' ? '共テ' : '東大リスニング') + '</span><span>' + (LS.idx + 1) + ' / ' + LS.queue.length + ' 問目</span></div>'
     + '<p class="ls-sent" id="lsSent"></p>'
     + '<button type="button" class="start-btn ls-play" id="lsPlay">▶ 文を聞く（1回だけ）</button>'
     + '<div class="ls-reels" id="lsReels"></div>'
@@ -13097,22 +13116,40 @@ function renderQ(){
     + '<button type="button" class="start-btn pp-next" id="lsAnswer" disabled>答え合わせ</button>'
     + '<button type="button" class="start-btn pp-next" id="lsNext" style="display:none;">次へ</button>';
   function paintSent(reveal){
-    var blanks = cur.ph.map(function(w, i){
-      var shown = reveal ? w : setup.reels[i][setup.pos[i]];
-      return '<span class="ls-blank' + (reveal ? ' is-answer' : '') + '">' + esc(shown) + '</span>';
-    }).join(' ');
+    var blanks;
+    if(reveal){
+      blanks = cur.ph.map(function(w){
+        return '<span class="ls-blank is-answer">' + esc(w) + '</span>';
+      }).join(' ');
+    }else{
+      blanks = [0, 1, 2].map(function(i){
+        var shown = reelLabel(setup, i, setup.reels[i][setup.pos[i]]);
+        if(shown === '') return '<span class="ls-blank is-empty">____</span>';
+        if(shown === NONE_LABEL) return '<span class="ls-blank is-none">（無し）</span>';
+        return '<span class="ls-blank">' + esc(shown) + '</span>';
+      }).join(' ');
+    }
     $('lsSent').innerHTML = (cur.pre ? esc(cur.pre) + ' ' : '') + blanks
       + (cur.post ? (/^[.,!?;:]/.test(cur.post) ? esc(cur.post) : ' ' + esc(cur.post)) : '');
+  }
+  function updateAnswerBtn(){
+    /* 答え合わせは、再生済みで全リールが空欄でなくなってから */
+    var ready = played && setup.touched.every(function(t){ return t; });
+    var btn = $('lsAnswer');
+    btn.disabled = !ready;
+    btn.textContent = ready ? '答え合わせ'
+      : (!played ? '答え合わせ' : '答え合わせ（3つとも選んでね）');
   }
   function paintReels(){
     var html = '';
     setup.reels.forEach(function(reel, ri){
       var n = reel.length, p = setup.pos[ri];
+      var curLabel = reelLabel(setup, ri, reel[p]);
       html += '<div class="ls-reel" data-reel="' + ri + '">'
         + '<button type="button" class="ls-arrow" data-dir="-1" aria-label="上へ回す">▲</button>'
-        + '<button type="button" class="ls-opt ls-opt-dim" data-dir="-1">' + esc(reel[(p - 1 + n) % n]) + '</button>'
-        + '<div class="ls-opt ls-opt-cur">' + esc(reel[p]) + '</div>'
-        + '<button type="button" class="ls-opt ls-opt-dim" data-dir="1">' + esc(reel[(p + 1) % n]) + '</button>'
+        + '<button type="button" class="ls-opt ls-opt-dim" data-dir="-1">' + esc(reelLabel(setup, ri, reel[(p - 1 + n) % n])) + '</button>'
+        + '<div class="ls-opt ls-opt-cur' + (curLabel === NONE_LABEL ? ' is-none' : '') + '">' + esc(curLabel) + '</div>'
+        + '<button type="button" class="ls-opt ls-opt-dim" data-dir="1">' + esc(reelLabel(setup, ri, reel[(p + 1) % n])) + '</button>'
         + '<button type="button" class="ls-arrow" data-dir="1" aria-label="下へ回す">▼</button>'
         + '</div>';
     });
@@ -13123,10 +13160,26 @@ function renderQ(){
         b.addEventListener('click', function(){
           if(answered) return;
           var dir = parseInt(b.getAttribute('data-dir'), 10);
-          var n = setup.reels[ri].length;
-          setup.pos[ri] = (setup.pos[ri] + dir + n) % n;
+          var reel = setup.reels[ri];
+          var n = reel.length;
+          var next = (setup.pos[ri] + dir + n) % n;
+          if(!setup.touched[ri]){
+            setup.touched[ri] = true;
+            if(ri < 2){
+              /* 1・2つ目は空欄の選択肢が消える（空欄に戻れない） */
+              var target = reel[next];
+              reel.splice(reel.indexOf(''), 1);
+              setup.pos[ri] = reel.indexOf(target);
+            }else{
+              /* 3つ目は空欄が「無し」に変わる（位置はそのまま残る） */
+              setup.pos[ri] = next;
+            }
+          }else{
+            setup.pos[ri] = next;
+          }
           paintReels();
           paintSent(false);
+          updateAnswerBtn();
         });
       });
     });
@@ -13141,13 +13194,15 @@ function renderQ(){
     var btn = $('lsPlay');
     btn.disabled = true;
     btn.textContent = okSpeak ? '再生済み（回答するまでもう聞けないよ）' : '音声が使えない端末みたい…そのまま答えてね';
-    $('lsAnswer').disabled = false;
+    updateAnswerBtn();
   });
   $('lsAnswer').addEventListener('click', function(){
     if(answered || !played) return;
+    if(!setup.touched.every(function(t){ return t; })) return;
     answered = true;
-    var picked = setup.reels.map(function(r, i){ return r[setup.pos[i]]; });
-    var ok = picked.every(function(w, i){ return w === cur.ph[i]; });
+    var picked = pickedOf(setup);
+    var ok = picked[0] === cur.ph[0] && picked[1] === cur.ph[1]
+      && (cur.ph.length >= 3 ? picked[2] === cur.ph[2] : picked[2] === NONE_LABEL);
     LS.results.push({ item: cur, picked: picked, ok: ok });
     paintSent(true);
     var fb = $('lsFb');
