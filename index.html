@@ -3818,9 +3818,11 @@ function nextRankIdx(curIdx, total){
    今週のランクを推定する。今週の合計は使わない（判定は週替わり時のみ。
    週の途中で表示が変わらない）。
    weekTotals は {その週の月曜0時のms: 合計}。今週分が混ざっていても無視する。
-   限界: 記録は直近300件しか取得できないため、遡れる週より前は分からない。
-   最初の週の判定はブロンズ起点（=その週の合計そのままのランク）になるので、
-   記録が途中で切れている人は実際より低く出ることがある（高くは出ない）。
+   weekTotals は全期間の学習記録から集計する（Act.fetchRankHistory）。
+   直近300件だけで集計すると昇格した週が窓の途中で切れて週合計が過小に
+   なり、マスターの人がプラチナ表示になるため（v3.11.1で修正）。
+   取得上限（2万件）を超えた場合のみ、それより古い週は分からず
+   実際より低く出ることがある（高くは出ない）。
    例: マスターの人が前週1400〜2099語でも、その前の週に2100以上が記録に
    残っていればマスター維持と判定できる。 */
 function estimateRankIdx(weekTotals, curMondayMs){
@@ -5551,7 +5553,7 @@ document.getElementById('helpOverlay').addEventListener('click', (e)=>{ if(e.tar
      右   … UI程度の変更・小さな修正
    例: v3.5.1 → 新ゲーム追加で v3.6.0、次にUI修正で v3.6.1。
    リリース時は APP_VERSION と version.json の両方を上げること。 */
-var APP_VERSION = '3.11.0';
+var APP_VERSION = '3.11.1';
 function compareVersion(a, b){
   var pa = String(a == null ? '' : a).replace(/^v/i, '').split('.');
   var pb = String(b == null ? '' : b).replace(/^v/i, '').split('.');
@@ -5632,6 +5634,7 @@ function checkAppVersion(force){
 window.__appVersion = { version: APP_VERSION, compare: compareVersion, check: checkAppVersion };
 
 const UPDATES = [
+  {date:'2026-12-28', items:['みんなの勉強記録で、他の人のランク表示が実際より低く出ることがある問題を直しました（v3.11.1）。ランクの推定に直近300件の記録しか使っていなかったため、昇格した週の記録が途中で切れて週の合計が少なく見え、マスターの人がプラチナと表示されることがありました。今は全期間の学習記録から推定します。自分のランクや今週の合計の表示は今まで通りです。']},
   {date:'2026-12-28', items:['現代文の単語帳に「哲学・宗教」ジャンル84項目を追加しました（v3.11.0）。倫理に出てくる思想家・概念と、難関大の英語長文のテーマになる話題で、古代ギリシャ・ローマ（ソクラテス・プラトン・アリストテレスなど）／認識・真理（真偽・経験論と合理論・反証可能性など）／倫理・自由・正義（自由意志・義務論と功利主義・ロールズなど）／近代〜現代の思想家／宗教の基本（キリスト教・イスラム教・仏教など）／英語長文・評論テーマ（信仰と理性・悪の問題・幸福論など）の6つの小ジャンルに分かれています。カード裏には主張・キーワードと対立軸・英語での言い方も入っています。出題範囲は大ジャンル「現代文の基礎」と「哲学・宗教」の2つから選ぶ形になりました（今までの選択はそのまま引き継がれます）']},
   {date:'2026-12-27', items:['重要古文単語315の付箋を直しました（v3.10.8）。付箋で隠すのは「読み」「漢字」「活用形」の3種類だけになり、品詞や意味の補いは今まで通り見えます。付箋の上には何が隠れているか（読み／漢字／活用形）も書いてあります。読みと漢字はカードの表面・クイズの出題面だけで隠れ、裏面・解答面では見えます。活用形は裏面・解答面でも付箋です。タップで剥がれて、もう一度タップで戻ります（カードはめくれません）。4択の選択肢と一覧は全部見えます','みんなの勉強記録で、他の人のランク表示を直しました（v3.10.6）。マスターの人が前週1400語以上で維持条件を満たしていても、2100語未満だとプラチナ表示になってしまっていたため、週ごとの学習量からランクの移り変わりをたどって判定するようにしました。自分のランクの判定は今まで通りです']},
   {date:'2026-12-26', items:['B\'z発売日当ての日付選択をカレンダー式にしました（v3.10.5）。選んだ年・月の当時の実際のカレンダー通りに、日付が曜日ごとにそろって並びます。曜日見出し（日〜土）付きで、日曜は赤・土曜は青です。月の日数もその年・月通りで、うるう年の2月は29日まで選べます。ボタンの大きさと年・月の選び方は今まで通りです']},
@@ -9383,6 +9386,33 @@ const Act = {
     }
     throw new Error('ng');
   },
+  /* ランク推定用の全期間の学習記録。表示用の直近300件（fetchRecent）とは別に、
+     学習量に数えるkindだけを必要な列でページング取得する（1000件/ページ、
+     最大20ページ=2万件まで）。昇格週が途中で切れないようにするためで、
+     これが無いとマスター維持条件を満たしていても低く表示される。
+     uid列が無い環境ではuidなしで取り直す。失敗時は例外（呼び出し側で
+     直近300件の推定にフォールバックする）。 */
+  async fetchRankHistory(){
+    const kinds = Act.STUDY_KINDS.join(',');
+    let withUid = true;
+    const all = [];
+    for(let page = 0; page < 20; page++){
+      const sel = 'id,anon_name,questions,kind,created_at' + (withUid ? ',uid' : '');
+      const url = SB_URL + '/rest/v1/activity?select=' + sel +
+        '&kind=in.(' + kinds + ')&order=id.desc&limit=1000&offset=' + (page * 1000);
+      const r = await fetch(url, {headers: Act.headers()});
+      if(!r.ok){
+        const t = await r.text().catch(()=> '');
+        if(withUid && t.includes('uid')){ withUid = false; page--; continue; }
+        throw new Error('ng');
+      }
+      const rows = await r.json();
+      if(!Array.isArray(rows)) throw new Error('ng');
+      all.push(...rows);
+      if(rows.length < 1000) break;
+    }
+    return all;
+  },
   describe(r){
     if(r.kind === 'card') return r.book + ' カード' + r.questions + '枚';
     if(r.kind === 'flash') return r.book + ' フラッシュ計算' + r.questions + '問（正解' + r.correct + '）';
@@ -9538,7 +9568,11 @@ const Act = {
     body.innerHTML = '<p class="act-note">読み込み中…</p>';
     try{
       const rows = await Act.fetchRecent(300);
-      Act.buildAliases(rows); /* uidなし旧記録を同一人物に寄せてから集計する */
+      /* ランク推定は全期間の学習記録から。取れなければ直近300件で推定する
+         （表示は従来通り直近300件ベースで、パネル自体は壊さない） */
+      let histRows = null;
+      try{ histRows = await Act.fetchRankHistory(); }catch(e){ histRows = null; }
+      Act.buildAliases(histRows || rows); /* uidなし旧記録を同一人物に寄せてから集計する */
       const now = new Date();
       const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
       const totals = {};
@@ -9554,12 +9588,18 @@ const Act = {
            入れると履歴のランク色だけが実態より上がって見える） */
         if(!Act.STUDY_KINDS.includes(r.kind)) return;
         if(t >= monday) totals[key] = (totals[key] || 0) + r.questions;
-        else {
-          if(t >= lastMonday) lastTotals[key] = (lastTotals[key] || 0) + r.questions;
-          const wk = new Date(t.getFullYear(), t.getMonth(), t.getDate() - ((t.getDay() + 6) % 7)).getTime();
-          if(!weekTotalsByKey[key]) weekTotalsByKey[key] = {};
-          weekTotalsByKey[key][wk] = (weekTotalsByKey[key][wk] || 0) + r.questions;
-        }
+        else if(t >= lastMonday) lastTotals[key] = (lastTotals[key] || 0) + r.questions;
+      });
+      /* 完了した週の合計（ランク推定用）は全期間記録から集計する。
+         直近300件で集計すると昇格週が切れて過小になるため */
+      (histRows || rows).forEach(r => {
+        if(!Act.STUDY_KINDS.includes(r.kind)) return;
+        const t = new Date(r.created_at);
+        if(t >= monday) return; /* 今週分は判定に使わない */
+        const key = Act.personKey(r);
+        const wk = new Date(t.getFullYear(), t.getMonth(), t.getDate() - ((t.getDay() + 6) % 7)).getTime();
+        if(!weekTotalsByKey[key]) weekTotalsByKey[key] = {};
+        weekTotalsByKey[key][wk] = (weekTotalsByKey[key][wk] || 0) + r.questions;
       });
       Act._panelLastTotals = lastTotals;
       Act._panelNames = displayNames;
