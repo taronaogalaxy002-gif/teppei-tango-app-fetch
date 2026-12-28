@@ -1032,6 +1032,29 @@
   .ac-letter.is-secondary{color:#e08a00; text-decoration:underline dotted; text-underline-offset:4px;}
   .ac-ja{text-align:center; color:var(--text-sub); font-size:.95rem; margin-top:8px;}
   .ac-ipa{color:var(--text-sub); font-size:.92em; font-weight:700;}
+
+  /* リスニングスロット: 文＋スロットのリール（縦ダイヤル） */
+  #screen-lslot{overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;}
+  #screen-lslot .quiz-header{margin-bottom:6px; padding-right:52px;}
+  .ls-sent{font-size:1.15rem; font-weight:700; line-height:1.7; text-align:left;
+    margin:10px 0; padding:14px; border:1px solid var(--border);
+    border-radius:var(--radius); background:var(--bg-elevated); overflow-wrap:break-word;}
+  .ls-blank{color:var(--accent, #3d9e4d); border-bottom:2px solid currentColor; padding:0 2px; white-space:nowrap;}
+  .ls-blank.is-answer{color:#3d9e4d;}
+  .ls-play{width:100%; margin:4px 0 10px;}
+  .ls-play:disabled{opacity:.55;}
+  .ls-reels{display:flex; justify-content:center; gap:8px; margin:6px 0 10px;}
+  .ls-reel{flex:1 1 0; max-width:150px; min-width:0; display:flex; flex-direction:column; align-items:stretch;
+    border:1px solid var(--border); border-radius:var(--radius); background:var(--bg-elevated); padding:4px;}
+  .ls-arrow{border:none; background:transparent; color:var(--text-sub); font-size:.95rem;
+    min-height:36px; cursor:pointer; font-family:var(--font-sans);}
+  .ls-arrow:active{transform:scale(.92);}
+  .ls-opt{border:none; background:transparent; color:var(--text-sub); font-family:var(--font-sans);
+    font-size:.95rem; min-height:34px; padding:2px; cursor:pointer; overflow-wrap:break-word;}
+  .ls-opt-cur{color:var(--text-main); font-weight:800; font-size:1.15rem; text-align:center;
+    border-top:2px solid var(--border); border-bottom:2px solid var(--border);
+    display:flex; align-items:center; justify-content:center; min-height:44px; padding:4px 2px;
+    overflow-wrap:break-word;}
   /* 化学の色当て: 前置詞方式で答えになりうる43色を固定順（無彩色→赤→橙→黄→緑→青→紫→桃→褐色）
      で常に全表示する4列グリッド＋色スウォッチ（白色・淡色も枠線で見えるように全色枠線付き。
      無色は白で代用せずチェッカーボード＋斜線で示す） */
@@ -2417,7 +2440,7 @@
     <div class="panel games-panel">
     <button type="button" class="games-toggle" id="gamesToggle" aria-expanded="false" aria-controls="gamesBody">
       <span class="games-toggle-title"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8h10a5 5 0 0 1 5 5c0 2-1.6 3.5-3.4 3.5-1 0-1.9-.5-2.6-1.3H8c-.7.8-1.6 1.3-2.6 1.3C3.6 16.5 2 15 2 13a5 5 0 0 1 5-5Z"/><path d="M7.5 11v4M5.5 13h4"/><circle cx="16" cy="11.5" r=".6" fill="currentColor"/><circle cx="18.2" cy="13.7" r=".6" fill="currentColor"/></svg> ゲーム</span>
-      <span class="games-toggle-sub">前置詞・アクセント など13種</span>
+      <span class="games-toggle-sub">前置詞・リスニング など14種</span>
       <span class="games-chevron" aria-hidden="true">▸</span>
     </button>
     <div class="games-body" id="gamesBody" hidden>
@@ -2429,6 +2452,7 @@
     <button type="button" class="start-btn" id="collocBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 .4l3-3a4.24 4.24 0 1 0-6-6l-1.7 1.7"/><path d="M14 10a4 4 0 0 0-6-.4l-3 3a4.24 4.24 0 1 0 6 6l1.7-1.7"/></svg> コロケーション当て（15問）</button>
     <button type="button" class="start-btn" id="chemColorBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3h4"/><path d="M11 3v6l-5.2 9.4A2 2 0 0 0 7.6 21h8.8a2 2 0 0 0 1.8-2.6L13 9V3"/><path d="M8.5 15h7"/></svg> 化学の色当て（20問）</button>
     <button type="button" class="start-btn" id="accentBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12l-6 7Z"/><path d="M5 17h14M8 21h8"/></svg> 発音アクセント（15問）</button>
+    <button type="button" class="start-btn" id="lslotBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="13" height="14" rx="2"/><path d="M8 5v14M13 5v14M17 9l3-2M20 7v4"/></svg> リスニングスロット（15問）</button>
     <button type="button" class="start-btn" id="coffeeBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5Z"/><path d="M16 11h1.5a2.8 2.8 0 0 1 0 5.6H16"/><path d="M8.5 6.5c0-1 .8-1.2.8-2.2M12 6.5c0-1 .8-1.2.8-2.2"/></svg> コーヒードリップメーカー</button>
     <button type="button" class="start-btn" id="bzBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg> B'z発売日当て</button>
     <button type="button" class="start-btn" id="sheepBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="10" r="3"/><circle cx="12.5" cy="8.5" r="3.4"/><circle cx="16.5" cy="11" r="2.8"/><path d="M8 15v4M15.5 15v4"/></svg> ドパガキ卒業ゲーム</button>
@@ -2826,6 +2850,14 @@
     <div id="acBody"></div>
   </section>
 
+  <section id="screen-lslot" class="screen">
+    <header class="quiz-header">
+      <button type="button" class="icon-btn" id="lsClose">✕ 終了</button>
+      <div class="progress" id="lsProg"></div>
+    </header>
+    <div id="lsBody"></div>
+  </section>
+
 <section id="screen-coffee" class="screen">
   <header class="quiz-header">
     <button type="button" class="icon-btn" id="cfClose">✕ 終了</button>
@@ -3030,7 +3062,7 @@
         </ul>
         <h4>ゲームの回数と広告</h4>
         <ul>
-          <li>語彙力診断・数学フラッシュ計算・暗算ゲーム・前置詞穴埋め・コロケーション当て・化学の色当て・発音アクセント・B'z発売日当ては、ランクで決まる週の回数を共通で使うよ。回数が減るのは結果画面まで行ったときだけ（途中でやめたら減らない）。全問正解（満点）だった回は回数が減らないよ。</li>
+          <li>語彙力診断・数学フラッシュ計算・暗算ゲーム・前置詞穴埋め・コロケーション当て・化学の色当て・発音アクセント・リスニングスロット・B'z発売日当ては、ランクで決まる週の回数を共通で使うよ。回数が減るのは結果画面まで行ったときだけ（途中でやめたら減らない）。全問正解（満点）だった回は回数が減らないよ。</li>
           <li>回数を使い切ったら、広告を15秒見ると5回追加される。追加分は週が変わっても、使い切るまで残るよ。プラチナランク以上は、ホーム画面の広告を「✕ 閉じる」で閉じられるよ（再読み込みするとまた出る）。</li>
           <li>カード・テスト・一覧表示・コーヒードリップメーカー・ドパガキ卒業ゲーム・外部リンク（英文法ブロック工房・麻雀何切る・共通テスト自己採点など）は回数制限なし。</li>
         </ul>
@@ -5333,7 +5365,7 @@ function shuffle(arr){
    監視して幅を決めるので、既存の数字表示はそのまま残る。
    数字でない表示（イントロ・設定・結果など）では消える。
    対象: カード / テスト / 語彙力診断 / 数学フラッシュ計算 / 暗算 /
-         前置詞穴埋め / コロケーション当て / 化学の色当て / 発音アクセント /
+         前置詞穴埋め / コロケーション当て / 化学の色当て / 発音アクセント / リスニングスロット /
          コーヒードリップメーカー（全7ステップ）
          ドパガキ卒業ゲームは45秒の時間で伸びる（go/reset から呼ぶ）。
    対象外: B'z発売日当て（卵サバイバルで総数なし・プール再シャッフル）、
@@ -5373,7 +5405,7 @@ var TopBar = (function(){
     if(!(total > 0) || !(cur > 0)) return null;
     return cur / total;
   }
-  var IDS = ['progressText','quizProgressText','dgProg','flProg','azProg','ppProg','clProg','ccProg','acProg','cfProg'];
+  var IDS = ['progressText','quizProgressText','dgProg','flProg','azProg','ppProg','clProg','ccProg','acProg','lsProg','cfProg'];
   if(window.MutationObserver){
     var obs = new MutationObserver(function(muts){
       for(var i = 0; i < muts.length; i++){
@@ -5587,7 +5619,7 @@ document.getElementById('helpOverlay').addEventListener('click', (e)=>{ if(e.tar
      右   … UI程度の変更・小さな修正
    例: v3.5.1 → 新ゲーム追加で v3.6.0、次にUI修正で v3.6.1。
    リリース時は APP_VERSION と version.json の両方を上げること。 */
-var APP_VERSION = '3.12.0';
+var APP_VERSION = '3.13.0';
 function compareVersion(a, b){
   var pa = String(a == null ? '' : a).replace(/^v/i, '').split('.');
   var pb = String(b == null ? '' : b).replace(/^v/i, '').split('.');
@@ -5668,6 +5700,7 @@ function checkAppVersion(force){
 window.__appVersion = { version: APP_VERSION, compare: compareVersion, check: checkAppVersion };
 
 const UPDATES = [
+  {date:'2026-12-28', items:['新しいゲーム「リスニングスロット」を追加しました（v3.13.0）。1回15問、文が速めに1回だけ読まれて、その中の2〜3語のフレーズ（did you や pick up のような、繋がって聞こえるやつ）をスロットのリールを縦に回して当てます。回答するまでは2回聞けません。難易度は「共テ」（短めの文）と「東大リスニング」（長めで情報量多め）が選べて、答え合わせでは発音記号と「どこが繋がって聞こえたか」の解説、ゆっくり聞くボタンと、もう一度聞く（速め）ボタンが出ます。全135問（共テ66問・東大69問）入れました']},
   {date:'2026-12-28', items:['新しいゲーム「発音アクセント」を追加しました（v3.12.0）。1回15問、単語の母音の上にある▼をタップしてアクセントの位置を当てます。第一強勢を当てるモードと、第二強勢（サブ）を当てるモードが選べて、答え合わせでは発音記号と、なぜ間違えやすいか・関連する単語の解説が出ます。最難関国公立向けに、間違えやすい単語ばかり159語を入れました','ゲームの1回の問題数を、問題の重さに合わせてそろえました（v3.12.0）。暗算ゲームは20問→15問、前置詞穴埋めは10問→15問、化学の色当ては15問→20問、数学フラッシュ計算は既定で全部で35問（範囲ごとに5問単位で変更できます）になりました。語彙力診断25問とコロケーション当て15問は今まで通りです']},
   {date:'2026-12-28', items:['現代文の「哲学・宗教」84項目のカード裏で、「英語では」の表現を増やしました（v3.11.2）。各項目に、英語長文で実際に目にする特徴的な語句を3〜5個ずつ入れています（例：無知の知は I know that I know nothing、洞窟の比喩は prisoners chained in a cave / shadows on the wall、自由意志は moral responsibility / could have done otherwise）。主張やキーワードなどの説明は今まで通りです']},
   {date:'2026-12-28', items:['みんなの勉強記録で、他の人のランク表示が実際より低く出ることがある問題を直しました（v3.11.1）。ランクの推定に直近300件の記録しか使っていなかったため、昇格した週の記録が途中で切れて週の合計が少なく見え、マスターの人がプラチナと表示されることがありました。今は全期間の学習記録から推定します。自分のランクや今週の合計の表示は今まで通りです。']},
@@ -9456,6 +9489,7 @@ const Act = {
     if(r.kind === 'colloc') return 'コロケーション当て' + r.questions + '問（正解' + r.correct + '）';
     if(r.kind === 'chemcolor') return '化学の色当て' + r.questions + '問（正解' + r.correct + '）';
     if(r.kind === 'accent') return '発音アクセント' + r.questions + '問（正解' + r.correct + '）';
+    if(r.kind === 'lslot') return 'リスニングスロット' + r.questions + '問（正解' + r.correct + '）';
     if(r.kind === 'anzan') return r.book + ' 暗算ゲーム' + r.questions + '問（正解' + r.correct + '）';
     if(r.kind === 'bzdate') return (r.book && r.book !== 'bzdate' ? r.book : "B'z発売日当て") + ' をやった';
     if(r.kind === 'sheep') return 'ドパガキ卒業ゲーム 羊' + r.questions + '匹';
@@ -9507,7 +9541,7 @@ const Act = {
   },
   /* 学習量に数えるkind。ランキングの週合計・個人詳細・自分のランク集計
      （studyGrow）で同じ集合を使う。B'z発売日当ては含めない */
-  STUDY_KINDS: ['quiz', 'card', 'flash', 'anzan', 'prep', 'colloc', 'chemcolor', 'accent', 'diag'],
+  STUDY_KINDS: ['quiz', 'card', 'flash', 'anzan', 'prep', 'colloc', 'chemcolor', 'accent', 'lslot', 'diag'],
   playerStats(key){
     const rows = Act._panelRows || [];
     const mine = rows.filter(r => Act.personKey(r) === key);
@@ -12390,7 +12424,7 @@ function closeAd(){
   var mode = pending; pending = null;
   /* 各モードの開く関数はそれぞれの即時関数の中にあるため、ホームのボタンを
      クリックして開き直す（ゲートも通るが、ボーナス追加後なので開ける） */
-  var btnId = mode === 'diag' ? 'diagBtn' : mode === 'flash' ? 'flashBtn' : mode === 'anzan' ? 'azBtn' : mode === 'prep' ? 'prepBtn' : mode === 'colloc' ? 'collocBtn' : mode === 'chemcolor' ? 'chemColorBtn' : mode === 'accent' ? 'accentBtn' : mode === 'bzdate' ? 'bzBtn' : null;
+  var btnId = mode === 'diag' ? 'diagBtn' : mode === 'flash' ? 'flashBtn' : mode === 'anzan' ? 'azBtn' : mode === 'prep' ? 'prepBtn' : mode === 'colloc' ? 'collocBtn' : mode === 'chemcolor' ? 'chemColorBtn' : mode === 'accent' ? 'accentBtn' : mode === 'lslot' ? 'lslotBtn' : mode === 'bzdate' ? 'bzBtn' : null;
   if(btnId){ var b = $(btnId); if(b){ b.click(); return; } }
   showScreen('settings');
 }
@@ -12951,6 +12985,263 @@ var btn = $('accentBtn'); if(btn) btn.addEventListener('click', openAccent);
 var close = $('acClose'); if(close) close.addEventListener('click', function(){
   /* 途中でやめたら回数は消費しない */
   AC = null; closePop(); showScreen('settings');
+});
+})();
+
+/* ================= リスニングスロット =================
+   文を音声で1回だけ聞き、その中の2〜3語フレーズ（リンキング・弱形の
+   定番）をスロットのリール（左=動詞など、真ん中=前置詞・副詞、
+   右=なし or 同じ種類）で縦に回して当てる。1回15問。
+   難易度: 共テ（短めの文）/ 東大リスニング（長めで情報量多め）。
+   音声は速め（共テ rate 1.15 / 東大 rate 1.3）。回答前は再生1回だけ。
+   回答後の解説では ゆっくり（0.65）と通常（速め）の再再生ができる。
+   回数消費・満点ノーカウント・学習量算入（kind='lslot'）は既存ゲームと同じ。 */
+(function(){
+'use strict';
+function $(id){ return document.getElementById(id); }
+function esc(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+var ROUND_N = 15;
+var LS_DATA = [{"ipa":"dɪdʒə","ja":"昨夜は何時に家に帰りましたか。","lv":"kyote","note":"did you の d と y が繋がってヂジュのように聞こえる。","opts":[["did","would","could","should"],["you","your","yours","you're"]],"ph":["did","you"],"post":"get home last night?","pre":"What time"},{"ipa":"wʊdʒə","ja":"窓を開けていただけませんか。","lv":"kyote","note":"Would you の d と y が繋がってウッジュのように聞こえる。","opts":[["Would","Did","Should","Shall"],["you","your","yours","you're"]],"ph":["Would","you"],"post":"mind opening the window for me, please?","pre":""},{"ipa":"kʊdʒə","ja":"後ろの方から私の声がはっきり聞こえますか。","lv":"kyote","note":"Could you の d と y が繋がってクッジュのように聞こえる。","opts":[["Could","Did","Should","Shall"],["you","your","yours","you're"]],"ph":["Could","you"],"post":"hear me clearly from back there now?","pre":""},{"ipa":"hæftə","ja":"私は明日までにこのレポートを仕上げなければなりません。","lv":"kyote","note":"have to の v が f のように聞こえ、to が弱くタになる。","opts":[["have","has","had"],["to","for","from","of"]],"ph":["have","to"],"post":"finish this report by tomorrow.","pre":"I now"},{"ipa":"hæstə","ja":"彼女はピアノの練習のために今すぐ出かけなければなりません。","lv":"kyote","note":"has to の s と t が繋がり、to が弱くタになる。","opts":[["has","have","having"],["to","for","from","of"]],"ph":["has","to"],"post":"leave right now for piano practice.","pre":"She"},{"ipa":"hædtə","ja":"私たちは昨日、雨の中で外で待たなければなりませんでした。","lv":"kyote","note":"had to の d が弱くなり、to がタのように聞こえる。","opts":[["had","have","has"],["to","for","from","of"]],"ph":["had","to"],"post":"wait outside in the rain yesterday.","pre":"We"},{"ipa":"ɡoʊɪŋtə","ja":"今日の午後遅くに雨が降るでしょう。","lv":"kyote","note":"going to の to が弱くタになり全体が一続きに聞こえる。","opts":[["going","gone","goes"],["to","for","from","of"]],"ph":["going","to"],"post":"rain later this afternoon.","pre":"It is"},{"ipa":"wɑntə","ja":"私は来月新しいギターを買いたいです。","lv":"kyote","note":"want to の t が弱くなってワナのように聞こえる。","opts":[["want","went","won't"],["to","for","from","of"]],"ph":["want","to"],"post":"buy a new guitar next month.","pre":"I"},{"ipa":"juːstə","ja":"彼は毎週日曜の朝にサッカーをしていました。","lv":"kyote","note":"used to の d が消えてユーストゥのように聞こえる。","opts":[["used","use","uses"],["to","for","from","of"]],"ph":["used","to"],"post":"play soccer every Sunday morning.","pre":"He"},{"ipa":"ɔːtə","ja":"その咳については医者に診てもらうべきです。","lv":"kyote","note":"ought to の t が弱くなりオータのように聞こえる。","opts":[["ought","out","bought"],["to","for","from","of"]],"ph":["ought","to"],"post":"see a doctor about that cough.","pre":"You"},{"ipa":"səˈpoʊstə","ja":"列車はもうすぐここに到着することになっています。","lv":"kyote","note":"supposed to の d が消え、to が弱くタになる。","opts":[["supposed","used","ought"],["to","for","from","of"]],"ph":["supposed","to"],"post":"arrive here soon.","pre":"The train is"},{"ipa":"niːdtə","ja":"明日は自分の昼食を持ってくる必要がありますか。","lv":"kyote","note":"need to の d が弱くなりニータのように聞こえる。","opts":[["need","needed","needs"],["to","for","from","of"]],"ph":["need","to"],"post":"bring our own lunch tomorrow?","pre":"Do we"},{"ipa":"traɪtə","ja":"私たちのためにもっとゆっくり話すようにしてください。","lv":"kyote","note":"try to の to が弱くタになり一続きに聞こえる。","opts":[["try","tried","tries"],["to","for","from","of"]],"ph":["try","to"],"post":"speak more slowly for us.","pre":"Please"},{"ipa":"laɪktə","ja":"私はこの春、その都市を訪れたいです。","lv":"kyote","note":"like to の to が弱くタになりライクタのように聞こえる。","opts":[["like","liked","likes"],["to","for","from","of"]],"ph":["like","to"],"post":"visit that city this spring.","pre":"I would"},{"ipa":"dɪdʒə","ja":"先週の学園祭は楽しかったですか。","lv":"kyote","note":"Did you の d と y が繋がってヂジュのように聞こえる。","opts":[["Did","Would","Could","Should"],["you","your","yours","you're"]],"ph":["Did","you"],"post":"enjoy the school festival last week?","pre":""},{"ipa":"wʊdʒə","ja":"今夜は家にいるのと出かけるのと、どちらがいいですか。","lv":"kyote","note":"Would you の d と y が繋がってウッジュのように聞こえる。","opts":[["Would","Did","Should","Shall"],["you","your","yours","you're"]],"ph":["Would","you"],"post":"rather stay home or go out tonight?","pre":""},{"ipa":"kʊdʒə","ja":"やってみればその箱を持ち上げられますか。","lv":"kyote","note":"Could you の d と y が繋がってクッジュのように聞こえる。","opts":[["Could","Did","Should","Shall"],["you","your","yours","you're"]],"ph":["Could","you"],"post":"lift that box if you tried?","pre":""},{"ipa":"hæstə","ja":"兄は今後毎週末働かなければなりません。","lv":"kyote","note":"has to の s と t が繋がり、to が弱くタになる。","opts":[["has","have","having"],["to","for","from","of"]],"ph":["has","to"],"post":"work every weekend from now on.","pre":"My brother"},{"ipa":"hædtə","ja":"彼らは昨冬、旅行を中止しなければなりませんでした。","lv":"kyote","note":"had to の d が弱くなり、to がタのように聞こえる。","opts":[["had","have","has"],["to","for","from","of"]],"ph":["had","to"],"post":"cancel their trip last winter.","pre":"They"},{"ipa":"ɡoʊɪŋtə","ja":"私たちは今日、放課後に一緒に勉強するつもりです。","lv":"kyote","note":"going to の to が弱くタになり全体が一続きに聞こえる。","opts":[["going","gone","goes"],["to","for","from","of"]],"ph":["going","to"],"post":"study together after school today.","pre":"We are"},{"ipa":"wɑntə","ja":"彼らは来年、音楽部に入りたいと思っています。","lv":"kyote","note":"want to の t が弱くなってワナのように聞こえる。","opts":[["want","went","won't"],["to","for","from","of"]],"ph":["want","to"],"post":"join the music club next year.","pre":"They"},{"ipa":"həvˈɡɑtə","ja":"私は今すぐ駅へ出発しなければなりません。","lv":"kyote","note":"have got to は have が弱くなり、to がタのように聞こえる。","opts":[["have","has","had"],["got","get","gets"],["to","for","from"]],"ph":["have","got","to"],"post":"leave for the station now.","pre":"I"},{"ipa":"ɡoʊɪŋtəbi","ja":"明日は一日中晴れるでしょう。","lv":"kyote","note":"going to be の to が弱くタになり一続きに聞こえる。","opts":[["going","gone","goes"],["to","for","from"],["be","been","being"]],"ph":["going","to","be"],"post":"sunny all day tomorrow.","pre":"It is"},{"ipa":"dɪdʒə","ja":"昨夏、田舎の祖父母を訪ねたとき、毎朝稲の収穫を手伝いましたか。","lv":"todai","note":"did you の d と y が繋がってヂジュのように聞こえる。","opts":[["did","would","could","should"],["you","your","yours","you're"]],"ph":["did","you"],"post":"help them with the rice harvest every morning?","pre":"When you visited your grandparents in the countryside last summer,"},{"ipa":"wʊdʒə","ja":"実験が私たちの予想とは大きく異なる結果になった理由を、もう少し詳しく説明していただけませんか。","lv":"todai","note":"Would you の d と y が繋がってウッジュのように聞こえる。","opts":[["Would","Did","Should","Shall"],["you","your","yours","you're"]],"ph":["Would","you"],"post":"mind explaining, in a little more detail, why the experiment produced such different results from the ones we expected, please?","pre":""},{"ipa":"kʊdʒə","ja":"山歩きの途中で天気が急に悪くなったら、地図なしで山小屋まで戻れますか。","lv":"todai","note":"could you の d と y が繋がってクッジュのように聞こえる。","opts":[["could","did","should","shall"],["you","your","yours","you're"]],"ph":["could","you"],"post":"find your way back to the lodge without a map?","pre":"If the weather suddenly turned worse during the mountain hike,"},{"ipa":"hæftə","ja":"冬休み中は図書館がいつもより早く閉まるので、私は明日の午後までにこれらの本をすべて返さなければなりません。","lv":"todai","note":"have to の v が f のように聞こえ、to が弱くタになる。","opts":[["have","has","had"],["to","for","from","of"]],"ph":["have","to"],"post":"return all these books by tomorrow afternoon.","pre":"Because the library closes earlier than usual during the winter holidays, I now"},{"ipa":"hæstə","ja":"家で休んでいたいのに、姉は主役を演じるので今すぐリハーサルへ出かけなければなりません。","lv":"todai","note":"has to の s と t が繋がり、to が弱くタになる。","opts":[["has","have","having"],["to","for","from","of"]],"ph":["has","to"],"post":"leave for the rehearsal right now because she plays the main role.","pre":"Although she would much rather stay home and rest, my sister"},{"ipa":"hædtə","ja":"昨年の2月に大雪で幹線道路が閉鎖されたとき、私たちは山を通るずっと遠い道を行かなければなりませんでした。","lv":"todai","note":"had to の d が弱くなり、to がタのように聞こえる。","opts":[["had","have","has"],["to","for","from","of"]],"ph":["had","to"],"post":"take a much longer route through the mountains.","pre":"When the main road was closed because of the heavy snow last February, we"},{"ipa":"ɡoʊɪŋtə","ja":"今朝ラジオで聞いた予報によると、今夜は国の北部で大雪になるでしょう。","lv":"todai","note":"going to の to が弱くタになり全体が一続きに聞こえる。","opts":[["going","gone","goes"],["to","for","from","of"]],"ph":["going","to"],"post":"snow heavily in the northern part of the country tonight.","pre":"According to the forecast we heard on the radio this morning, it is"},{"ipa":"wɑntə","ja":"チケットは予想より高かったけれど、私たちは来月閉まる前にその展覧会を見たいと思っています。","lv":"todai","note":"want to の t が弱くなってワナのように聞こえる。","opts":[["want","went","won't"],["to","for","from","of"]],"ph":["want","to"],"post":"see the exhibition before it closes next month.","pre":"Even though the tickets are more expensive than we expected, we still"},{"ipa":"juːstə","ja":"学校の近くに新しい駅ができる前、生徒たちは毎朝最寄りのバス停から長い時間歩いていました。","lv":"todai","note":"used to の d が消えてユーストゥのように聞こえる。","opts":[["used","use","uses"],["to","for","from","of"]],"ph":["used","to"],"post":"walk for a long time from the nearest bus stop every morning.","pre":"Before the new station was built near our school, students"},{"ipa":"ɔːtə","ja":"急に立ち上がるたびにめまいが続くなら、問題を放置せずに医者に相談すべきです。","lv":"todai","note":"ought to の t が弱くなりオータのように聞こえる。","opts":[["ought","out","bought"],["to","for","from","of"]],"ph":["ought","to"],"post":"talk to a doctor instead of ignoring the problem.","pre":"If you keep feeling dizzy whenever you stand up quickly, you really"},{"ipa":"səˈpoʊstə","ja":"もともと昨春開館予定だった新しい博物館は、来月初めごろに最初の来館者を迎えることになっています。","lv":"todai","note":"supposed to の d が消え、to が弱くタになる。","opts":[["supposed","used","ought"],["to","for","from","of"]],"ph":["supposed","to"],"post":"welcome its first visitors sometime early next month.","pre":"The new museum, which was originally scheduled to open last spring, is"},{"ipa":"niːdtə","ja":"その機械の仕組みを理解するために、私たちは今、その各部分がどのように連動して動くかを注意深く見る必要があります。","lv":"todai","note":"need to の d が弱くなりニータのように聞こえる。","opts":[["need","needed","needs"],["to","for","from","of"]],"ph":["need","to"],"post":"look carefully at the way its separate parts move together.","pre":"In order to understand how the machine works, we now"},{"ipa":"traɪtə","ja":"説明が初心者には複雑になりすぎるとき、よい教師は専門用語を出す前に身近な例を示そうとします。","lv":"todai","note":"try to の to が弱くタになり一続きに聞こえる。","opts":[["try","tries","trying"],["to","for","from","of"]],"ph":["try","to"],"post":"give a familiar example before introducing any technical terms.","pre":"Whenever the explanation becomes too complicated for beginners, good teachers always"},{"ipa":"laɪktə","ja":"授業と部活の長い一日を終えた今夜は、家で静かに読書をして過ごしたいです。","lv":"todai","note":"like to の to が弱くタになりライクタのように聞こえる。","opts":[["like","liked","likes"],["to","for","from","of"]],"ph":["like","to"],"post":"spend a quiet evening reading at home tonight.","pre":"After finishing a long day of classes and club activities, I would"},{"ipa":"dɪdʒə","ja":"科学博物館で海洋生物の特別展があったそうですが、春休み中に見に行けましたか。","lv":"todai","note":"did you の d と y が繋がってヂジュのように聞こえる。","opts":[["did","would","could","should"],["you","your","yours","you're"]],"ph":["did","you"],"post":"manage to visit it during the spring holidays?","pre":"I heard that the science museum had a special exhibition about ocean life, so"},{"ipa":"wʊdʒə","ja":"大都市に住むか静かな村に住むか選ばなければならないとしたら、どちらに住みたいですか。","lv":"todai","note":"would you の d と y が繋がってウッジュのように聞こえる。","opts":[["would","did","should","shall"],["you","your","yours","you're"]],"ph":["would","you"],"post":"rather live in?","pre":"If you had to choose between living in a large city and living in a quiet village, which place"},{"ipa":"kʊdʒə","ja":"講演者がとてもゆっくりはっきり話したとしても、メモを取らずに講義のすべての言葉を理解できますか。","lv":"todai","note":"could you の d と y が繋がってクッジュのように聞こえる。","opts":[["could","did","should","shall"],["you","your","yours","you're"]],"ph":["could","you"],"post":"understand every word of the lecture without taking any notes?","pre":"Even if the speaker spoke very slowly and clearly,"},{"ipa":"hæftə","ja":"期末試験は今年学んだすべてを範囲とするので、私たちは今後数週間で各章を丁寧に復習しなければなりません。","lv":"todai","note":"have to の v が f のように聞こえ、to が弱くタになる。","opts":[["have","has","having"],["to","for","from","of"]],"ph":["have","to"],"post":"review each chapter carefully during the coming weeks.","pre":"Since the final examination covers everything we studied this year, we"},{"ipa":"həvˈɡɑtə","ja":"話し合いの途中で失礼しますが、今すぐ帰りの終電に乗らなければなりません。","lv":"todai","note":"have got to は have が弱くなり、to がタのように聞こえる。","opts":[["have","has","had"],["got","get","gets"],["to","for","from"]],"ph":["have","got","to"],"post":"catch the last train home right now.","pre":"I am sorry to leave in the middle of our discussion, but I"},{"ipa":"ɡoʊɪŋtəbi","ja":"山の上に集まる暗い雲から判断すると、谷にいる皆にとって大荒れの夜になるでしょう。","lv":"todai","note":"going to be の to が弱くタになり一続きに聞こえる。","opts":[["going","gone","goes"],["to","for","from"],["be","been","being"]],"ph":["going","to","be"],"post":"a very stormy night for everyone in the valley.","pre":"Judging from the dark clouds gathering over the mountains, it is"},{"ipa":"səˈpoʊstə","ja":"夏のプログラムに参加したい生徒は、今月末までに申込書を提出することになっています。","lv":"todai","note":"supposed to の d が消え、to が弱くタになる。","opts":[["supposed","used","ought"],["to","for","from","of"]],"ph":["supposed","to"],"post":"submit their application forms before the end of this month.","pre":"Students who wish to join the summer program are"},{"ipa":"laɪktə","ja":"週末に友達と特に予定がないとき、私は川沿いを歩いて音楽を聴くのが好きです。","lv":"todai","note":"like to の to が弱くタになりライクタのように聞こえる。","opts":[["like","likes","liking"],["to","for","from","of"]],"ph":["like","to"],"post":"walk along the river and listen to music.","pre":"On weekends, when I have no particular plans with my friends, I"},{"ipa":"pɪkʌp","ja":"電話が鳴ったら電話を取ってください。","lv":"kyote","note":"pick up は k と母音が繋がってピカップのように聞こえる。","opts":[["pick","kick","pack","peek"],["up","out","off","on"]],"ph":["pick","up"],"post":"the phone when it rings.","pre":"Please"},{"ipa":"ɡetʌp","ja":"私は学校の前、毎朝6時に起きます。","lv":"kyote","note":"get up は t が弱くなりゲラップに近く聞こえる。","opts":[["get","let","jet","bet"],["up","out","off","on"]],"ph":["get","up"],"post":"at six every morning before school.","pre":"I"},{"ipa":"weɪkʌp","ja":"明日は一緒に出発できるよう早く起きて。","lv":"kyote","note":"Wake up は k と母音が繋がってウェイカップのように聞こえる。","opts":[["Wake","Wakes","Woke","Waking"],["up","out","off","on"]],"ph":["Wake","up"],"post":"early tomorrow so we can leave together.","pre":""},{"ipa":"lʊkfər","ja":"彼女は鍵が見つからないので、なくした鍵を探すでしょう。","lv":"kyote","note":"look for の for は弱くなってファのように聞こえる。","opts":[["look","book","cook","took"],["for","from","of","at"]],"ph":["look","for"],"post":"her lost keys because she cannot find them.","pre":"She will"},{"ipa":"lʊkət","ja":"目で直接太陽を見てはいけません。","lv":"kyote","note":"look at の at は弱くなってアッのように聞こえる。","opts":[["look","book","cook","lock"],["at","for","of","from"]],"ph":["look","at"],"post":"the sun directly with your eyes.","pre":"Do not"},{"ipa":"lʊkˈæftər","ja":"赤ちゃんにミルクをあげておむつを替えながら、面倒を見てください。","lv":"kyote","note":"look after は k と母音が繋がってルカフターのように聞こえる。","opts":[["look","book","cook","lock"],["after","before","behind","beyond"]],"ph":["look","after"],"post":"the baby, giving her milk and changing diapers.","pre":"Please"},{"ipa":"lɪsəntə","ja":"今日は先生の話を聞いて、丁寧にメモを取ってください。","lv":"kyote","note":"listen to の to は弱くなってタのように聞こえる。","opts":[["listen","lessen","list","lift"],["to","toward","through","under"]],"ph":["listen","to"],"post":"the teacher and take notes carefully today.","pre":"Please"},{"ipa":"weɪtfər","ja":"私たちはこの停留所でバスを待たなければなりません。","lv":"kyote","note":"wait for の for は弱くなってファのように聞こえる。","opts":[["wait","rate","date","gate"],["for","from","of","at"]],"ph":["wait","for"],"post":"the bus at this stop.","pre":"We must"},{"ipa":"dɪpendɑn","ja":"私たちの計画は明日の朝の天気次第でしょう。","lv":"kyote","note":"depend on は d と母音が繋がってディペンダンのように聞こえる。","opts":[["depend","defend","descend","pretend"],["on","in","at","of"]],"ph":["depend","on"],"post":"the weather tomorrow morning.","pre":"Our plan will"},{"ipa":"bɪlɔŋtə","ja":"このノートは私たちのクラスの誰かのものに違いありません。","lv":"kyote","note":"belong to の to は弱くなってタのように聞こえる。","opts":[["belong","become","believe","behave"],["to","for","with","from"]],"ph":["belong","to"],"post":"someone in our class.","pre":"This notebook must"},{"ipa":"əraɪvət","ja":"私たちは今日、最終目的地である駅に到着します。","lv":"kyote","note":"arrive at の at は弱くなってアッのように聞こえる。","opts":[["arrive","arrives","arrived","arriving"],["at","to","for","from"]],"ph":["arrive","at"],"post":"the station, our final destination, today.","pre":"We will"},{"ipa":"tɔkəbaʊt","ja":"先週の京都への旅行について話しましょう。","lv":"kyote","note":"talk about は k と母音が繋がってトーカバウトのように聞こえる。","opts":[["talk","took","tick","tack"],["about","around","above","after"]],"ph":["talk","about"],"post":"your trip to Kyoto last week.","pre":"Let's"},{"ipa":"θɪŋkəv","ja":"私は遠くに住む祖母のことをよく思い出します。","lv":"kyote","note":"think of の of は弱くなってアヴのように聞こえる。","opts":[["think","thank","sink","drink"],["of","from","with","under"]],"ph":["think","of"],"post":"my grandmother who lives far away.","pre":"I often"},{"ipa":"kʌmfrəm","ja":"あなたはもともと日本のどこ出身ですか。","lv":"kyote","note":"come from の from は弱くなってフラムのように聞こえる。","opts":[["come","comb","calm","camp"],["from","to","for","at"]],"ph":["come","from"],"post":"originally in Japan?","pre":"Where do you"},{"ipa":"ɡoʊθru","ja":"電車は山の下にある長いトンネルを通ります。","lv":"kyote","note":"go through は母音から th へ滑らかに繋がって聞こえる。","opts":[["go","goes","went","gone"],["through","over","above","across"]],"ph":["go","through"],"post":"the long tunnel under the mountain.","pre":"The train will"},{"ipa":"tərnɔf","ja":"今夜は電気を節約するために明かりを消してください。","lv":"kyote","note":"turn off は n と母音が繋がってターナフのように聞こえる。","opts":[["turn","learn","burn","return"],["off","on","over","around"]],"ph":["turn","off"],"post":"the light to save electricity tonight.","pre":"Please"},{"ipa":"pʊtɑn","ja":"外は寒いのでコートを着て。","lv":"kyote","note":"Put on は t が弱くなりプーランに近く聞こえる。","opts":[["Put","Pat","Pet","Pot"],["on","off","up","out"]],"ph":["Put","on"],"post":"your coat because it is cold outside.","pre":""},{"ipa":"teɪkɔf","ja":"ここでは玄関で靴を脱いでください。","lv":"kyote","note":"take off は k と母音が繋がってテイカフのように聞こえる。","opts":[["take","talk","tuck","tick"],["off","on","over","around"]],"ph":["take","off"],"post":"your shoes at the entrance here.","pre":"Please"},{"ipa":"faɪndaʊt","ja":"私は彼がなぜ欠席したのか知りたいです。","lv":"kyote","note":"find out は d と母音が繋がってファインダウトのように聞こえる。","opts":[["find","mind","bind","wind"],["out","up","off","on"]],"ph":["find","out"],"post":"why he was absent.","pre":"I want to"},{"ipa":"ɡɪvʌp","ja":"問題が難しく思えるときでも諦めないで。","lv":"kyote","note":"give up は v と母音が繋がってギヴァップのように聞こえる。","opts":[["give","gave","gate","game"],["up","down","over","around"]],"ph":["give","up"],"post":"even when the problem seems difficult.","pre":"Do not"},{"ipa":"brɪŋʌp","ja":"彼女は会議で重要な質問を持ち出すでしょう。","lv":"kyote","note":"bring up は ng と母音が繋がってブリングアップのように聞こえる。","opts":[["bring","ring","sing","spring"],["up","down","over","around"]],"ph":["bring","up"],"post":"an important question at the meeting.","pre":"She will"},{"ipa":"setʌp","ja":"私たちは明日、学校祭のために椅子を並べます。","lv":"kyote","note":"set up は t が弱くなりセラップに近く聞こえる。","opts":[["set","let","get","wet"],["up","off","on","in"]],"ph":["set","up"],"post":"chairs for the school festival tomorrow.","pre":"We will"},{"ipa":"kæriaʊt","ja":"彼らは明日、予定通りにその計画を実行します。","lv":"kyote","note":"carry out は母音同士が繋がってキャリアウトのように聞こえる。","opts":[["carry","marry","hurry","worry"],["out","up","off","on"]],"ph":["carry","out"],"post":"the plan exactly as scheduled tomorrow.","pre":"They will"},{"ipa":"kəmpleɪnəbaʊt","ja":"何人かの住民は、静かにしてほしいという度重なる要請にもかかわらず夕方遅くまで続いた工事現場の絶え間ない騒音について不平を言い始めた。","lv":"todai","note":"complain about は n と母音が繋がってコンプレイナバウトのように聞こえる。","opts":[["complain","explain","contain","maintain"],["about","under","beside","between"]],"ph":["complain","about"],"post":"the constant noise from the construction site, which continued late into the evening despite repeated requests for quiet.","pre":"Several residents began to"},{"ipa":"ɪnsɪstɑn","ja":"委員会は、決定についての透明性のある説明なしには国民の信頼は回復できないと主張し、徹底的な調査を要求し続けた。","lv":"todai","note":"insist on は t と母音が繋がってインシスタンのように聞こえる。","opts":[["insist","consist","exist","enlist"],["on","over","through","beside"]],"ph":["insist","on"],"post":"a full investigation, arguing that public trust could not be restored without a transparent explanation of the decision.","pre":"The committee continued to"},{"ipa":"rɪzʌltɪn","ja":"政策の突然の変更は、特にすでに非常に狭い利益幅で経営している中小企業にとって、より高い費用をもたらす可能性がある。","lv":"todai","note":"result in は t と母音が繋がってリザルティンのように聞こえる。","opts":[["result","consult","insult","revolt"],["in","on","at","of"]],"ph":["result","in"],"post":"higher costs for small businesses, especially those that already operate with very narrow profit margins.","pre":"The sudden change in policy could"},{"ipa":"kənsɪstəv","ja":"研究チームは複数の大学の専門家から構成され、それぞれが収集された環境データの異なる側面を分析する責任を負う。","lv":"todai","note":"consist of の of は弱くなってアヴのように聞こえる。","opts":[["consist","insist","resist","persist"],["of","off","from","with"]],"ph":["consist","of"],"post":"specialists from several universities, each responsible for analyzing a different aspect of the collected environmental data.","pre":"The research team will"},{"ipa":"əplaɪfər","ja":"その奨学金に応募したい学生は、金曜日までに成績証明書と学業上の目標を説明する短い陳述書を提出しなければならない。","lv":"todai","note":"apply for の for は弱くなってファのように聞こえる。","opts":[["apply","supply","reply","imply"],["for","with","without","under"]],"ph":["apply","for"],"post":"the scholarship must submit their transcripts and a brief statement explaining their academic goals by Friday.","pre":"Students who wish to"},{"ipa":"dilwɪð","ja":"新しい管理者は、配送の遅れに関する顧客からの苦情にも対応しながら、深刻な人手不足に対処しなければならなかった。","lv":"todai","note":"deal with は l から w へ滑らかに繋がって聞こえる。","opts":[["deal","feel","heal","steal"],["with","beside","between","behind"]],"ph":["deal","with"],"post":"a serious shortage of staff while also responding to complaints from customers about delayed deliveries.","pre":"The new manager had to"},{"ipa":"pɔɪntaʊt","ja":"議論の中で教授は、その数値が季節の変化を無視しており、全体の結論を大きく歪める可能性があるとすぐに指摘した。","lv":"todai","note":"point out は t と母音が繋がってポインタウトのように聞こえる。","opts":[["point","pound","count","mount"],["out","up","off","on"]],"ph":["point","out"],"post":"that the figures ignored seasonal changes, which could seriously distort the overall conclusion.","pre":"During the discussion, the professor was quick to"},{"ipa":"dɪpendɑn","ja":"その事業が成功するかどうかは、日常生活に影響する決定に地域社会をどれほど効果的に関与させられるかに大きく左右される。","lv":"todai","note":"depend on は d と母音が繋がってディペンダンのように聞こえる。","opts":[["depend","defend","descend","pretend"],["on","in","at","under"]],"ph":["depend","on"],"post":"how effectively the local community can be involved in decisions that affect their daily lives.","pre":"Whether the project succeeds will largely"},{"ipa":"bɪlɔŋtə","ja":"このコレクションの絵画の多くは、芸術家が日常の場面で光や色、珍しい遠近法を試していた時代のものである。","lv":"todai","note":"belong to の to は弱くなってタのように聞こえる。","opts":[["belong","become","believe","behave"],["to","into","onto","upon"]],"ph":["belong","to"],"post":"a period when artists were experimenting with light, color, and unusual perspectives in everyday scenes.","pre":"Many of the paintings in this collection"},{"ipa":"əraɪvət","ja":"複数の独立した情報源からの証拠を検討した後、調査員たちはついに関係者のほぼ全員を納得させる結論に到達できた。","lv":"todai","note":"arrive at の at は弱くなってアッのように聞こえる。","opts":[["arrive","arise","derive","drive"],["at","to","in","on"]],"ph":["arrive","at"],"post":"a conclusion that satisfied almost everyone involved.","pre":"After examining the evidence from several independent sources, the investigators were finally able to"},{"ipa":"tɔkəbaʊt","ja":"歴史家は講義で、軍事指導者や政治的決定だけに焦点を当てるのではなく、普通の家族が戦争をどのように経験したかについて話すことを選んだ。","lv":"todai","note":"talk about は k と母音が繋がってトーカバウトのように聞こえる。","opts":[["talk","took","tick","tack"],["about","around","above","after"]],"ph":["talk","about"],"post":"how ordinary families experienced the war, rather than focusing only on military leaders and political decisions.","pre":"In her lecture, the historian chose to"},{"ipa":"θɪŋkəv","ja":"予期せぬ問題に直面したとき、彼女はいつも、細部に集中しすぎていた他の人々が見落としていた実用的な解決策を思いつくことができた。","lv":"todai","note":"think of の of は弱くなってアヴのように聞こえる。","opts":[["think","thank","sink","drink"],["of","off","from","with"]],"ph":["think","of"],"post":"a practical solution that others had overlooked because they were too focused on details.","pre":"When faced with an unexpected problem, she could always"},{"ipa":"kʌmfrəm","ja":"この理論を裏付ける最も強い証拠は、条件を並外れた精度で制御できる実験室で行われた実験から得られているようだ。","lv":"todai","note":"come from の from は弱くなってフラムのように聞こえる。","opts":[["come","comb","calm","camp"],["from","under","beside","between"]],"ph":["come","from"],"post":"experiments conducted in laboratories where conditions could be controlled with unusual precision.","pre":"The strongest evidence supporting this theory seems to"},{"ipa":"ɡoʊθru","ja":"そのような困難な経験をしなければならない人は誰でも、特にすべてがまだ馴染みなく圧倒的に感じられる最初の数週間は支援を受けるに値する。","lv":"todai","note":"go through は母音から th へ滑らかに繋がって聞こえる。","opts":[["go","bow","row","sew"],["through","with","without","about"]],"ph":["go","through"],"post":"such a difficult experience deserves support, particularly during the first few weeks when everything still feels unfamiliar and overwhelming.","pre":"Anyone who has to"},{"ipa":"pɪkʌp","ja":"子どもは、友達や教師、近所の人々が毎日自然に話すのを聞くと、新しい言語を驚くほど早く身につけることが多い。","lv":"todai","note":"pick up は k と母音が繋がってピカップのように聞こえる。","opts":[["pick","kick","pack","peek"],["up","down","over","around"]],"ph":["pick","up"],"post":"new languages remarkably quickly when they hear them spoken naturally every day by friends, teachers, and people in their neighborhood.","pre":"Children often"},{"ipa":"brɪŋʌp","ja":"彼女の祖父母は、お金が乏しかった小さな家で、3人の子どもを乳児期から成人するまで育てるのを手伝った。","lv":"todai","note":"bring up は ng と母音が繋がってブリングアップのように聞こえる。","opts":[["bring","ring","sing","spring"],["up","down","over","around"]],"ph":["bring","up"],"post":"three children from infancy to adulthood in a small house where money was scarce.","pre":"Her grandparents helped to"},{"ipa":"ɡɪvʌp","ja":"彼は以前何度も試みていたが、医師から心臓への深刻な危険について警告された後、ついに喫煙をやめることができた。","lv":"todai","note":"give up は v と母音が繋がってギヴァップのように聞こえる。","opts":[["give","live","leave","drive"],["up","out","in","off"]],"ph":["give","up"],"post":"smoking after his doctor warned him about the serious risks to his heart.","pre":"Although he had tried many times before, he finally managed to"},{"ipa":"faɪndaʊt","ja":"その記者は、会社がなぜ従業員と一般大衆の両方から重要な安全情報を隠していたのかを突き止めようとして数か月を費やした。","lv":"todai","note":"find out は d と母音が繋がってファインダウトのように聞こえる。","opts":[["find","mind","bind","wind"],["out","up","off","on"]],"ph":["find","out"],"post":"why the company had hidden important safety information from both its employees and the general public.","pre":"The journalist spent several months trying to"},{"ipa":"setʌp","ja":"2つの大学は、学生が世界中の海から集められたデータを使って気候変動を研究できる共同研究センターを設立することに決めた。","lv":"todai","note":"set up は t が弱くなりセラップに近く聞こえる。","opts":[["set","let","get","wet"],["up","off","on","in"]],"ph":["set","up"],"post":"a joint research center where students could study climate change using data collected from oceans around the world.","pre":"The two universities decided to"},{"ipa":"kæriaʊt","ja":"科学者たちは、新しい素材が極度の熱に耐えられるかどうかを判断するため、今後6か月間にわたって一連の実験を実施する。","lv":"todai","note":"carry out は母音同士が繋がってキャリアウトのように聞こえる。","opts":[["carry","marry","hurry","worry"],["out","down","over","around"]],"ph":["carry","out"],"post":"a series of experiments over the next six months to determine whether the new material can withstand extreme heat.","pre":"The scientists will"},{"ipa":"lʊkˈæftər","ja":"弁護士は、老夫婦が重病になった場合に財産が守られるよう、彼らの利益の面倒を見ることを約束した。","lv":"todai","note":"look after は k と母音が繋がってルカフターのように聞こえる。","opts":[["look","book","cook","lock"],["after","between","beside","beneath"]],"ph":["look","after"],"post":"the interests of the elderly couple, ensuring that their property would be protected if they became seriously ill.","pre":"The lawyer promised to"},{"ipa":"lɪsəntə","ja":"最終決定を下す前に、裁判官たちは、以前の審理で提示されなかった証拠を含め、両側の主張を聞くことに同意した。","lv":"todai","note":"listen to の to は弱くなってタのように聞こえる。","opts":[["listen","lessen","list","lift"],["to","at","from","with"]],"ph":["listen","to"],"post":"arguments from both sides, including evidence that had not been presented during the earlier hearing.","pre":"Before making a final decision, the judges agreed to"},{"ipa":"aʊtəvtaɪm","ja":"先週金曜日、テストを終える前に時間がなくなった。","lv":"kyote","note":"outのtがofの母音と繋がり、ofは弱くəvと聞こえる。","opts":[["out","up","down","back"],["of","off","for","from"],["time","times","timing","timed"]],"ph":["out","of","time"],"post":"before finishing the test last Friday.","pre":"We ran"},{"ipa":"ɪnfrʌntəv","ja":"今晩6時に駅の前で私を待っていてください。","lv":"kyote","note":"frontのtがofと繋がって弱くなり、ofはəvと短く聞こえる。","opts":[["in","on","at","by"],["front","face","point","form"],["of","off","for","from"]],"ph":["in","front","of"],"post":"the station at six this evening.","pre":"Please wait for me"},{"ipa":"bɪkəzəvðə","ja":"地面が水浸しになるほどの大雨のため、試合は中止された。","lv":"kyote","note":"becauseの後半とofが弱くなり、theもðəと短く繋がって聞こえる。","opts":[["because","beside","behind","before"],["of","off","for","from"],["the","they","then","them"]],"ph":["because","of","the"],"post":"heavy rain that flooded the ground.","pre":"The match was cancelled"},{"ipa":"ɪnstedəvðə","ja":"道路が混んでいたので、彼女はバスではなく電車に乗った。","lv":"kyote","note":"insteadのdがofと繋がり、ofとtheはどちらも弱く短く聞こえる。","opts":[["instead","inside","insist","instant"],["of","off","for","from"],["the","they","then","them"]],"ph":["instead","of","the"],"post":"bus because the road was crowded.","pre":"She took the train"},{"ipa":"lʊkfɔːrwərdtə","ja":"来月の文化祭でまたあなたに会えるのを楽しみにしています。","lv":"kyote","note":"forwardのdが弱いtoと繋がり、toはtəと短く聞こえる。","opts":[["look","watch","see","keep"],["forward","backward","toward","afterward"],["to","for","toward","through"]],"ph":["look","forward","to"],"post":"seeing you again at the school festival next month.","pre":"I"},{"ipa":"teɪkkeərəv","ja":"今週末、私が留守の間、弟の面倒を見てください。","lv":"kyote","note":"careの終わりがofと繋がり、ofはəvと弱く聞こえる。","opts":[["take","makes","making","made"],["care","careful","card","car"],["of","off","for","with"]],"ph":["take","care","of"],"post":"my younger brother while I am away this weekend.","pre":"Please"},{"ipa":"ɡetsəlɔːŋwɪð","ja":"彼はクラスのみんなと仲が良く、新しい生徒をよく手伝う。","lv":"kyote","note":"getsのsがalongの弱い母音と繋がり、alongの最初はəと弱く聞こえる。","opts":[["gets","get","getting","gotten"],["along","among","aloud","aloft"],["with","width","wish","which"]],"ph":["gets","along","with"],"post":"everyone in his class and often helps new students.","pre":"He"},{"ipa":"keɪmʌpwɪð","ja":"私たちは学校で水を節約する良い案を思いついた。","lv":"kyote","note":"cameのmがupと繋がり、upのpはwithの前で弱く聞こえる。","opts":[["came","cane","calm","camp"],["up","down","off","by"],["with","width","wish","which"]],"ph":["came","up","with"],"post":"a good idea for saving water at school.","pre":"We"},{"ipa":"pʊtʌpwɪð","ja":"今夜はもうこの大きな騒音に耐えられない。","lv":"kyote","note":"putのtがupと繋がり、upのpはwithの前で弱く聞こえる。","opts":[["put","puts","putting","pot"],["up","down","off","out"],["with","width","wish","which"]],"ph":["put","up","with"],"post":"this loud noise any longer tonight.","pre":"I cannot"},{"ipa":"meɪkjuːsəv","ja":"英語の作文を書くときは、この辞書を活用すべきだ。","lv":"kyote","note":"useのsがofと繋がり、ofはəvと弱く短く聞こえる。","opts":[["make","makes","making","made"],["use","used","using","user"],["of","off","for","from"]],"ph":["make","use","of"],"post":"this dictionary when you write English essays.","pre":"You should"},{"ipa":"ɪntʃɑːrdʒəv","ja":"私たちの先生は今年度、図書委員会を担当している。","lv":"kyote","note":"inのnがchargeと繋がり、ofはəvと弱く聞こえる。","opts":[["in","on","at","by"],["charge","change","chance","chart"],["of","off","for","from"]],"ph":["in","charge","of"],"post":"the library committee this school year.","pre":"Our teacher is"},{"ipa":"əzweləz","ja":"彼女は英語だけでなくフランス語も話し、外国からの訪問者をよく手伝う。","lv":"kyote","note":"前後のasはどちらも弱くəzとなり、wellだけがはっきり聞こえる。","opts":[["as","at","and","has"],["well","will","wall","fell"],["as","at","and","has"]],"ph":["as","well","as"],"post":"English and often helps foreign visitors.","pre":"She speaks French"},{"ipa":"ɪnədɪʃəntə","ja":"英語に加えて、私たちはこの学校で数学と理科を勉強している。","lv":"kyote","note":"Inのnがadditionの弱い母音と繋がり、toはtəと短く聞こえる。","opts":[["In","On","At","By"],["addition","additions","additional","edition"],["to","for","toward","through"]],"ph":["In","addition","to"],"post":"English, we study mathematics and science at this school.","pre":""},{"ipa":"ɪnkeɪsəv","ja":"火事の場合は、すぐに建物を出て助けを呼んでください。","lv":"kyote","note":"caseのsがofと繋がり、ofはəvと弱く聞こえる。","opts":[["In","On","At","By"],["case","care","cage","cash"],["of","off","for","from"]],"ph":["In","case","of"],"post":"fire, leave the building quickly and call for help.","pre":""},{"ipa":"ɪnfeɪvərəv","ja":"ほとんどの生徒は、昼休みを長くする新しい計画に賛成している。","lv":"kyote","note":"favorの終わりがofと繋がり、ofはəvと弱く聞こえる。","opts":[["in","on","at","by"],["favor","flavor","father","famous"],["of","off","for","from"]],"ph":["in","favor","of"],"post":"the new plan for longer lunch breaks.","pre":"Most students are"},{"ipa":"əlɑːtəv","ja":"私たちの学校の図書館には、動物についての本がたくさんある。","lv":"kyote","note":"aは弱くəとなり、lotのtがofと繋がってofはəvと聞こえる。","opts":[["a","an","the","and"],["lot","lost","last","late"],["of","off","for","from"]],"ph":["a","lot","of"],"post":"books about animals in our school library.","pre":"There are"},{"ipa":"kaɪndəvə","ja":"初めてのピアノ発表会の前に、なんだか変な感じがした。","lv":"kyote","note":"kindのdがofと繋がり、ofとaはどちらも弱くəvəと聞こえる。","opts":[["kind","kinds","king","kindly"],["of","off","for","from"],["a","an","and","at"]],"ph":["kind","of","a"],"post":"strange feeling before my first piano recital.","pre":"I had"},{"ipa":"ɪnspaɪtəv","ja":"開いていると書かれた掲示があったにもかかわらず、図書館は閉まっていた。","lv":"kyote","note":"spiteのtがofと繋がり、ofはəvと弱く聞こえる。","opts":[["in","on","at","by"],["spite","spiteful","spice","spine"],["of","off","for","from"]],"ph":["in","spite","of"],"post":"the notice saying it was open.","pre":"The library was closed"},{"ipa":"ɪntɜːrmzəv","ja":"価格の点では、この自転車はもう一方より良い。","lv":"kyote","note":"termsのzの音がofと繋がり、ofはəvと弱く聞こえる。","opts":[["In","On","At","By"],["terms","term","team","turns"],["of","off","for","from"]],"ph":["In","terms","of"],"post":"price, this bicycle is better than the other one.","pre":""},{"ipa":"aʊtəvɔːrdər","ja":"エレベーターが故障しているので、今日は階段を使わなければならない。","lv":"kyote","note":"outのtがofと繋がり、ofは弱くəvと聞こえる。","opts":[["out","up","down","back"],["of","off","for","from"],["order","orders","ordered","ordinary"]],"ph":["out","of","order"],"post":"so we have to use the stairs today.","pre":"The elevator is"},{"ipa":"wɪðrɪɡɑːrdtə","ja":"新しい時間割に関して、学校は、生徒が部活動に参加できるよう金曜日は授業が早く終わると説明した。","lv":"todai","note":"regardのdが弱いtoと繋がり、toはtəと短く聞こえる。","opts":[["With","Width","Wish","Which"],["regard","record","regarded","regarding"],["to","for","toward","through"]],"ph":["With","regard","to"],"post":"the new timetable, the school explained that classes would finish earlier on Fridays so students could join club activities.","pre":""},{"ipa":"baɪmiːnzəv","ja":"窓に取り付けた小さな装置によって、研究者たちは冬の間に建物からどれだけ熱が逃げるかを測定できた。","lv":"todai","note":"meansのzの音がofと繋がり、ofはəvと弱く聞こえる。","opts":[["By","Buy","Bye","Be"],["means","mean","meaning","meant"],["of","off","for","from"]],"ph":["By","means","of"],"post":"a small device attached to the window, researchers were able to measure how much heat escaped from the building during winter.","pre":""},{"ipa":"ðəseɪkəv","ja":"将来の世代のために、市は、土地を開発すればかなりの経済的利益がもたらされたはずであるにもかかわらず、森を守ることを決めた。","lv":"todai","note":"theは弱くðəとなり、sakeのkがofと繋がってofはəvと聞こえる。","opts":[["the","they","then","them"],["sake","snake","shake","safe"],["of","off","for","from"]],"ph":["the","sake","of"],"post":"future generations, the city decided to protect the forest even though developing the land would have brought considerable economic benefits.","pre":"For"},{"ipa":"ɑːnəkaʊntəv","ja":"夜の間に降った大雪のため、いくつかの電車が遅れ、多くの乗客が混雑したホームで待たなければならなかった。","lv":"todai","note":"Onのnがaccountの弱い母音と繋がり、ofはəvと弱く聞こえる。","opts":[["On","In","At","By"],["account","accounts","accounting","amount"],["of","off","for","from"]],"ph":["On","account","of"],"post":"the heavy snow that had fallen overnight, several trains were delayed, and many passengers had to wait on crowded platforms.","pre":""},{"ipa":"ɪnvjuːəv","ja":"調査から得られた結果を踏まえて、委員会は、現在の制度を次の学年度が始まる前に見直すべきだと結論づけた。","lv":"todai","note":"viewの母音がofと繋がり、ofはəvと弱く短く聞こえる。","opts":[["In","On","At","By"],["view","views","viewed","few"],["of","off","for","from"]],"ph":["In","view","of"],"post":"the results obtained from the survey, the committee concluded that the current system should be revised before the next academic year begins.","pre":""},{"ipa":"ərɪzʌltəv","ja":"長い干ばつの結果、その地域の農家は、何世代にもわたって伝統的に育ててきた作物を変えざるを得なかった。","lv":"todai","note":"aは弱くəとなり、resultのtがofと繋がってofはəvと聞こえる。","opts":[["a","an","and","at"],["result","results","resulting","resort"],["of","off","for","from"]],"ph":["a","result","of"],"post":"the long drought, farmers in the region were forced to change the crops they had traditionally grown for several generations.","pre":"As"},{"ipa":"ɪnfrʌntəv","ja":"博物館の前に立っている古い石像は、1世紀以上前にその地域の有名な彫刻家によって作られた。","lv":"todai","note":"frontのtがofと繋がって弱くなり、ofはəvと短く聞こえる。","opts":[["in","on","at","by"],["front","face","point","form"],["of","off","for","from"]],"ph":["in","front","of"],"post":"the museum was created more than a century ago by a famous sculptor from the region.","pre":"The old stone statue standing"},{"ipa":"ɑːnbɪhæfəv","ja":"参加者全員を代表して、私たちのためにこの素晴らしい会議を準備してくださった主催者の方々に、心から感謝を申し上げたい。","lv":"todai","note":"behalfのfがofと繋がり、ofはəvと弱く聞こえる。","opts":[["On","In","At","By"],["behalf","behave","behind","beside"],["of","off","for","from"]],"ph":["On","behalf","of"],"post":"all the participants, I would like to express our sincere gratitude to the organizers who prepared this wonderful conference for us.","pre":""},{"ipa":"ɪnspaɪtəv","ja":"何か月も練習していたにもかかわらず、そのピアニストは舞台に出て、静かに待つ大勢の観客を見たとき緊張した。","lv":"todai","note":"spiteのtがofと繋がり、ofはəvと弱く聞こえる。","opts":[["In","On","At","By"],["spite","spiteful","spice","spine"],["of","off","for","from"]],"ph":["In","spite","of"],"post":"having practiced for months, the pianist felt nervous when she walked onto the stage and saw the large audience waiting quietly.","pre":""},{"ipa":"bɪkəzəvðə","ja":"オンラインショッピングの急速な増加のため、近年、多くの小さな地元の店が大企業と競争することがますます難しくなっている。","lv":"todai","note":"Becauseの後半とofが弱くなり、theもðəと短く繋がって聞こえる。","opts":[["Because","Beside","Behind","Before"],["of","off","for","from"],["the","they","then","them"]],"ph":["Because","of","the"],"post":"rapid increase in online shopping, many small local stores have found it increasingly difficult to compete with large companies in recent years.","pre":""},{"ipa":"ɪnstedəvðə","ja":"いつも乗る電車の代わりに、その朝は天気がとても良かったので、私たちは駅まで歩くことにした。","lv":"todai","note":"Insteadのdがofと繋がり、ofとtheはどちらも弱く短く聞こえる。","opts":[["Instead","Inside","Insist","Instant"],["of","off","for","from"],["the","they","then","them"]],"ph":["Instead","of","the"],"post":"train that we usually take, we decided to walk to the station because the weather was unusually pleasant that morning.","pre":""},{"ipa":"lʊkɪŋfɔːrwərdtə","ja":"そのプロジェクトにはかなりの努力が必要だが、メンバー全員が来春、異なる国の研究者たちと働くことを楽しみにしている。","lv":"todai","note":"forwardのdが弱いtoと繋がり、toはtəと短く聞こえる。","opts":[["looking","look","looked","looks"],["forward","backward","toward","afterward"],["to","for","toward","through"]],"ph":["looking","forward","to"],"post":"working with researchers from different countries next spring.","pre":"Although the project will require considerable effort, all the members are"},{"ipa":"ɡetəlɔːŋwɪð","ja":"性格はとても異なるものの、その2人のルームメイトは驚くほど仲が良く、日常生活について口論することはめったにない。","lv":"todai","note":"getのtがalongの弱い母音と繋がり、alongの最初はəと弱く聞こえる。","opts":[["get","gets","getting","gotten"],["along","among","aloud","aloft"],["with","width","wish","which"]],"ph":["get","along","with"],"post":"each other remarkably well and rarely argue about daily life.","pre":"Even though they have very different personalities, the two roommates"},{"ipa":"keɪmʌpwɪð","ja":"数時間その問題について話し合った後、技術者たちはついに、安価で維持も簡単な解決策を思いついた。","lv":"todai","note":"cameのmがupと繋がり、upのpはwithの前で弱く聞こえる。","opts":[["came","cane","calm","camp"],["up","down","off","by"],["with","width","wish","which"]],"ph":["came","up","with"],"post":"a solution that was both inexpensive and easy to maintain.","pre":"After discussing the problem for several hours, the engineers finally"},{"ipa":"pʊtʌpwɪð","ja":"混雑した空港の近くに住むということは、特に飛行機が早朝に離陸するとき、住民がかなりの騒音に耐えなければならないということだ。","lv":"todai","note":"putのtがupと繋がり、upのpはwithの前で弱く聞こえる。","opts":[["put","puts","putting","pot"],["up","down","off","out"],["with","width","wish","which"]],"ph":["put","up","with"],"post":"considerable noise, especially when planes take off early in the morning.","pre":"Living near a busy airport means that residents have to"},{"ipa":"tʊkkeərəv","ja":"両親が仕事で海外を旅行している間、彼女は妹の面倒を見て、毎日2人分の食事を作った。","lv":"todai","note":"careの終わりがofと繋がり、ofはəvと弱く聞こえる。","opts":[["took","book","look","cook"],["care","careful","card","car"],["of","off","for","with"]],"ph":["took","care","of"],"post":"her younger sister and prepared meals for both of them every day.","pre":"While her parents were traveling abroad for work, she"},{"ipa":"meɪkjuːsəv","ja":"学生は、授業のレポートや発表を準備するときはいつでも、オンラインデータベースを含む図書館の資料を活用するよう勧められている。","lv":"todai","note":"useのsがofと繋がり、ofはəvと弱く短く聞こえる。","opts":[["make","makes","making","made"],["use","used","using","user"],["of","off","for","from"]],"ph":["make","use","of"],"post":"the library resources, including online databases, whenever they prepare reports or presentations for their classes.","pre":"Students are encouraged to"},{"ipa":"ɪntʃɑːrdʒəv","ja":"そのゼミを担当する教授は、各学生に気候変動に関する記事の要約を発表するよう求めた。","lv":"todai","note":"inのnがchargeと繋がり、ofはəvと弱く聞こえる。","opts":[["in","on","at","by"],["charge","change","chance","chart"],["of","off","for","from"]],"ph":["in","charge","of"],"post":"the seminar asked each student to present a summary of an article related to climate change.","pre":"The professor who is"},{"ipa":"əzweləz","ja":"新しい博物館は、その地域の歴史と文化に関心のある地元住民だけでなく、海外からの訪問者も引きつけている。","lv":"todai","note":"前後のasはどちらも弱くəzとなり、wellだけがはっきり聞こえる。","opts":[["as","at","and","has"],["well","will","wall","fell"],["as","at","and","has"]],"ph":["as","well","as"],"post":"local residents who are interested in the history and culture of the region.","pre":"The new museum attracts visitors from abroad"},{"ipa":"ɪnkeɪsəv","ja":"地震の場合は、揺れが完全に止まるまで窓から離れ、頭を守るよう勧められている。","lv":"todai","note":"caseのsがofと繋がり、ofはəvと弱く聞こえる。","opts":[["In","On","At","By"],["case","care","cage","cash"],["of","off","for","from"]],"ph":["In","case","of"],"post":"an earthquake, people are advised to stay away from windows and to protect their heads until the shaking completely stops.","pre":""},{"ipa":"ɪnfeɪvərəv","ja":"一部の住民は費用について懸念を示したが、市民の過半数は駅の近くに新しいコミュニティセンターを建てることに賛成票を投じた。","lv":"todai","note":"favorの終わりがofと繋がり、ofはəvと弱く聞こえる。","opts":[["in","on","at","by"],["favor","flavor","father","famous"],["of","off","for","from"]],"ph":["in","favor","of"],"post":"building a new community center near the station.","pre":"Although some residents expressed concern about the cost, a majority of the citizens voted"},{"ipa":"əlɑːtəv","ja":"スマートフォンの導入以来、多くの人が、知らない都市で見知らぬ人に道を尋ねるのではなく、デジタル地図に頼るようになった。","lv":"todai","note":"aは弱くəとなり、lotのtがofと繋がってofはəvと聞こえる。","opts":[["a","an","the","and"],["lot","lost","last","late"],["of","off","for","from"]],"ph":["a","lot","of"],"post":"people have come to rely on digital maps rather than asking strangers for directions in unfamiliar cities.","pre":"Since the introduction of smartphones,"},{"ipa":"sɔːrtəvən","ja":"第1章はその主題への一種の導入として機能し、後でより詳しく展開される基本概念を説明している。","lv":"todai","note":"sortのtがofと繋がり、ofとanは弱くəvənと聞こえる。","opts":[["sort","sorts","sorted","sorting"],["of","off","for","from"],["an","a","and","at"]],"ph":["sort","of","an"],"post":"introduction to the subject, explaining basic concepts that will be developed in greater detail later.","pre":"The first chapter serves as"},{"ipa":"aʊtəvjuːs","ja":"この伝統的な方法は近年徐々に使われなくなってきたが、機械では簡単に再現できない結果を生み出すため、今でもそれを使う職人がいる。","lv":"todai","note":"outのtがofと繋がり、ofは弱くəvと聞こえる。","opts":[["out","up","down","back"],["of","off","for","from"],["use","used","using","user"]],"ph":["out","of","use"],"post":"in recent decades, some craftsmen still employ it because it produces results that machines cannot easily reproduce.","pre":"Although this traditional method has gradually fallen"},{"ipa":"aʊtəvfuːd","ja":"救助隊が孤立した村に到着する頃には、住民たちは食料と清潔な飲み水をほぼ使い果たしていた。","lv":"todai","note":"outのtがofと繋がり、ofは弱くəvと聞こえる。","opts":[["out","up","down","back"],["of","off","for","from"],["food","foods","feeding","fed"]],"ph":["out","of","food"],"post":"and clean drinking water.","pre":"By the time the rescue team reached the isolated village, the residents had almost run"}];
+var LS = null;
+var lsMode = 'kyote'; /* 'kyote'=共テ / 'todai'=東大リスニング */
+try{ var savedMode = localStorage.getItem('lslot_mode_v1'); if(savedMode === 'todai' || savedMode === 'kyote') lsMode = savedMode; }catch(e){}
+var RATES = { kyote: 1.15, todai: 1.3, slow: 0.65 };
+var speakLog = [];
+
+function poolFor(mode){ return LS_DATA.filter(function(x){ return x.lv === mode; }); }
+function sentenceOf(item){
+  return (item.pre ? item.pre + ' ' : '') + item.ph.join(' ') + (item.post ? (/^[.,!?;:]/.test(item.post) ? item.post : ' ' + item.post) : '');
+}
+function speak(text, rate){
+  speakLog.push({ text: text, rate: rate });
+  try{
+    if(!('speechSynthesis' in window) || !text) return false;
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(String(text));
+    u.lang = 'en-US';
+    u.rate = rate;
+    try{
+      var voices = speechSynthesis.getVoices() || [];
+      for(var i=0;i<voices.length;i++){ if(/^en[-_]US/i.test(voices[i].lang)){ u.voice = voices[i]; break; } }
+    }catch(e){}
+    speechSynthesis.speak(u);
+    return true;
+  }catch(e){ return false; }
+}
+function stopSpeak(){ try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){} }
+function openLslot(){
+  if(Rank.gameRemaining() <= 0){ if(typeof openAd === 'function') openAd('lslot'); return; }
+  showScreen('lslot');
+  renderIntro();
+}
+function renderIntro(){
+  LS = null;
+  closePop();
+  stopSpeak();
+  $('lsProg').textContent = 'リスニングスロット';
+  $('lsBody').innerHTML =
+    '<div class="fl-title">🎰 リスニングスロット</div>'
+    + '<p class="fl-note">1回15問。文が速めに1回だけ読まれるよ。その中の2〜3語のフレーズ（繋がって聞こえるやつ）を、スロットのリールを縦に回して当ててね。回答するまでは2回聞けないよ。全問正解ならゲーム回数は減らないよ。</p>'
+    + '<div class="lv-label">難易度</div>'
+    + '<div class="lv-seg" role="group" aria-label="リスニングの難易度">'
+    + '<button type="button" class="lv-btn' + (lsMode === 'kyote' ? ' on' : '') + '" data-lsmode="kyote">共テ</button>'
+    + '<button type="button" class="lv-btn' + (lsMode === 'todai' ? ' on' : '') + '" data-lsmode="todai">東大リスニング</button>'
+    + '</div>'
+    + '<p class="fl-note" id="lsModeNote">' + (lsMode === 'kyote'
+        ? '共テ: 短めの文（全' + poolFor('kyote').length + '問）。'
+        : '東大リスニング: 長めで情報量多めの文（全' + poolFor('todai').length + '問）。読み上げも少し速いよ。')
+    + '</p>'
+    + '<button type="button" class="start-btn fl-start" id="lsStart">スタート（15問）</button>';
+  $('lsBody').querySelectorAll('[data-lsmode]').forEach(function(b){
+    b.addEventListener('click', function(){
+      lsMode = b.getAttribute('data-lsmode');
+      try{ localStorage.setItem('lslot_mode_v1', lsMode); }catch(e){}
+      renderIntro();
+    });
+  });
+  $('lsStart').addEventListener('click', function(){
+    if(Rank.gameRemaining() <= 0){ if(typeof openAd === 'function') openAd('lslot'); return; }
+    startRound();
+  });
+}
+function startRound(){
+  var q = shuffle(poolFor(lsMode).slice()).slice(0, ROUND_N);
+  LS = { queue: q, idx: 0, results: [], counted: false, mode: lsMode };
+  renderQ();
+}
+function setupReels(item){
+  /* 各リールの選択肢をシャッフルし、初期位置はランダム（全部正解で始まらない） */
+  var reels = item.opts.map(function(opts){ return shuffle(opts.slice()); });
+  var pos = reels.map(function(r){ return Math.floor(Math.random() * r.length); });
+  var allRight = reels.every(function(r, i){ return r[pos[i]] === item.ph[i]; });
+  if(allRight) pos[0] = (pos[0] + 1) % reels[0].length;
+  return { reels: reels, pos: pos };
+}
+function renderQ(){
+  closePop();
+  stopSpeak();
+  var cur = LS.queue[LS.idx];
+  var setup = setupReels(cur);
+  var played = false;
+  var answered = false;
+  LS.cur = { item: cur, reels: setup.reels, pos: setup.pos, played: false };
+  $('lsProg').textContent = '第 ' + (LS.idx + 1) + ' 問 / 全 ' + LS.queue.length + ' 問';
+  $('lsBody').innerHTML =
+    '<div class="fl-qmeta"><span class="cl-type">' + (LS.mode === 'kyote' ? '共テ' : '東大リスニング') + '・' + cur.ph.length + '語フレーズ</span><span>' + (LS.idx + 1) + ' / ' + LS.queue.length + ' 問目</span></div>'
+    + '<p class="ls-sent" id="lsSent"></p>'
+    + '<button type="button" class="start-btn ls-play" id="lsPlay">▶ 文を聞く（1回だけ）</button>'
+    + '<div class="ls-reels" id="lsReels"></div>'
+    + '<div class="fl-feedback" id="lsFb"></div>'
+    + '<button type="button" class="start-btn pp-next" id="lsAnswer" disabled>答え合わせ</button>'
+    + '<button type="button" class="start-btn pp-next" id="lsNext" style="display:none;">次へ</button>';
+  function paintSent(reveal){
+    var blanks = cur.ph.map(function(w, i){
+      var shown = reveal ? w : setup.reels[i][setup.pos[i]];
+      return '<span class="ls-blank' + (reveal ? ' is-answer' : '') + '">' + esc(shown) + '</span>';
+    }).join(' ');
+    $('lsSent').innerHTML = (cur.pre ? esc(cur.pre) + ' ' : '') + blanks
+      + (cur.post ? (/^[.,!?;:]/.test(cur.post) ? esc(cur.post) : ' ' + esc(cur.post)) : '');
+  }
+  function paintReels(){
+    var html = '';
+    setup.reels.forEach(function(reel, ri){
+      var n = reel.length, p = setup.pos[ri];
+      html += '<div class="ls-reel" data-reel="' + ri + '">'
+        + '<button type="button" class="ls-arrow" data-dir="-1" aria-label="上へ回す">▲</button>'
+        + '<button type="button" class="ls-opt ls-opt-dim" data-dir="-1">' + esc(reel[(p - 1 + n) % n]) + '</button>'
+        + '<div class="ls-opt ls-opt-cur">' + esc(reel[p]) + '</div>'
+        + '<button type="button" class="ls-opt ls-opt-dim" data-dir="1">' + esc(reel[(p + 1) % n]) + '</button>'
+        + '<button type="button" class="ls-arrow" data-dir="1" aria-label="下へ回す">▼</button>'
+        + '</div>';
+    });
+    $('lsReels').innerHTML = html;
+    $('lsReels').querySelectorAll('.ls-reel').forEach(function(reelEl){
+      var ri = parseInt(reelEl.getAttribute('data-reel'), 10);
+      reelEl.querySelectorAll('[data-dir]').forEach(function(b){
+        b.addEventListener('click', function(){
+          if(answered) return;
+          var dir = parseInt(b.getAttribute('data-dir'), 10);
+          var n = setup.reels[ri].length;
+          setup.pos[ri] = (setup.pos[ri] + dir + n) % n;
+          paintReels();
+          paintSent(false);
+        });
+      });
+    });
+  }
+  paintSent(false);
+  paintReels();
+  $('lsPlay').addEventListener('click', function(){
+    if(played || answered) return;
+    played = true;
+    LS.cur.played = true;
+    var okSpeak = speak(sentenceOf(cur), RATES[LS.mode]);
+    var btn = $('lsPlay');
+    btn.disabled = true;
+    btn.textContent = okSpeak ? '再生済み（回答するまでもう聞けないよ）' : '音声が使えない端末みたい…そのまま答えてね';
+    $('lsAnswer').disabled = false;
+  });
+  $('lsAnswer').addEventListener('click', function(){
+    if(answered || !played) return;
+    answered = true;
+    var picked = setup.reels.map(function(r, i){ return r[setup.pos[i]]; });
+    var ok = picked.every(function(w, i){ return w === cur.ph[i]; });
+    LS.results.push({ item: cur, picked: picked, ok: ok });
+    paintSent(true);
+    var fb = $('lsFb');
+    fb.className = 'fl-feedback ' + (ok ? 'ok' : 'ng');
+    fb.textContent = ok ? '○ 正解！' : '× 正解は「' + cur.ph.join(' ') + '」';
+    $('lsAnswer').style.display = 'none';
+    $('lsNext').style.display = '';
+    showPop(cur, ok, picked);
+  });
+  $('lsNext').addEventListener('click', goNext);
+}
+function goNext(){
+  closePop();
+  stopSpeak();
+  LS.idx++;
+  if(LS.idx >= LS.queue.length) finish();
+  else renderQ();
+}
+function showPop(cur, ok, picked){
+  closePop();
+  var lastQ = LS.idx >= LS.queue.length - 1;
+  var div = document.createElement('div');
+  div.className = 'pp-pop'; div.id = 'lsPop';
+  div.innerHTML = '<div class="pp-pop-card">'
+    + '<div class="pp-pop-res ' + (ok ? 'ok' : 'ng') + '">' + (ok ? '○ 正解！' : '× 不正解') + '</div>'
+    + '<div class="pp-pop-en">' + esc(sentenceOf(cur)) + '</div>'
+    + '<div class="pp-pop-ja">フレーズ: ' + esc(cur.ph.join(' ')) + ' <span class="ac-ipa">/' + esc(cur.ipa) + '/</span>'
+    + (ok ? '' : '（あなたの答え: ' + esc(picked.join(' ')) + '）') + '</div>'
+    + '<div class="pp-pop-ja">' + esc(cur.ja) + '</div>'
+    + (cur.note ? '<div class="pp-pop-note">' + esc(cur.note) + '</div>' : '')
+    + '<div class="pp-pop-btns">'
+    + '<button type="button" class="start-btn" id="lsSlow">ゆっくり聞く</button>'
+    + '<button type="button" class="start-btn" id="lsAgain">もう一度聞く（速め）</button></div>'
+    + '<div class="pp-pop-btns"><button type="button" class="start-btn" id="lsPopClose">閉じる</button>'
+    + '<button type="button" class="start-btn" id="lsPopNext">' + (lastQ ? '結果を見る' : '次へ') + '</button></div>'
+    + '</div>';
+  document.body.appendChild(div);
+  $('lsSlow').addEventListener('click', function(){ speak(sentenceOf(cur), RATES.slow); });
+  $('lsAgain').addEventListener('click', function(){ speak(sentenceOf(cur), RATES[LS.mode]); });
+  $('lsPopClose').addEventListener('click', closePop);
+  $('lsPopNext').addEventListener('click', goNext);
+  div.addEventListener('click', function(e){ if(e.target === div) closePop(); });
+}
+function closePop(){ var p = $('lsPop'); if(p && p.parentNode) p.parentNode.removeChild(p); }
+function finish(){
+  closePop();
+  stopSpeak();
+  var res = LS.results;
+  var correct = 0;
+  res.forEach(function(r){ if(r.ok) correct++; });
+  var perfectAll = res.length === LS.queue.length && correct === res.length;
+  if(LS && !LS.counted){ if(!perfectAll) Rank.useGame(); LS.counted = true; updateDiagSummary(); }
+  var acc = res.length ? Math.round(correct / res.length * 100) : 0;
+  $('lsProg').textContent = '結果';
+  var wrong = res.filter(function(r){ return !r.ok; });
+  var rows = '';
+  wrong.forEach(function(r){
+    rows += '<div class="pp-rev-row"><div class="pp-rev-ph">' + esc(sentenceOf(r.item)) + '</div>'
+      + '<div class="pp-rev-ja">' + esc(r.item.ja) + '</div>'
+      + '<div class="pp-rev-pick">あなたの答え: ' + esc(r.picked.join(' ')) + ' → 正解: ' + esc(r.item.ph.join(' '))
+      + ' <span class="ac-ipa">/' + esc(r.item.ipa) + '/</span></div>'
+      + (r.item.note ? '<div class="pp-pop-note">' + esc(r.item.note) + '</div>' : '') + '</div>';
+  });
+  $('lsBody').innerHTML =
+    '<div class="fl-title">結果（' + (LS.mode === 'kyote' ? '共テ' : '東大リスニング') + '）</div>'
+    + '<div class="fl-stats">'
+    + '<div class="fl-stat"><div class="lb">正答率</div><div class="vl">' + acc + '%</div></div>'
+    + '<div class="fl-stat"><div class="lb">正解</div><div class="vl">' + correct + ' / ' + res.length + ' 問</div></div>'
+    + '</div>'
+    + (wrong.length ? '<div class="pp-rev-title">間違えた問題（復習）</div>' + rows
+                    : '<p class="fl-note">全問正解！すごい！' + (perfectAll ? '満点なのでゲーム回数は減らないよ' : '') + '</p>')
+    + '<div class="fl-rbtns"><button type="button" class="start-btn" id="lsRetry">もう一度</button>'
+    + '<button type="button" class="start-btn" id="lsBack">ホームに戻る</button></div>';
+  try{
+    if(typeof Act !== 'undefined' && Act.post) Act.post('lslot', res.length, correct, 'リスニングスロット');
+    if(typeof studyGrow === 'function') studyGrow(res.length);
+  }catch(e){}
+  var mode = LS.mode;
+  LS = null;
+  $('lsRetry').addEventListener('click', function(){
+    if(Rank.gameRemaining() <= 0){ if(typeof openAd === 'function') openAd('lslot'); return; }
+    lsMode = mode;
+    startRound();
+  });
+  $('lsBack').addEventListener('click', function(){ showScreen('settings'); });
+}
+window.__lslot = { DATA: LS_DATA, ROUND_N: ROUND_N, RATES: RATES, poolFor: poolFor,
+  sentenceOf: sentenceOf, speakLog: speakLog,
+  state: function(){ return LS; }, open: openLslot,
+  setMode: function(m){ lsMode = m; }, getMode: function(){ return lsMode; } };
+var btn = $('lslotBtn'); if(btn) btn.addEventListener('click', openLslot);
+var close = $('lsClose'); if(close) close.addEventListener('click', function(){
+  /* 途中でやめたら回数は消費しない */
+  LS = null; closePop(); stopSpeak(); showScreen('settings');
 });
 })();
 
