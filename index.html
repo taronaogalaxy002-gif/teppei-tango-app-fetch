@@ -5628,7 +5628,7 @@ document.getElementById('helpOverlay').addEventListener('click', (e)=>{ if(e.tar
      右   … UI程度の変更・小さな修正
    例: v3.5.1 → 新ゲーム追加で v3.6.0、次にUI修正で v3.6.1。
    リリース時は APP_VERSION と version.json の両方を上げること。 */
-var APP_VERSION = '3.13.5';
+var APP_VERSION = '3.13.6';
 function compareVersion(a, b){
   var pa = String(a == null ? '' : a).replace(/^v/i, '').split('.');
   var pb = String(b == null ? '' : b).replace(/^v/i, '').split('.');
@@ -5709,6 +5709,7 @@ function checkAppVersion(force){
 window.__appVersion = { version: APP_VERSION, compare: compareVersion, check: checkAppVersion };
 
 const UPDATES = [
+  {date:'2026-12-28', items:['リスニングスロットで「もう一度聞く」を押してすぐ答えたときに、再再生が鳴らないまま半分扱いになることがあったのを直しました（v3.13.6）。押した再再生は解説画面でそのまま流れます']},
   {date:'2026-12-28', items:['ゲーム一覧の名前の後ろに付いていた「（15問）」などの問数表示を消して、見た目をすっきりさせました（v3.13.5）。問数は各ゲームの最初の画面で分かります。あわせて、発音アクセントとリスニングスロットのデータをファクトチェックして、解説の誤りや別解が成立してしまう選択肢などを直しました。protest・decrease・import・export の動詞は第1音節に強勢を置く読み方も正解扱いにしました']},
   {date:'2026-12-28', items:['発音アクセントは、答えたら単語の音声が自動で流れるようにしました（v3.13.4）。関連語は今まで通りボタンで聞けます。あわせてiPhone（Safari）で音声が鳴らない・止まることがある問題への対策を、リスニングスロットと発音アクセントの両方に入れました。iPhoneはマナーモード（消音スイッチ）だと読み上げが聞こえないことがあるので、聞こえないときは消音を切ってみてください']},
   {date:'2026-12-28', items:['リスニングスロットの速度を少し落としました（v3.13.3）。今までの速さは「速度ブーストモード」として、スタート前にチェックボックスで選べます。東大リスニングは1回10問になりました。回答中にもう一度聞くボタンを付けました（同じ速度で1回だけ。その問題は正解しても半分扱いです）。3つ目のリールは最初から「無し」が選ばれた状態になりました']},
@@ -13336,7 +13337,8 @@ function renderQ(){
     if(answered || !played) return;
     if(!(setup.touched[0] && setup.touched[1])) return;
     answered = true;
-    stopSpeak();
+    /* 押した再再生が遅延中でも止めない（半分扱いなのに鳴らない、を防ぐ。
+       解説で別の再生を押せば世代カウンタで古い遅延再生は消える） */
     var picked = pickedOf(setup);
     var ok = picked[0] === cur.ph[0] && picked[1] === cur.ph[1]
       && (cur.ph.length >= 3 ? picked[2] === cur.ph[2] : picked[2] === NONE_LABEL);
