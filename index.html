@@ -2560,6 +2560,19 @@ button.cm-cand-item.marked .cm-memo-badge{background:var(--accent);border-color:
 .cm-log-note{font-size:.8rem;font-weight:700;color:var(--accent);line-height:1.5;margin-top:3px;}
 @media (max-width:380px){.cm-cand-item .cm-cand-main{font-size:.88rem;}.cm-tubes{gap:6px;}}
 
+/* ===== 中身当て 答え漏れ除去・短文仕上げ ===== */
+/* 結果表は下から積み重なる：新しい作業が下に追加され、少ないときも下端に寄る */
+.cm-table-wrap{display:flex;flex-direction:column;}
+.cm-table-wrap .cm-table{margin-top:auto;}
+@keyframes cmRowStack{0%{transform:translateY(16px);opacity:0;}60%{transform:translateY(-2px);opacity:1;}100%{transform:translateY(0);opacity:1;}}
+.cm-table tbody tr.cm-row-latest{animation:cmRowStack .45s cubic-bezier(.2,1.3,.4,1);}
+@media (prefers-reduced-motion:reduce){.cm-table tbody tr.cm-row-latest{animation:none;}}
+.cm-aliquot{padding:7px 10px;font-size:.78rem;line-height:1.5;}
+.cm-cand-box-head{margin-bottom:6px;}
+.cm-memo-legend{margin-bottom:7px;}
+.cm-tube-sol{margin-top:2px;font-weight:700;}
+.cm-frac-origin{margin-top:4px;}
+.cm-hint-text{line-height:1.55;}
 /* ===== 中身当て メモ拡張・操作感・結果表 ===== */
 .cm-memo-legend{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:.76rem;color:var(--text-sub);line-height:1.5;margin:0 0 8px;}
 .cm-memo-legend .lg{display:inline-flex;align-items:center;gap:4px;font-weight:700;}
@@ -14176,8 +14189,8 @@ function org(id,name,formula,cls,flags,note){return {id:id,name:name,formula:for
 var ORG1=[
 org('acetic','酢酸','C2H4O2','acid',{water:1,na:1,kmno4:0},'刺激臭。NaHCO3でCO2'),
 org('benzoic','安息香酸','C7H6O2','acid',{na:1},'白色結晶。水に溶けにくい'),
-org('phenol','フェノール','C6H6O','phenol',{fecl3:'紫色',br2:'白色沈殿（2,4,6-トリブロモフェノール）',na:1},'特異臭'),
-org('aniline','アニリン','C6H7N','amine',{br2:'白色沈殿（2,4,6-トリブロモアニリン）',bleach:'紫色'},'塩基性。さらし粉で紫色'),
+org('phenol','フェノール','C6H6O','phenol',{fecl3:'紫色',br2:'白色沈殿',na:1},'特異臭'),
+org('aniline','アニリン','C6H7N','amine',{br2:'白色沈殿',bleach:'紫色'},'塩基性。さらし粉で紫色'),
 org('ethanol','エタノール','C2H6O','neutral',{water:1,na:1,iodo:1},'ヨードホルム反応○'),
 org('acetone','アセトン','C3H6O','neutral',{water:1,iodo:1,dnp:1},'ヨードホルム○、銀鏡×'),
 org('acetaldehyde','アセトアルデヒド','C2H4O','neutral',{water:1,iodo:1,dnp:1,tollens:1,fehling:1,kmno4:1},'銀鏡○フェーリング○'),
@@ -14253,7 +14266,7 @@ function enabledList(){ return pool().filter(function(x){return setup.enabled[x.
 
 function signature(mode,item){
   if(mode==='ion'){
-    return item.sol[1]+'|'+ION_OPS.map(function(o){return ionResult(item,o[0]).text;}).join('|');
+    return item.sol[1]+'|炎色:'+(FLAME[item.id]||'なし')+'|'+ION_OPS.map(function(o){return ionResult(item,o[0]).text;}).join('|');
   }
   var parts=ORG_TEST_OPS.map(function(o){return orgTestResult(item,o[0]).text;});
   parts.push('cls:'+item.cls,'water:'+(item.f.water?1:0));
@@ -14262,12 +14275,12 @@ function signature(mode,item){
 }
 function validateSetup(mode,cand,count){
   var errors=[],warnings=[];
-  if(!cand.length) errors.push('候補が1つも選ばれていないよ。候補をオンにしてね。');
-  else if(cand.length<count) errors.push('候補が'+cand.length+'個しかないのに、入っている個数が'+count+'個だよ。候補を増やすか個数を減らしてね。');
+  if(!cand.length) errors.push('候補が選ばれていないよ。');
+  else if(cand.length<count) errors.push('候補'+cand.length+'個に対して中身が'+count+'個だよ。候補を増やすか個数を減らしてね。');
   var seen={};
   cand.forEach(function(x){
     var sig=signature(mode,x);
-    if(seen[sig]) errors.push('「'+seen[sig].name+'」と「'+x.name+'」は、今の操作では結果が全部同じで判別できないよ。どちらかを候補から外してね。');
+    if(seen[sig]) errors.push('「'+seen[sig].name+'」と「'+x.name+'」は判別できないよ。どちらかを外してね。');
     else seen[sig]=x;
   });
   return {errors:errors,warnings:warnings};
@@ -14296,21 +14309,21 @@ function renderSetup(){
   G=null;
   var isIon=setup.kind==='ion';
   $('cmProg').textContent=isIon?'無機':'有機';
-  if(!setup.enabled){ setup.enabled={}; pool().forEach(function(x){setup.enabled[x.id]=true;}); }
+  if(!setup.enabled){ if(setup.mode==='org2'){ setup.enabled={}; pool().forEach(function(x){setup.enabled[x.id]=true;}); } else applyPreset('freq'); }
   var cand=setup.mode==='org2'?pool().slice():enabledList();
   var v=validateSetup(setup.mode,cand,setup.count);
   var h='<div class="fl-title">'+(isIon?'中身当て（無機）':'中身当て（有機）')+'</div>'
    +'<p class="fl-note">'+(isIon
-     ?'試験管Iの混合溶液に複数のイオン（A・B・C…）が入っているよ。操作すると結果表でA・B・Cそれぞれの変化が見えるよ。分離すると試験管II・III…が増えるよ。pHの数字は出ない。指示薬と試薬で判定してね。'
-     :'試験管Iの混合物（エーテル層）に複数の化合物（A・B・C…）が入っているよ。操作すると結果表でA・B・Cそれぞれの変化が見えるよ。分離すると試験管II・III…が増えるよ。')+'</p>'
-   +'<p class="cm-aliquot"><b>注意：</b>操作は、元の試験管（I・II・III…は十分な量があるものとして）から少量を取り出して反応させたものだよ。例えば塩酸を加えても、元の試験管全体が酸性になったりはしないよ。</p>';
+     ?'試験管Iの中身（A・B・C…）を、操作の結果から当てるよ。'
+     :'試験管I（エーテル層）の中身（A・B・C…）を当てるよ。')+'</p>'
+   +'<p class="cm-aliquot"><b>注意：</b>操作は少量を取り出して行う。元の試験管は変わらない。</p>';
   if(!isIon){
     h+='<div class="cm-seg" role="group" aria-label="難易度">'
       +'<button type="button" data-mode="org1" class="'+(setup.mode==='org1'?'on':'')+'">難易度1（有名なもの）</button>'
       +'<button type="button" data-mode="org2" class="'+(setup.mode==='org2'?'on':'')+'">難易度2（構造決定）</button></div>';
   }
   if(setup.mode!=='org2'){
-    h+='<section class="cm-sec"><h3 class="cm-sec-title"><span class="cm-step">STEP 1</span>候補（'+cand.length+'個オン）</h3>'
+    h+='<section class="cm-sec"><h3 class="cm-sec-title"><span class="cm-step">STEP 1</span>候補（'+cand.length+'個）</h3>'
       +'<div class="cm-presets"><span>おすすめ：</span>'
       +'<button type="button" class="cm-small" data-preset="freq">頻出だけ</button>'
       +'<button type="button" class="cm-small" data-preset="sep">分離の定番</button>'
@@ -14320,9 +14333,9 @@ function renderSetup(){
       +'<div class="cm-cands">'+pool().map(function(x){ return candChipHtml(x,setup.enabled[x.id]); }).join('')+'</div></section>';
   } else {
     h+='<section class="cm-sec"><h3 class="cm-sec-title"><span class="cm-step">STEP 1</span>候補</h3>'
-      +'<p class="cm-note">難易度2は候補を選べないよ。ベンゼン環が2つあるような化合物など全'+pool().length+'種からランダムに入る。A・B・C…には分子式だけ表示されるよ。</p></section>';
+      +'<p class="cm-note">候補は選べない。全'+pool().length+'種からランダム。分子式だけ表示。</p></section>';
   }
-  h+='<section class="cm-sec"><h3 class="cm-sec-title"><span class="cm-step">STEP 2</span>試験管Iに入っている個数</h3>'
+  h+='<section class="cm-sec"><h3 class="cm-sec-title"><span class="cm-step">STEP 2</span>中身の個数</h3>'
     +'<div class="cm-count">'
     +[1,2,3,4,5,6].map(function(n){return '<button type="button" class="cm-chip'+(setup.count===n?' on':'')+'" data-count="'+n+'">'+n+'個</button>';}).join('')
     +'</div></section>';
@@ -14379,15 +14392,14 @@ function ionResult(ion,op){
   var r=ion.r[op];
   if(!r) return {text:'変化なし',sol:ion.sol,ppt:null};
   var txt='';
-  if(r[0]) txt+=r[1]+'沈殿（'+r[2]+'）';
+  if(r[0]) txt+=r[1]+'沈殿';
   if(r[5]) txt+=(txt?'、':'')+'気体発生：'+r[5];
   if(!r[0]&&!r[5]) txt+='溶液は'+r[4];
   else if(r[4]&&r[4]!=='無色') txt+='、溶液は'+r[4];
-  if(r[6]) txt+='。'+r[6];
   return {text:txt,sol:[r[3],r[4]],ppt:r[0]?[r[0],r[1]]:null};
 }
 var BURN_TEXT={acetic:'青い炎で燃え、すすは少ない',benzoic:'すすの多い炎で燃える（芳香族）',phenol:'すすの多い炎で燃える（芳香族）',aniline:'すすの多い炎で燃える（芳香族）',ethanol:'淡青色の炎で燃え、すすは少ない',acetone:'淡青色〜黄色の炎で燃え、すすは少ない',acetaldehyde:'すすの少ない炎で燃える',ethylacetate:'すすの少ない炎で燃える',toluene:'すすの多い炎で燃える（芳香族）',benzene:'すすの多い炎で燃える（芳香族）',nitrobenzene:'すすの多い炎で燃える（芳香族）',glucose:'焦げて炭化する',salicylic:'すすの多い炎で燃える（芳香族）',cresol:'すすの多い炎で燃える（芳香族）',chlorobenzene:'すすの多い炎で燃える（芳香族）',hexane:'すすの少ない炎で燃える',methanol:'淡青色の炎で燃え、すすは少ない',formic:'青い炎で燃える',oxalic:'燃えずに分解しやすい',styrene:'すすの多い炎で燃える（芳香族）',biphenyl:'すすの多い炎で燃える（芳香族）',naphthalene:'すすの多い炎で燃える（芳香族）',benzophenone:'すすの多い炎で燃える（芳香族）',diphenylether:'すすの多い炎で燃える（芳香族）',phenylbenzoate:'すすの多い炎で燃える（芳香族）',methylsalicylate:'すすの多い炎で燃える（芳香族）',acetanilide:'すすの多い炎で燃える（芳香族）',nitrophenol:'すすの多い炎で燃える（芳香族）',phthalic:'すすの多い炎で燃える（芳香族）',terephthalic:'すすの多い炎で燃える（芳香族）',benzylalcohol:'すすの多い炎で燃える（芳香族）',benzaldehyde:'すすの多い炎で燃える（芳香族）',acetophenone:'すすの多い炎で燃える（芳香族）',cumene:'すすの多い炎で燃える（芳香族）',ethylbenzene:'すすの多い炎で燃える（芳香族）',oxylene:'すすの多い炎で燃える（芳香族）',diphenylamine:'すすの多い炎で燃える（芳香族）',naphthol1:'すすの多い炎で燃える（芳香族）',naphthol2:'すすの多い炎で燃える（芳香族）',anthracene:'すすの多い炎で燃える（芳香族）'};
-var HEAT_TEXT={phthalic:'白色の昇華物（無水フタル酸）が付く',terephthalic:'融けにくく、昇華物はほとんど出ない',benzoic:'昇華する',salicylic:'昇華しやすい',naphthalene:'昇華する',oxalic:'分解して気体が出る',glucose:'焦げる',acetanilide:'融ける'};
+var HEAT_TEXT={phthalic:'白色の昇華物が付く',terephthalic:'融けにくく、昇華物はほとんど出ない',benzoic:'昇華する',salicylic:'昇華しやすい',naphthalene:'昇華する',oxalic:'分解して気体が出る',glucose:'焦げる',acetanilide:'融ける'};
 function orgTestResult(o,op){
   var f=o.f, none={text:'変化なし'};
   switch(op){
@@ -14406,7 +14418,7 @@ function orgTestResult(o,op){
     case 'hydrolysis': return f.ester?{text:'加水分解が進む（エステル）'}:f.amide?{text:'加水分解が進む（アミド）'}:none;
     case 'burn': return {text:BURN_TEXT[o.id]||'燃えにくい'};
     case 'beilstein': return o.id==='chlorobenzene'?{text:'緑色の炎（塩素を含む）'}:{text:'緑色にはならない'};
-    case 'reduce': return o.id==='nitrobenzene'?{text:'アニリンができ、さらし粉で紫色に呈色'}:o.id==='nitrophenol'?{text:'アミノフェノールができ、呈色の様子が変わる'}:none;
+    case 'reduce': return o.id==='nitrobenzene'?{text:'還元生成物がさらし粉で紫色に呈色'}:o.id==='nitrophenol'?{text:'還元生成物の呈色の様子が変わる'}:none;
     case 'heat': return {text:HEAT_TEXT[o.id]||'大きな変化なし'};
   }
   return none;
@@ -14543,7 +14555,7 @@ function doOp(op,label,isSep){
     var nonempty=parts.filter(function(p){return p.entries.length;});
     if(nonempty.length===2){
       if(tube.sepDone[op]){
-        note='この分離はもうしてあるよ（試験管'+tube.sepDone[op].join('・')+'）';
+        note='この分離は済み（試験管'+tube.sepDone[op].join('・')+'）';
       }else{
         var labels=[];
         parts.forEach(function(p){
@@ -14554,10 +14566,10 @@ function doOp(op,label,isSep){
         });
         tube.sepDone[op]=labels;
         G.sel=G.tubes.length-2;
-        note='分離して試験管'+labels[0]+'（'+parts[0].kind+'）と試験管'+labels[1]+'（'+parts[1].kind+'）が増えたよ';
+        note='試験管'+labels[0]+'（'+parts[0].kind+'）と'+labels[1]+'（'+parts[1].kind+'）が増えたよ';
       }
     }else if(nonempty.length===1){
-      note='全部が'+nonempty[0].kind+'側だったので、新しい試験管は増えなかったよ';
+      note='全部'+nonempty[0].kind+'側。試験管は増えなかったよ';
     }
   }
   G.hintLevel=0;
@@ -14574,16 +14586,13 @@ function doOp(op,label,isSep){
   G.fxSeq=(G.fxSeq||0)+1;
   G.fx={seq:G.fxSeq,kind:kind,op:op,targetLabel:tube.label,newLabels:newLabels,rowIndex:G.log.length-1};
   /* 結果サマリー（同じ結果はまとめる） */
-  var groups=[];
+  var seenTexts=[];
   tube.entries.forEach(function(e){
     var t=cells[e.slot]?cells[e.slot].text:'';
-    var g=groups.filter(function(x){return x.text===t;})[0];
-    if(!g){g={text:t,slots:[]};groups.push(g);}
-    g.slots.push(slotLabel(e.slot));
+    if(t&&seenTexts.indexOf(t)<0) seenTexts.push(t);
   });
   G.lastResult={
-    text:'<b>試験管'+tube.label+'に「'+esc(label)+'」</b> → '
-      +groups.map(function(g){return '<b>'+g.slots.join('・')+'</b>：'+esc(g.text);}).join('／'),
+    text:'<b>試験管'+tube.label+'に「'+esc(label)+'」</b> → '+esc(seenTexts.join('／')),
     note:note};
   if(kind==='sep') cmVibrate([45,55,45,55,90]);
   else if(kind==='gas') cmVibrate([35,45,35,45,35]);
@@ -14595,10 +14604,7 @@ function fxBubbles(settle){
   return '<span class="cm-fx-bubbles'+(settle?' cm-fx-settle':'')+'" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>';
 }
 function tubeVisual(tube){
-  var slots='<div class="cm-slot-row">'+tube.entries.map(function(e){
-    return '<span class="cm-slot-chip">'+slotLabel(e.slot)
-      +(G.mode==='org2'?'<small>'+formulaHtml(byId(e.id).formula)+'</small>':'')+'</span>';
-  }).join('')+'</div>';
+  var slots=''; /* 中身のラベルは出さない（答え漏れ防止）。見た目だけ表示 */
   if(G.mode==='ion'){
     if(tube.phase==='ppt'){
       var cols=uniq(tube.entries.map(function(e){return e.color;}));
@@ -14755,16 +14761,15 @@ function hintText(level){
   if(!G) return '';
   var unchecked=hintUncheckedSlots();
   if(!unchecked.length)
-    return 'A〜'+slotLabel(G.contents.length-1)+'全部、文字メモが1つずつに絞れているよ。結果表と見比べて、解答欄から採点してみてね。';
+    return '全部絞れているよ。解答欄から採点してみてね。';
   var c=hintChoice();
   if(!c) return '';
   var slots=unchecked.map(slotLabel).join('・');
   if(level===1){
-    return 'まだ文字が決まっていない <b>'+slots+'</b> について、残り候補'+c.remaining.length+'種を判別できる手順だよ。'
-      +'試験管'+c.tube.label+'で「'+esc(c.group)+'」の操作'+(c.isPartition?'（分離もできるよ）':'')+'を見てみて。';
+    return '未決定の <b>'+slots+'</b> 用。残り候補'+c.remaining.length+'種を判別できるよ。試験管'+c.tube.label+'の「'+esc(c.group)+'」を見てみて。';
   }
   if(level===2){
-    return '試験管'+c.tube.label+'から少量取って <b>「'+esc(c.label)+'」</b> を入れてみて。結果表の'+slots+'の列を見てね。';
+    return '試験管'+c.tube.label+'に <b>「'+esc(c.label)+'」</b> を入れてみて。';
   }
   var parts=c.cats.map(function(cat){
     var names=c.map[cat].map(function(id){
@@ -14772,8 +14777,7 @@ function hintText(level){
     });
     return '<b>'+esc(hintCatLabel(cat))+'</b>＝'+esc(names.join('・'));
   });
-  return '残り候補はこう分かれるよ。'+parts.join('／')+'。'
-    +'結果表で'+slots+'がどちらになったか見て、候補にメモを付けてね（入っているとは限らない候補も含んでいるよ）。';
+  return '残り候補の分かれ方：'+parts.join('／')+'。結果表と見比べてメモしてね。';
 }
 function hintHtml(){
   if(!G||!G.hintLevel||G.graded) return '';
@@ -14781,7 +14785,7 @@ function hintHtml(){
     +'<span class="cm-hint-title">ヒント</span>'
     +'<span class="cm-hint-level">'+G.hintLevel+' / 3</span></div>'
     +'<p class="cm-hint-text">'+hintText(G.hintLevel)+'</p>'
-    +(G.hintLevel<3?'<p class="cm-hint-more">もう一度「ヒント」を押すと、もっと具体的になるよ。</p>':'')
+    +(G.hintLevel<3?'<p class="cm-hint-more">もう一度押すと具体的に。</p>':'')
     +'</div>';
 }
 function renderGame(){
@@ -14807,19 +14811,18 @@ function renderGame(){
   var curGroup=groups.filter(function(g){return g[0]===G.opTab;})[0];
   var tube=G.tubes[G.sel];
   var h='<div class="cm-cand-box"><div class="cm-cand-box-head"><span class="cm-cand-box-title">候補とメモ</span>'
-   +'<span class="cm-cand-box-count">この中から'+G.contents.length+'種（'+slotNames+'）</span></div>'
-   +'<p class="cm-memo-note">候補を押すたびにメモが変わるよ。✓・文字（'+slotNames+'）・❌は、どれも何個でも付けられるよ（同じ文字を複数の候補に付けてOK）。</p>'
+   +'<span class="cm-cand-box-count">この中から'+G.contents.length+'種</span></div>'
    +'<div class="cm-memo-legend" aria-label="メモの凡例">'
    +'<span class="lg"><span class="lg-badge lg-check">✓</span>含んでそう</span>'
    +'<span class="lg"><span class="lg-badge lg-slot">A</span>'+slotNames+' のどれか</span>'
    +'<span class="lg"><span class="lg-badge lg-x">✕</span>含んでない</span>'
-   +'<span class="lg">押す順：✓ → '+slotNames+' → ✕ → 解除</span></div>'
+   +'<span class="lg">押す順：✓→'+slotNames+'→✕→解除</span></div>'
    +'<div class="cm-cand-grid">'+candItems+'</div></div>'
-   +'<p class="cm-aliquot"><b>注意：</b>操作は、元の試験管（I・II・III…は十分な量があるものとして）から少量を取り出して反応させたものだよ。例えば塩酸を加えても、元の試験管全体が酸性になったりはしないよ。分離操作で分かれた分は、新しい試験管として増えるよ。</p>'
-   +'<section class="cm-sec"><h3 class="cm-sec-title"><span class="cm-step">試験管</span>試験管を選んで操作する</h3>'
+   +'<p class="cm-aliquot"><b>注意：</b>操作は少量を取り出して行う。元の試験管は変わらない。分離すると試験管が増える。</p>'
+   +'<section class="cm-sec"><h3 class="cm-sec-title"><span class="cm-step">試験管</span>選んで操作</h3>'
    +'<div class="cm-tubes">'+G.tubes.map(tubeHtml).join('')+'</div>'+hintHtml()+'</section>';
   h+='<section class="cm-sec"><h3 class="cm-sec-title"><span class="cm-step">操作</span>'
-    +'試験管'+tube.label+'（'+esc(tube.kind)+'）に操作する</h3>'
+    +'試験管'+tube.label+'（'+esc(tube.kind)+'）</h3>'
     +'<div class="cm-seg" role="group" aria-label="操作の種類">'
     +groups.map(function(g){return '<button type="button" data-optab="'+g[0]+'" class="'+(G.opTab===g[0]?'on':'')+'">'+g[1]+'</button>';}).join('')
     +'</div><div class="cm-ops">'
@@ -14829,10 +14832,10 @@ function renderGame(){
     +(G.lastResult?'<div class="cm-fx-banner'+(G.fx?' cm-fx-anim':'')+'" role="status">'+G.lastResult.text
       +(G.lastResult.note?'<span class="cm-fx-note">'+esc(G.lastResult.note)+'</span>':'')+'</div>':'')
     +'</section>';
-  h+='<section class="cm-sec"><h3 class="cm-sec-title"><span class="cm-step">結果表</span>操作ごとの'+slotNames+'の変化</h3>'
+  h+='<section class="cm-sec"><h3 class="cm-sec-title"><span class="cm-step">結果表</span>'+slotNames+'の変化</h3>'
     +'<div class="cm-table-wrap" id="cmTableWrap"><table class="cm-table" style="min-width:max(100%,'+(132+G.contents.length*80)+'px)"><thead><tr><th>作業</th><th>試験管</th>'
     +G.contents.map(function(_,i){return '<th>'+slotLabel(i)+'</th>';}).join('')+'</tr></thead><tbody>';
-  if(!G.log.length) h+='<tr><td colspan="'+(2+G.contents.length)+'">まだ操作していないよ。試験管Iに試薬を加えてみよう</td></tr>';
+  if(!G.log.length) h+='<tr><td colspan="'+(2+G.contents.length)+'">まだ操作なし。試験管Iに試薬を入れてみよう</td></tr>';
   G.log.forEach(function(row,ri){
     var latest=(ri===G.log.length-1);
     h+='<tr'+(latest?' class="cm-row-latest"':'')+'><td>'+esc(row.op)+(row.note?'<div class="cm-log-note">'+esc(row.note)+'</div>':'')+'</td>'
@@ -14846,7 +14849,7 @@ function renderGame(){
         }).join('')+'</tr>';
   });
   h+='</tbody></table></div>'
-    +(G.log.length>3?'<p class="cm-table-scroll-hint">表の中を上下・左右にスクロールできるよ。見出しと「作業」の列は固定だよ。最新行は色付きだよ。</p>':'')
+    +(G.log.length>3?'<p class="cm-table-scroll-hint">表はスクロールできるよ。</p>':'')
     +'</section>';
   h+='<div class="cm-actionbar">'
    +'<button type="button" class="cm-small" id="cmUndo"'+((G.history.length&&!G.graded)?'':' disabled')+'>戻す</button>'
@@ -14858,7 +14861,7 @@ function renderGame(){
   h+='<aside class="cm-drawer" id="cmDrawer" aria-label="解答欄">'
     +'<div class="cm-drawer-head"><h3 class="cm-h">解答欄</h3>'
     +'<button type="button" class="cm-drawer-close" id="cmDrawerClose" aria-label="解答欄を閉じる">✕ 閉じる</button></div>'
-    +'<p class="cm-note">'+slotNames+'それぞれが何か選んでね。同じ物質は2回選べないよ。</p>'
+    +'<p class="cm-note">'+slotNames+'それぞれ選んでね。</p>'
     +G.contents.map(function(_,idx){
       var opts='<option value="">選んでね</option>'+G.pool.map(function(id){
         var dis=used[id]&&used[id]!==String(idx);
@@ -14918,7 +14921,7 @@ function grade(){
   var blank=G.contents.filter(function(_,idx){return !G.answers[idx];});
   if(blank.length&&!G.gradeWarned){
     G.gradeWarned=true;
-    $('cmGradeMsg').innerHTML='<p class="cm-note">未選択の欄があるよ。このまま採点するなら、もう一度「採点する」を押してね。</p>';
+    $('cmGradeMsg').innerHTML='<p class="cm-note">未選択があるよ。もう一度押すと採点する。</p>';
     return;
   }
   var correct=0;
@@ -14926,7 +14929,7 @@ function grade(){
   G.graded=true; G.showAnswer=false;
   cmVibrate(correct===G.contents.length?[60,60,60,60,140]:[40,60,40]);
   renderGame(); $('cmDrawer').classList.add('open');
-  $('cmGradeMsg').innerHTML='<p class="cm-note">'+correct+' / '+G.contents.length+' 正解'+(correct===G.contents.length?'！全部見つけた！':'。間違えたのは、答えを見るか、見ずに直すか選んでね。')+'</p>';
+  $('cmGradeMsg').innerHTML='<p class="cm-note">'+correct+' / '+G.contents.length+' 正解'+(correct===G.contents.length?'！全部見つけた！':'。答えを見るか、見ずに直すか選んでね。')+'</p>';
   if(!G.posted){
     G.posted=true;
     try{ if(typeof Act!=='undefined'&&Act.post)Act.post('chemmix',G.contents.length,correct,'中身当てゲーム'); }catch(e){}
