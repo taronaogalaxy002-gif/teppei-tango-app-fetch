@@ -2560,6 +2560,75 @@ button.cm-cand-item.marked .cm-memo-badge{background:var(--accent);border-color:
 .cm-log-note{font-size:.8rem;font-weight:700;color:var(--accent);line-height:1.5;margin-top:3px;}
 @media (max-width:380px){.cm-cand-item .cm-cand-main{font-size:.88rem;}.cm-tubes{gap:6px;}}
 
+/* ===== 中身当て メモ拡張・操作感・結果表 ===== */
+.cm-memo-legend{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:.76rem;color:var(--text-sub);line-height:1.5;margin:0 0 8px;}
+.cm-memo-legend .lg{display:inline-flex;align-items:center;gap:4px;font-weight:700;}
+.cm-memo-legend .lg-badge{width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:900;color:#fff;flex:none;}
+.cm-memo-legend .lg-check{background:#1a9e54;}
+.cm-memo-legend .lg-slot{background:var(--accent);}
+.cm-memo-legend .lg-x{background:#d92323;}
+button.cm-cand-item.memo-check{border-color:#1a9e54;background:color-mix(in srgb,#1a9e54 13%,var(--bg-elevated));box-shadow:inset 0 0 0 1px #1a9e54;}
+button.cm-cand-item.memo-check .cm-memo-badge{background:#1a9e54;border-color:#1a9e54;color:#fff;}
+button.cm-cand-item.memo-x{opacity:.55;border-color:color-mix(in srgb,#d92323 55%,var(--border));background:color-mix(in srgb,#d92323 6%,var(--bg-elevated));}
+button.cm-cand-item.memo-x .cm-cand-main{text-decoration:line-through;text-decoration-thickness:1.5px;}
+button.cm-cand-item.memo-x .cm-memo-badge{background:#d92323;border-color:#d92323;color:#fff;}
+@keyframes cmBadgePop{0%{transform:scale(.4);}55%{transform:scale(1.45);}100%{transform:scale(1);}}
+@keyframes cmCandPulse{0%{transform:scale(.94);}55%{transform:scale(1.045);}100%{transform:scale(1);}}
+button.cm-cand-item.cm-memo-pop{animation:cmCandPulse .32s ease;}
+button.cm-cand-item.cm-memo-pop .cm-memo-badge{animation:cmBadgePop .32s ease;}
+@keyframes cmTubeShake{0%,100%{transform:translateX(0) rotate(0);}20%{transform:translateX(-3px) rotate(-1.2deg);}40%{transform:translateX(3px) rotate(1.2deg);}60%{transform:translateX(-2px) rotate(-.8deg);}80%{transform:translateX(2px) rotate(.8deg);}}
+@keyframes cmTubePop{0%{transform:scale(.72) translateY(14px);opacity:0;}60%{transform:scale(1.06) translateY(-3px);opacity:1;}100%{transform:scale(1) translateY(0);opacity:1;}}
+@keyframes cmRingPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 65%,transparent);}100%{box-shadow:0 0 0 14px transparent;}}
+.cm-tube.cm-fx-target{animation:cmTubeShake .5s ease,cmRingPulse .8s ease;border-color:var(--accent);}
+.cm-tube.cm-fx-new{animation:cmTubePop .55s cubic-bezier(.2,1.4,.4,1),cmRingPulse .9s ease .1s;border-color:var(--accent);}
+.cm-liquid{position:relative;overflow:hidden;}
+.cm-fx-bubbles{position:absolute;inset:0;pointer-events:none;}
+.cm-fx-bubbles i{position:absolute;bottom:2px;width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.85);border:1px solid rgba(0,0,0,.14);opacity:0;animation:cmBubbleRise .95s ease-in forwards;}
+.cm-fx-bubbles i:nth-child(1){left:14%;animation-delay:0s;}
+.cm-fx-bubbles i:nth-child(2){left:30%;width:5px;height:5px;animation-delay:.14s;}
+.cm-fx-bubbles i:nth-child(3){left:47%;width:9px;height:9px;animation-delay:.05s;}
+.cm-fx-bubbles i:nth-child(4){left:62%;width:5px;height:5px;animation-delay:.24s;}
+.cm-fx-bubbles i:nth-child(5){left:76%;animation-delay:.1s;}
+.cm-fx-bubbles i:nth-child(6){left:87%;width:5px;height:5px;animation-delay:.32s;}
+@keyframes cmBubbleRise{0%{transform:translateY(0) scale(.6);opacity:0;}25%{opacity:.95;}100%{transform:translateY(-40px) scale(1.15);opacity:0;}}
+.cm-fx-settle i{top:2px;bottom:auto;background:rgba(255,255,255,.95);animation-name:cmSettle;}
+@keyframes cmSettle{0%{transform:translateY(0) scale(.7);opacity:0;}25%{opacity:1;}100%{transform:translateY(30px) scale(1);opacity:.25;}}
+@keyframes cmBannerIn{0%{transform:translateY(10px) scale(.97);opacity:0;}60%{transform:translateY(-2px) scale(1.01);opacity:1;}100%{transform:translateY(0) scale(1);opacity:1;}}
+.cm-fx-banner{border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 11%,var(--bg-elevated));border-radius:12px;padding:11px 13px;margin:12px 0 0;font-size:.94rem;line-height:1.6;overflow-wrap:anywhere;}
+.cm-fx-banner.cm-fx-anim{animation:cmBannerIn .45s cubic-bezier(.2,1.3,.4,1);}
+.cm-fx-banner b{font-weight:900;}
+.cm-fx-banner .cm-fx-note{display:block;font-size:.84rem;font-weight:800;color:var(--accent);margin-top:2px;}
+.cm-op.cm-op-done{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--bg-elevated));font-weight:800;}
+.cm-table-wrap{overflow:auto;max-width:100%;max-height:min(46dvh,360px);border:1.5px solid var(--border);border-radius:12px;background:var(--bg-elevated);-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-gutter:stable;}
+.cm-table{border-collapse:separate;border-spacing:0;font-size:.86rem;width:100%;table-layout:fixed;}
+.cm-table thead th:first-child{width:6.4em;}
+.cm-table thead th:nth-child(2){width:3.4em;}
+.cm-table th,.cm-table td{border:0;border-bottom:1px solid var(--border);border-right:1px solid var(--border);padding:8px 8px;vertical-align:top;overflow-wrap:anywhere;line-height:1.5;}
+.cm-table th:last-child,.cm-table td:last-child{border-right:0;}
+.cm-table tbody tr:last-child td{border-bottom:0;}
+.cm-table thead th{position:sticky;top:0;z-index:3;background:var(--bg-elevated);box-shadow:0 1.5px 0 var(--border);font-size:.92rem;padding:10px;}
+.cm-table td:first-child,.cm-table th:first-child{position:sticky;left:0;z-index:2;background:var(--bg-elevated);box-shadow:1.5px 0 0 var(--border);min-width:5.9em;max-width:7.6em;}
+.cm-table thead th:first-child{z-index:4;}
+.cm-table td.cm-cell-tube{font-size:.95rem;min-width:3.2em;}
+.cm-table td.cm-cell-slot{min-width:5.7em;max-width:11em;}
+.cm-table tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--text-main) 4%,var(--bg-elevated));}
+.cm-table tbody tr:nth-child(even) td:first-child{background:color-mix(in srgb,var(--text-main) 4%,var(--bg-elevated));}
+.cm-table tbody tr.cm-row-latest td{background:color-mix(in srgb,var(--accent) 13%,var(--bg-elevated));}
+.cm-table tbody tr.cm-row-latest td:first-child{background:color-mix(in srgb,var(--accent) 13%,var(--bg-elevated));}
+@keyframes cmCellFlash{0%{background:color-mix(in srgb,var(--accent) 45%,var(--bg-elevated));transform:scale(1.03);}100%{background:color-mix(in srgb,var(--accent) 13%,var(--bg-elevated));transform:scale(1);}}
+.cm-table td.cm-fx-cell{animation:cmCellFlash .8s ease both;}
+.cm-table-scroll-hint{font-size:.76rem;color:var(--text-sub);margin:5px 2px 0;line-height:1.5;}
+.cm-tube{cursor:pointer;}
+.cm-tube-main{display:block;width:100%;border:0;background:none;color:inherit;cursor:pointer;padding:2px 0;font:inherit;text-align:center;}
+.cm-tube-main:active{transform:scale(.97);}
+.cm-tube-sel-badge{display:none;margin:5px auto 0;width:fit-content;background:var(--accent);color:#fff;border-radius:999px;padding:2px 10px;font-size:.72rem;font-weight:900;line-height:1.4;}
+.cm-tube.sel .cm-tube-sel-badge{display:block;}
+.cm-tube.sel{border-color:var(--accent);box-shadow:0 0 0 2.5px color-mix(in srgb,var(--accent) 45%,transparent);}
+@media (prefers-reduced-motion:reduce){
+  .cm-tube.cm-fx-target,.cm-tube.cm-fx-new,.cm-fx-banner.cm-fx-anim,button.cm-cand-item.cm-memo-pop,
+  button.cm-cand-item.cm-memo-pop .cm-memo-badge,.cm-table td.cm-fx-cell,.cm-fx-bubbles i{animation:none !important;}
+}
+
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -6272,7 +6341,7 @@ window.__appVersion = { version: APP_VERSION, compare: compareVersion, check: ch
 /* 更新履歴: バージョンごと（見出しに更新日）＋簡潔な箇条書きで書くこと。
    新しい版は先頭に {version:'x.y.z', date:'YYYY-MM-DD', items:[...]} を足す。 */
 const UPDATES = [
-  {version:"4.0.0", date:"2027-01-02", items:["中身当てゲームは、試験管Iの中に複数のイオン／化合物（A・B・C…）が入っていて、操作すると結果表でA・B・Cそれぞれの変化が見える形にしました。分離すると試験管II・III…が増えます。候補一覧のメモ（押すたびA→B→C→解除、同じ文字は1つだけ）と、残り候補を判別するヒントも付けました。「中身当て（無機）」と「中身当て（有機）」の2つに分かれています。判別できない組み合わせや候補不足のときは開始前に警告が出ます。戻す／進める（undo／redo）も付けました。", "更新履歴は、タイトル画面のバージョン表示（v4.0.0）を押すと見られるようになりました。もとの更新履歴の場所は「テーマ・文字」ボタンになり、テーマと文字の大きさはここで変えられます（今までの設定はそのまま引き継がれます）。", "テーマのデフォルトをTargetにしました。スマホのナイト／デイモードに合わせる設定（デフォルトは合わせる）で、ナイトのときは鉄壁テーマで表示されます。"]},
+  {version:"4.0.0", date:"2027-01-02", items:["中身当てゲームは、試験管Iの中に複数のイオン／化合物（A・B・C…）が入っていて、操作すると結果表でA・B・Cそれぞれの変化が見える形にしました。分離すると試験管II・III…が増えます。候補一覧のメモ（押すたび✓含んでそう→A→B→C→❌含んでない→解除、どれも何個でも付けられる）と、残り候補を判別するヒントも付けました。操作するとアニメーションと振動で結果が分かり、結果表は領域内スクロール＋見出し固定で見やすくしました。「中身当て（無機）」と「中身当て（有機）」の2つに分かれています。判別できない組み合わせや候補不足のときは開始前に警告が出ます。戻す／進める（undo／redo）も付けました。", "更新履歴は、タイトル画面のバージョン表示（v4.0.0）を押すと見られるようになりました。もとの更新履歴の場所は「テーマ・文字」ボタンになり、テーマと文字の大きさはここで変えられます（今までの設定はそのまま引き継がれます）。", "テーマのデフォルトをTargetにしました。スマホのナイト／デイモードに合わせる設定（デフォルトは合わせる）で、ナイトのときは鉄壁テーマで表示されます。"]},
   {version:"3.17.0", date:"2027-01-02", items:["数学・理科タブに「化学語呂合わせ集」（40項目）と「物理公式集」（45項目）を追加しました。", "新しいゲーム「中身当てゲーム」を追加しました。無機（金属イオン）と有機（難易度2つ）で、試薬操作の結果からA〜Fの中身を当てます。有機はジエチルエーテル層／水層の分離マッピング付き、解答はドロワーからプルダウンで選べます。"]},
   {version:"3.16.0", date:"2026-12-31", items:["英語・その他タブに新しい本「語源・語幹」（全126項目）を追加しました。表は anim- のような語根、裏は「魂・生命」のような意味と、由来・代表単語（日本語訳付き）・覚え方が見られます。未知語を語根から推測する力をつけるための本です。"]},
   {version:"3.15.1", date:"2026-12-30", items:["UI部品帳に小ジャンル「グラフィック表現」19語を追加しました（HDRI、PBRマテリアル、ノーマルマップ、アンビエントオクルージョン、ブルーム、ゲルストナー波、フレネル反射、コースティクスなど、全74語）。"]},
@@ -14359,14 +14428,15 @@ function startGame(){
      tubes:[{label:'I',num:1,kind:isIon?'混合溶液':'混合物（エーテル層）',phase:isIon?'sol':'ether',
        entries:picked.map(function(x,i){return {slot:i,id:x.id,compound:''};}),origin:'最初の試験管',sepDone:{}}],
      sel:0,nextTube:2,opTab:(isIon?'acid':'sep'),log:[],history:[],future:[],memo:{},
-     answers:{},graded:false,showAnswer:false,posted:false,gradeWarned:false,hintLevel:0};
+     answers:{},graded:false,showAnswer:false,posted:false,gradeWarned:false,hintLevel:0,fx:null,fxSeq:0,memoFx:null,lastResult:null};
   renderGame();
 }
 function snapState(){ return JSON.stringify({tubes:G.tubes,log:G.log,sel:G.sel,nextTube:G.nextTube}); }
 function restoreState(json){ var s=JSON.parse(json); G.tubes=s.tubes; G.log=s.log; G.sel=s.sel; G.nextTube=s.nextTube; }
 function snapshot(){ G.history.push(snapState()); if(G.history.length>50)G.history.shift(); G.future=[]; }
-function undo(){ if(!G||G.graded||!G.history.length)return; G.future.push(snapState()); restoreState(G.history.pop()); G.hintLevel=0; renderGame(); }
-function redo(){ if(!G||G.graded||!G.future.length)return; G.history.push(snapState()); restoreState(G.future.pop()); G.hintLevel=0; renderGame(); }
+function cmVibrate(p){ try{ if(navigator&&navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+function undo(){ if(!G||G.graded||!G.history.length)return; G.future.push(snapState()); restoreState(G.history.pop()); G.hintLevel=0; G.fx=null; G.lastResult={text:'<b>1つ戻したよ</b>（戻す）',note:''}; cmVibrate(18); renderGame(); }
+function redo(){ if(!G||G.graded||!G.future.length)return; G.history.push(snapState()); restoreState(G.future.pop()); G.hintLevel=0; G.fx=null; G.lastResult={text:'<b>1つ進めたよ</b>（進める）',note:''}; cmVibrate(18); renderGame(); }
 function uniq(a){ var o=[]; a.forEach(function(x){ if(x&&o.indexOf(x)<0)o.push(x); }); return o; }
 var ION_SEP={hcl:1,h2so4:1,naoh:1,naohx:1,nh3:1,nh3x:1,h2sa:1,h2sb:1,carb:1,chrom:1,ki:1,ferro:1,oxal:1,phos:1,dmg:1};
 var DISSOLVE_OPS={naohx:1,nh3x:1,hcl:1,hno3:1,hotwater:1};
@@ -14492,7 +14562,37 @@ function doOp(op,label,isSep){
   }
   G.hintLevel=0;
   G.log.push({op:label,opKey:op,target:tube.label,cells:cells,note:note});
+  /* 操作した感：結果の種類を判定してアニメーション＋振動 */
+  var newLabels=(tube.sepDone&&tube.sepDone[op]&&note.indexOf('増えた')>=0)?tube.sepDone[op].slice():[];
+  var cellTexts=cells.filter(Boolean).map(function(c){return c.text;});
+  var joined=cellTexts.join(' ');
+  var kind='none';
+  if(newLabels.length) kind='sep';
+  else if(/気体|泡が発生/.test(joined)) kind='gas';
+  else if(/沈殿|析出|呈色|脱色|赤変|青変|炎色|銀鏡|溶けた|移った|戻った/.test(joined)) kind='change';
+  else if(cellTexts.some(function(t){return t!=='変化なし'&&t.indexOf('変化なし（')!==0;})) kind='change';
+  G.fxSeq=(G.fxSeq||0)+1;
+  G.fx={seq:G.fxSeq,kind:kind,op:op,targetLabel:tube.label,newLabels:newLabels,rowIndex:G.log.length-1};
+  /* 結果サマリー（同じ結果はまとめる） */
+  var groups=[];
+  tube.entries.forEach(function(e){
+    var t=cells[e.slot]?cells[e.slot].text:'';
+    var g=groups.filter(function(x){return x.text===t;})[0];
+    if(!g){g={text:t,slots:[]};groups.push(g);}
+    g.slots.push(slotLabel(e.slot));
+  });
+  G.lastResult={
+    text:'<b>試験管'+tube.label+'に「'+esc(label)+'」</b> → '
+      +groups.map(function(g){return '<b>'+g.slots.join('・')+'</b>：'+esc(g.text);}).join('／'),
+    note:note};
+  if(kind==='sep') cmVibrate([45,55,45,55,90]);
+  else if(kind==='gas') cmVibrate([35,45,35,45,35]);
+  else if(kind==='change') cmVibrate([35,45,55]);
+  else cmVibrate(22);
   renderGame();
+}
+function fxBubbles(settle){
+  return '<span class="cm-fx-bubbles'+(settle?' cm-fx-settle':'')+'" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>';
 }
 function tubeVisual(tube){
   var slots='<div class="cm-slot-row">'+tube.entries.map(function(e){
@@ -14503,36 +14603,63 @@ function tubeVisual(tube){
     if(tube.phase==='ppt'){
       var cols=uniq(tube.entries.map(function(e){return e.color;}));
       var hex=tube.entries.length&&tube.entries[0].hex?tube.entries[0].hex:'#e8e4d8';
-      return slots+'<div class="cm-liquid cm-ppt-visual" style="background:'+hex+'"></div><div class="cm-tube-sol">'+esc(cols.join('・')||'沈殿')+'の沈殿</div>';
+      var fxP=G.fx&&(G.fx.targetLabel===tube.label||G.fx.newLabels.indexOf(tube.label)>=0);
+      return slots+'<div class="cm-liquid cm-ppt-visual" style="background:'+hex+'">'+(fxP?fxBubbles(true):'')+'</div><div class="cm-tube-sol">'+esc(cols.join('・')||'沈殿')+'の沈殿</div>';
     }
     var solCols=uniq(tube.entries.map(function(e){return byId(e.id).sol[1];}).filter(function(c){return c!=='無色';}));
     var solHex='#eef4f8';
     for(var i=0;i<tube.entries.length;i++){ if(byId(tube.entries[i].id).sol[1]!=='無色'){solHex=byId(tube.entries[i].id).sol[0];break;} }
-    return slots+'<div class="cm-liquid" style="background:'+solHex+'"></div><div class="cm-tube-sol">'+esc(solCols.length?solCols.join('・')+'の溶液':'無色の溶液')+'</div>';
+    var fxS=G.fx&&(G.fx.targetLabel===tube.label||G.fx.newLabels.indexOf(tube.label)>=0);
+    return slots+'<div class="cm-liquid" style="background:'+solHex+'">'+(fxS?fxBubbles(false):'')+'</div><div class="cm-tube-sol">'+esc(solCols.length?solCols.join('・')+'の溶液':'無色の溶液')+'</div>';
   }
   var inEther=tube.phase==='ether';
   return slots+'<div class="cm-layer'+(inEther?' has':'')+'">エーテル層'+(inEther?' ●':'')+'</div>'
        +'<div class="cm-layer water'+(!inEther?' has':'')+'">水層'+(!inEther?' ●':'')+'</div>';
 }
 function tubeHtml(tube,i){
-  return '<div class="cm-tube'+(G.sel===i?' sel':'')+'">'
-    +'<button type="button" class="cm-tube-main" data-tube="'+i+'" aria-pressed="'+(G.sel===i)+'">'
-    +'<span class="cm-tube-label">試験管 '+tube.label+'</span><span class="cm-frac-kind">'+esc(tube.kind)+'</span></button>'
+  var fxCls='';
+  if(G.fx){
+    if(G.fx.newLabels.indexOf(tube.label)>=0) fxCls=' cm-fx-new';
+    else if(G.fx.targetLabel===tube.label) fxCls=' cm-fx-target';
+  }
+  return '<div class="cm-tube'+(G.sel===i?' sel':'')+fxCls+'">'
+    +'<button type="button" class="cm-tube-main" data-tube="'+i+'" aria-pressed="'+(G.sel===i)+'" aria-label="試験管'+tube.label+'（'+esc(tube.kind)+'）を選択">'
+    +'<span class="cm-tube-label">試験管 '+tube.label+'</span><span class="cm-frac-kind">'+esc(tube.kind)+'</span>'
     +tubeVisual(tube)
-    +'<div class="cm-frac-origin">'+esc(tube.origin)+'</div></div>';
+    +'<span class="cm-tube-sel-badge">選択中</span>'
+    +'<span class="cm-frac-origin" style="display:block">'+esc(tube.origin)+'</span></button></div>';
 }
-/* メモ：候補を押すたび A→B→C…→解除。同じ文字は1つだけ（排他） */
+/* メモ：候補を押すたび ✓含んでそう → A→B→C… → ❌含んでない → 解除。
+   ✓・文字（A・B・C…）・❌は、どれも何個でも付けられる（同じ文字を複数候補に付けてOK）。
+   G.memo[id] は 'check' / スロット番号(0..) / 'x' のどれか。 */
 function cycleMemo(id){
   if(!G||G.graded) return;
-  var cur=(id in G.memo)?G.memo[id]:-1;
-  var next=cur+1;
+  var cur=(id in G.memo)?G.memo[id]:null;
   delete G.memo[id];
-  if(next<G.contents.length){
-    Object.keys(G.memo).forEach(function(k){ if(G.memo[k]===next) delete G.memo[k]; });
-    G.memo[id]=next;
+  if(cur===null){
+    G.memo[id]='check';
+  }else if(cur==='check'){
+    G.memo[id]=0;
+  }else if(typeof cur==='number'&&cur+1<G.contents.length){
+    G.memo[id]=cur+1;
+  }else if(typeof cur==='number'){
+    G.memo[id]='x';
   }
+  /* cur==='x' のときは解除（何も付けない） */
+  G.memoFx=id;
   G.hintLevel=0;
+  cmVibrate(12);
   renderGame();
+}
+function memoBadgeText(v){
+  if(v==='check') return '✓';
+  if(v==='x') return '✕';
+  return slotLabel(v);
+}
+function memoAriaText(v){
+  if(v==='check') return 'メモ✓（含んでそう）';
+  if(v==='x') return 'メモ❌（含んでない）';
+  return 'メモ'+slotLabel(v);
 }
 function memoLabelOf(slot){
   var found=null;
@@ -14548,14 +14675,30 @@ var HINT_ORDER={
   ion:['hcl','h2sa','nh3x','naohx','h2sb','h2so4','carb','naoh','nh3','chrom','ki','oxal','phos','dmg','ferro','ferri','kscn','naohheat','flame','hno3','hotwater','litmus','indicator'],
   org:['sep_nahco3','sep_naoh','sep_hcl','sep_water','fecl3','nahco3','tollens','fehling','iodo','br2','dnp','bleach','na','kmno4','hydrolysis','litmus','burn','beilstein','reduce','heat','kmno4heat']
 };
+function hintDecidedSlots(){
+  /* 文字メモがちょうど1個だけ付いているスロットは「決まった」とみなす。
+     同じ文字が複数候補に付いている場合は、まだ決まっていない。 */
+  var counts={},out=[];
+  Object.keys(G.memo).forEach(function(k){
+    if(typeof G.memo[k]==='number') counts[G.memo[k]]=(counts[G.memo[k]]||0)+1;
+  });
+  for(var i=0;i<G.contents.length;i++) if(counts[i]===1) out.push(i);
+  return out;
+}
 function hintRemaining(){
-  var checked={};
-  Object.keys(G.memo).forEach(function(k){checked[k]=1;});
-  return G.pool.filter(function(id){return !checked[id];});
+  /* 残り候補＝❌（含んでない）と、決まった文字の候補を除いたもの。
+     ✓や、複数候補に付いた文字の候補はまだ残す。 */
+  var decided=hintDecidedSlots();
+  return G.pool.filter(function(id){
+    var v=G.memo[id];
+    if(v==='x') return false;
+    if(typeof v==='number'&&decided.indexOf(v)>=0) return false;
+    return true;
+  });
 }
 function hintUncheckedSlots(){
-  var out=[];
-  for(var i=0;i<G.contents.length;i++) if(!memoLabelOf(i)) out.push(i);
+  var decided=hintDecidedSlots(),out=[];
+  for(var i=0;i<G.contents.length;i++) if(decided.indexOf(i)<0) out.push(i);
   return out;
 }
 function hintOutcomeCand(id,op,isSep,tube){
@@ -14612,12 +14755,12 @@ function hintText(level){
   if(!G) return '';
   var unchecked=hintUncheckedSlots();
   if(!unchecked.length)
-    return 'A〜'+slotLabel(G.contents.length-1)+'全部にメモが付いているよ。結果表と見比べて、解答欄から採点してみてね。';
+    return 'A〜'+slotLabel(G.contents.length-1)+'全部、文字メモが1つずつに絞れているよ。結果表と見比べて、解答欄から採点してみてね。';
   var c=hintChoice();
   if(!c) return '';
   var slots=unchecked.map(slotLabel).join('・');
   if(level===1){
-    return 'まだチェックが付いていない <b>'+slots+'</b> について、残り候補'+c.remaining.length+'種を判別できる手順だよ。'
+    return 'まだ文字が決まっていない <b>'+slots+'</b> について、残り候補'+c.remaining.length+'種を判別できる手順だよ。'
       +'試験管'+c.tube.label+'で「'+esc(c.group)+'」の操作'+(c.isPartition?'（分離もできるよ）':'')+'を見てみて。';
   }
   if(level===2){
@@ -14645,8 +14788,8 @@ function renderGame(){
   $('cmProg').textContent=G.mode==='ion'?'無機':G.mode==='org1'?'有機・難易度1':'有機・難易度2';
   var slotNames=G.contents.map(function(_,i){return slotLabel(i);}).join('・');
   var candItems=G.pool.map(function(id){
-    var x=byId(id), marked=(id in G.memo);
-    var badge='<span class="cm-memo-badge" aria-hidden="true">'+(marked?slotLabel(G.memo[id]):'')+'</span>';
+    var x=byId(id), marked=(id in G.memo), mv=G.memo[id];
+    var badge='<span class="cm-memo-badge" aria-hidden="true">'+(marked?memoBadgeText(mv):'')+'</span>';
     var inner;
     if(G.mode==='org2') inner='<span class="cm-cand-main">'+formulaHtml(x.formula)+'</span>';
     else{
@@ -14654,8 +14797,10 @@ function renderGame(){
       inner='<span class="cm-cand-main">'+esc(pt.main)+'</span>'
         +(pt.sub?'<span class="cm-cand-sub">'+formulaHtml(pt.sub)+'</span>':'');
     }
-    return '<button type="button" class="cm-cand-item'+(marked?' marked':'')+'" data-memo="'+id+'"'
-      +' aria-label="'+esc(x.name)+(marked?' メモ'+slotLabel(G.memo[id]):'')+'">'+badge+inner+'</button>';
+    var memoCls=!marked?'':(mv==='check'?' memo-check':(mv==='x'?' memo-x':' marked'));
+    if(G.memoFx===id) memoCls+=' cm-memo-pop';
+    return '<button type="button" class="cm-cand-item'+memoCls+'" data-memo="'+id+'"'
+      +' aria-label="'+esc(x.name)+(marked?' '+memoAriaText(mv):'')+'">'+badge+inner+'</button>';
   }).join('');
   var groups=G.mode==='ion'?ION_OP_GROUPS:ORG_OP_GROUPS;
   if(!groups.some(function(g){return g[0]===G.opTab;})) G.opTab=groups[0][0];
@@ -14663,7 +14808,12 @@ function renderGame(){
   var tube=G.tubes[G.sel];
   var h='<div class="cm-cand-box"><div class="cm-cand-box-head"><span class="cm-cand-box-title">候補とメモ</span>'
    +'<span class="cm-cand-box-count">この中から'+G.contents.length+'種（'+slotNames+'）</span></div>'
-   +'<p class="cm-memo-note">候補を押すとメモが '+slotNames+' → 解除 の順に変わるよ。同じ文字は1つだけだよ。</p>'
+   +'<p class="cm-memo-note">候補を押すたびにメモが変わるよ。✓・文字（'+slotNames+'）・❌は、どれも何個でも付けられるよ（同じ文字を複数の候補に付けてOK）。</p>'
+   +'<div class="cm-memo-legend" aria-label="メモの凡例">'
+   +'<span class="lg"><span class="lg-badge lg-check">✓</span>含んでそう</span>'
+   +'<span class="lg"><span class="lg-badge lg-slot">A</span>'+slotNames+' のどれか</span>'
+   +'<span class="lg"><span class="lg-badge lg-x">✕</span>含んでない</span>'
+   +'<span class="lg">押す順：✓ → '+slotNames+' → ✕ → 解除</span></div>'
    +'<div class="cm-cand-grid">'+candItems+'</div></div>'
    +'<p class="cm-aliquot"><b>注意：</b>操作は、元の試験管（I・II・III…は十分な量があるものとして）から少量を取り出して反応させたものだよ。例えば塩酸を加えても、元の試験管全体が酸性になったりはしないよ。分離操作で分かれた分は、新しい試験管として増えるよ。</p>'
    +'<section class="cm-sec"><h3 class="cm-sec-title"><span class="cm-step">試験管</span>試験管を選んで操作する</h3>'
@@ -14673,21 +14823,31 @@ function renderGame(){
     +'<div class="cm-seg" role="group" aria-label="操作の種類">'
     +groups.map(function(g){return '<button type="button" data-optab="'+g[0]+'" class="'+(G.opTab===g[0]?'on':'')+'">'+g[1]+'</button>';}).join('')
     +'</div><div class="cm-ops">'
-    +curGroup[2].map(function(o){return '<button type="button" class="cm-op" '+(G.opTab==='sep'?'data-sep="1" ':'')+'data-op="'+o[0]+'" data-label="'+esc(o[1])+'"'+(G.graded?' disabled':'')+'>'+esc(o[1])+'</button>';}).join('')
-    +'</div></section>';
-  h+='<section class="cm-sec"><h3 class="cm-sec-title"><span class="cm-step">結果表</span>操作ごとの'+slotNames+'の変化</h3><div class="cm-table-wrap"><table class="cm-table"><thead><tr><th>作業</th><th>試験管</th>'
+    +curGroup[2].map(function(o){var done=G.fx&&G.fx.op===o[0]&&G.fx.targetLabel===tube.label;
+      return '<button type="button" class="cm-op'+(done?' cm-op-done':'')+'" '+(G.opTab==='sep'?'data-sep="1" ':'')+'data-op="'+o[0]+'" data-label="'+esc(o[1])+'"'+(G.graded?' disabled':'')+'>'+(done?'✓ ':'')+esc(o[1])+'</button>';}).join('')
+    +'</div>'
+    +(G.lastResult?'<div class="cm-fx-banner'+(G.fx?' cm-fx-anim':'')+'" role="status">'+G.lastResult.text
+      +(G.lastResult.note?'<span class="cm-fx-note">'+esc(G.lastResult.note)+'</span>':'')+'</div>':'')
+    +'</section>';
+  h+='<section class="cm-sec"><h3 class="cm-sec-title"><span class="cm-step">結果表</span>操作ごとの'+slotNames+'の変化</h3>'
+    +'<div class="cm-table-wrap" id="cmTableWrap"><table class="cm-table" style="min-width:max(100%,'+(132+G.contents.length*80)+'px)"><thead><tr><th>作業</th><th>試験管</th>'
     +G.contents.map(function(_,i){return '<th>'+slotLabel(i)+'</th>';}).join('')+'</tr></thead><tbody>';
   if(!G.log.length) h+='<tr><td colspan="'+(2+G.contents.length)+'">まだ操作していないよ。試験管Iに試薬を加えてみよう</td></tr>';
-  G.log.forEach(function(row){
-    h+='<tr><td>'+esc(row.op)+(row.note?'<div class="cm-log-note">'+esc(row.note)+'</div>':'')+'</td>'
+  G.log.forEach(function(row,ri){
+    var latest=(ri===G.log.length-1);
+    h+='<tr'+(latest?' class="cm-row-latest"':'')+'><td>'+esc(row.op)+(row.note?'<div class="cm-log-note">'+esc(row.note)+'</div>':'')+'</td>'
       +'<td class="cm-cell-tube">'+esc(row.target)+'</td>'
-      +row.cells.map(function(cell){
+      +row.cells.map(function(cell,ci){
           if(!cell) return '<td class="cm-cell-none">—</td>';
           var sw=cell.hex?'<span class="cm-swatch" style="background:'+cell.hex+'"></span>':'';
-          return '<td>'+sw+esc(cell.text)+'</td>';
+          var fxCell=(latest&&G.fx&&G.fx.rowIndex===ri)?' cm-fx-cell':'';
+          var delay=fxCell?' style="animation-delay:'+(ci*110)+'ms"':'';
+          return '<td class="cm-cell-slot'+fxCell+'"'+delay+'>'+sw+esc(cell.text)+'</td>';
         }).join('')+'</tr>';
   });
-  h+='</tbody></table></div></section>';
+  h+='</tbody></table></div>'
+    +(G.log.length>3?'<p class="cm-table-scroll-hint">表の中を上下・左右にスクロールできるよ。見出しと「作業」の列は固定だよ。最新行は色付きだよ。</p>':'')
+    +'</section>';
   h+='<div class="cm-actionbar">'
    +'<button type="button" class="cm-small" id="cmUndo"'+((G.history.length&&!G.graded)?'':' disabled')+'>戻す</button>'
    +'<button type="button" class="cm-small" id="cmRedo"'+((G.future.length&&!G.graded)?'':' disabled')+'>進める</button>'
@@ -14714,7 +14874,7 @@ function renderGame(){
     +'<button type="button" class="cm-small cm-new-btn" id="cmNew">新しい問題</button></aside>';
   $('cmBody').innerHTML=h;
   $('cmBody').querySelectorAll('[data-memo]').forEach(function(b){b.addEventListener('click',function(){cycleMemo(b.getAttribute('data-memo'));});});
-  $('cmBody').querySelectorAll('[data-tube]').forEach(function(b){b.addEventListener('click',function(){G.sel=parseInt(b.getAttribute('data-tube'),10);G.hintLevel=0;renderGame();});});
+  $('cmBody').querySelectorAll('[data-tube]').forEach(function(b){b.addEventListener('click',function(){G.sel=parseInt(b.getAttribute('data-tube'),10);G.hintLevel=0;G.fx=null;cmVibrate(10);renderGame();});});
   $('cmBody').querySelectorAll('[data-optab]').forEach(function(b){b.addEventListener('click',function(){G.opTab=b.getAttribute('data-optab');renderGame();});});
   $('cmBody').querySelectorAll('.cm-op').forEach(function(b){b.addEventListener('click',function(){doOp(b.getAttribute('data-op'),b.getAttribute('data-label'),b.getAttribute('data-sep')==='1');});});
   var u=$('cmUndo'); if(u)u.addEventListener('click',undo);
@@ -14733,6 +14893,26 @@ function renderGame(){
   var sa=$('cmShowAns'); if(sa)sa.addEventListener('click',function(){G.showAnswer=true;renderGame();$('cmDrawer').classList.add('open');});
   var rt=$('cmRetry'); if(rt)rt.addEventListener('click',function(){G.graded=false;G.gradeWarned=false;renderGame();$('cmDrawer').classList.add('open');});
   $('cmNew').addEventListener('click',renderSetup);
+  if(G.fx){
+    var seq=G.fx.seq;
+    var wrap=$('cmTableWrap');
+    if(wrap) wrap.scrollTop=wrap.scrollHeight;
+    var banner=document.querySelector('.cm-fx-banner');
+    if(banner&&banner.scrollIntoView) banner.scrollIntoView({block:'nearest',behavior:'smooth'});
+    setTimeout(function(){
+      if(!G||!G.fx||G.fx.seq!==seq) return;
+      G.fx=null;
+      var body=$('cmBody'); if(!body) return;
+      body.querySelectorAll('.cm-fx-target,.cm-fx-new,.cm-fx-anim,.cm-fx-cell,.cm-op-done').forEach(function(el){
+        el.classList.remove('cm-fx-target','cm-fx-new','cm-fx-anim','cm-fx-cell','cm-op-done');
+      });
+      body.querySelectorAll('.cm-fx-bubbles').forEach(function(el){ el.remove(); });
+    },1100);
+  }
+  if(G.memoFx){
+    var mf=G.memoFx;
+    setTimeout(function(){ if(G&&G.memoFx===mf) G.memoFx=null; },400);
+  }
 }
 function grade(){
   var blank=G.contents.filter(function(_,idx){return !G.answers[idx];});
@@ -14744,6 +14924,7 @@ function grade(){
   var correct=0;
   G.contents.forEach(function(id,idx){ if(G.answers[idx]===id)correct++; });
   G.graded=true; G.showAnswer=false;
+  cmVibrate(correct===G.contents.length?[60,60,60,60,140]:[40,60,40]);
   renderGame(); $('cmDrawer').classList.add('open');
   $('cmGradeMsg').innerHTML='<p class="cm-note">'+correct+' / '+G.contents.length+' 正解'+(correct===G.contents.length?'！全部見つけた！':'。間違えたのは、答えを見るか、見ずに直すか選んでね。')+'</p>';
   if(!G.posted){
