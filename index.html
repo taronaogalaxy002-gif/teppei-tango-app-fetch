@@ -2683,6 +2683,69 @@ button.cm-cand-item{min-height:48px;padding:6px 3px 5px;}
 .cm-aliquot{margin-top:8px;}
 #themeFontOverlay .font-size-row{margin-top:8px;padding-top:0;border-top:0;}
 
+
+/* ===== 中身当て 溶液/沈殿・層の上下分け＋分離ペアのセット表示 ===== */
+/* 上下スペースは常に確保。片方がない時はその場所は空欄（何もない空間） */
+.cm-vessel{display:flex;flex-direction:column;height:56px;margin:7px 4px 5px;
+  border:1.5px solid var(--border);border-radius:5px 5px 16px 16px;overflow:hidden;background:var(--bg);}
+.cm-zone{position:relative;overflow:hidden;min-height:0;}
+.cm-zone-sol,.cm-zone-ether{flex:1 1 auto;}
+.cm-zone-ppt{flex:0 0 16px;border-top:1.5px solid var(--border);}
+.cm-zone-water{flex:0 0 24px;border-top:1.5px solid var(--border);}
+.cm-zone-empty{background:color-mix(in srgb,var(--text-main) 3%,transparent);}
+.cm-zone-label{position:absolute;left:5px;top:3px;z-index:2;font-size:.62rem;font-weight:900;line-height:1.35;
+  padding:0 5px;border-radius:999px;color:var(--text-main);
+  background:color-mix(in srgb,var(--bg-elevated) 86%,transparent);border:1px solid color-mix(in srgb,var(--border) 70%,transparent);}
+.cm-zone-ppt .cm-zone-label{top:1px;}
+.cm-vessel .cm-liquid{height:auto;margin:0;border:0;border-radius:0;}
+.cm-vessel .cm-layer{margin:0;padding:0;border:0;border-radius:0;font-size:.8rem;}
+.cm-vessel .cm-layer.has{background:color-mix(in srgb,var(--accent) 24%,var(--bg-elevated));}
+/* 1番最初の試験管だけ大きく（溶液＋沈殿まで範囲に含む） */
+.cm-tubes>.cm-tube-first{flex:0 0 calc((100% - 16px)/2);}
+.cm-tube-first .cm-vessel{height:88px;margin:8px 6px 6px;border-radius:6px 6px 22px 22px;}
+.cm-tube-first .cm-zone-ppt{flex-basis:22px;}
+.cm-tube-first .cm-zone-water{flex-basis:34px;}
+.cm-tube-first .cm-tube-label{font-size:1.32rem;}
+.cm-tube-first .cm-zone-label{font-size:.68rem;}
+/* 同じところから分かれて出たペアはセット枠で */
+.cm-tube-set{position:relative;flex:0 0 calc((100% - 16px)*2/3 + 22px);
+  display:flex;flex-direction:column;padding:21px 6px 6px;
+  border:1.5px dashed color-mix(in srgb,var(--accent) 55%,var(--border));
+  border-radius:14px;background:color-mix(in srgb,var(--accent) 5%,transparent);}
+.cm-tube-set-label{position:absolute;left:8px;top:3px;font-size:.68rem;font-weight:900;
+  color:var(--accent);line-height:1.4;white-space:nowrap;max-width:calc(100% - 16px);
+  overflow:hidden;text-overflow:ellipsis;}
+.cm-tube-set-row{display:flex;gap:6px;flex:1;align-items:stretch;}
+.cm-tube-set .cm-tube{flex:1 1 0;min-width:0;}
+.cm-tubes.has-set>.cm-tube-solo{margin-top:21px;}
+@media (max-width:380px){.cm-tubes{gap:6px;}}
+
+
+/* ===== 中身当て 採点後の解説（候補→判別方法一覧） ===== */
+.cm-explain{margin:14px 0 4px;border-top:1.5px solid var(--border);padding-top:12px;}
+.cm-explain h4{margin:0 0 4px;font-size:1rem;}
+.cm-explain-cands{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 10px;}
+.cm-explain-cand{position:relative;min-height:44px;padding:6px 3px;border:1.5px solid var(--border);
+  border-radius:10px;background:var(--bg);color:var(--text-main);font:inherit;font-size:.82rem;
+  font-weight:800;cursor:pointer;overflow-wrap:anywhere;line-height:1.3;}
+.cm-explain-cand:active{transform:scale(.97);}
+.cm-explain-cand.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--bg));
+  box-shadow:inset 0 0 0 1px var(--accent);}
+.cm-explain-cand .cm-explain-slot{display:block;font-size:.66rem;font-weight:900;color:var(--accent);margin-top:2px;}
+.cm-explain-detail{border:1.5px solid var(--border);border-radius:12px;padding:10px 11px;background:var(--bg);}
+.cm-explain-name{font-size:1.02rem;font-weight:900;line-height:1.4;overflow-wrap:anywhere;}
+.cm-explain-sub{font-size:.8rem;color:var(--text-sub);line-height:1.55;margin:3px 0 8px;overflow-wrap:anywhere;}
+.cm-explain-list{list-style:none;margin:0;padding:0;}
+.cm-explain-row{padding:8px 0;border-top:1px solid var(--border);}
+.cm-explain-row:first-child{border-top:0;padding-top:2px;}
+.cm-explain-op{font-weight:900;font-size:.88rem;line-height:1.45;overflow-wrap:anywhere;}
+.cm-explain-effective{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;
+  background:var(--accent);color:#fff;font-size:.66rem;font-weight:900;line-height:1.6;vertical-align:2px;}
+.cm-explain-result{font-size:.88rem;line-height:1.55;margin-top:2px;overflow-wrap:anywhere;}
+.cm-explain-compare{font-size:.78rem;color:var(--text-sub);line-height:1.55;margin-top:2px;overflow-wrap:anywhere;}
+.cm-grade-btn:disabled{display:none;}
+.cm-explain-new{width:100%;min-height:46px;margin:0 0 10px;}
+
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -14480,7 +14543,7 @@ function startGame(){
      tubes:[{label:'I',num:1,kind:isIon?'混合溶液':'混合物（エーテル層）',phase:isIon?'sol':'ether',
        entries:picked.map(function(x,i){return {slot:i,id:x.id,compound:''};}),origin:'最初の試験管',sepDone:{}}],
      sel:0,nextTube:2,opTab:(isIon?'acid':'sep'),log:[],history:[],future:[],memo:{},
-     answers:{},graded:false,showAnswer:false,posted:false,gradeWarned:false,hintLevel:0,fx:null,fxSeq:0,memoFx:null,lastResult:null};
+     answers:{},graded:false,showAnswer:false,posted:false,gradeWarned:false,hintLevel:0,fx:null,fxSeq:0,memoFx:null,lastResult:null,explainId:null};
   renderGame();
 }
 function snapState(){ return JSON.stringify({tubes:G.tubes,log:G.log,sel:G.sel,nextTube:G.nextTube}); }
@@ -14598,10 +14661,12 @@ function doOp(op,label,isSep){
         note='この分離は済み（試験管'+tube.sepDone[op].join('・')+'）';
       }else{
         var labels=[];
+        var pairId='pair-'+tube.label+'-'+op+'-'+G.nextTube;
         parts.forEach(function(p){
           var num=G.nextTube++, lab=roman(num);
           G.tubes.push({label:lab,num:num,kind:p.kind,phase:p.phase,entries:p.entries,
-            origin:'試験管'+tube.label+'に「'+label+'」→ '+p.kind,sepDone:{},fromOp:op});
+            origin:'試験管'+tube.label+'に「'+label+'」→ '+p.kind,sepDone:{},fromOp:op,
+            pairId:pairId,pairFrom:tube.label,pairOp:label});
           labels.push(lab);
         });
         tube.sepDone[op]=labels;
@@ -14644,23 +14709,63 @@ function fxBubbles(settle){
   return '<span class="cm-fx-bubbles'+(settle?' cm-fx-settle':'')+'" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>';
 }
 function tubeVisual(tube){
-  var slots=''; /* 中身のラベルは出さない（答え漏れ防止）。見た目だけ表示 */
+  /* 中身のラベルは出さない（答え漏れ防止）。見た目だけ表示。
+     上下スペースは常に確保：溶液（上）／沈殿（下・小さい）、有機はエーテル層（上）／水層（下）。
+     片方がない時は、その場所は空欄（何もない空間）。沈殿だけの時も下に沈殿を表示する。 */
+  var fx=G.fx&&(G.fx.targetLabel===tube.label||G.fx.newLabels.indexOf(tube.label)>=0);
   if(G.mode==='ion'){
     if(tube.phase==='ppt'){
       var cols=uniq(tube.entries.map(function(e){return e.color;}));
       var hex=tube.entries.length&&tube.entries[0].hex?tube.entries[0].hex:'#e8e4d8';
-      var fxP=G.fx&&(G.fx.targetLabel===tube.label||G.fx.newLabels.indexOf(tube.label)>=0);
-      return slots+'<div class="cm-liquid cm-ppt-visual" style="background:'+hex+'">'+(fxP?fxBubbles(true):'')+'</div><div class="cm-tube-sol">'+esc(cols.join('・')||'沈殿')+'の沈殿</div>';
+      return '<div class="cm-vessel" aria-hidden="true">'
+        +'<div class="cm-zone cm-zone-sol cm-zone-empty"></div>'
+        +'<div class="cm-zone cm-zone-ppt cm-liquid cm-ppt-visual" style="background:'+hex+'">'
+        +'<span class="cm-zone-label">沈殿</span>'+(fx?fxBubbles(true):'')+'</div></div>'
+        +'<div class="cm-tube-sol">'+esc(cols.join('・')||'沈殿')+'の沈殿</div>';
     }
     var solCols=uniq(tube.entries.map(function(e){return byId(e.id).sol[1];}).filter(function(c){return c!=='無色';}));
     var solHex='#eef4f8';
     for(var i=0;i<tube.entries.length;i++){ if(byId(tube.entries[i].id).sol[1]!=='無色'){solHex=byId(tube.entries[i].id).sol[0];break;} }
-    var fxS=G.fx&&(G.fx.targetLabel===tube.label||G.fx.newLabels.indexOf(tube.label)>=0);
-    return slots+'<div class="cm-liquid" style="background:'+solHex+'">'+(fxS?fxBubbles(false):'')+'</div><div class="cm-tube-sol">'+esc(solCols.length?solCols.join('・')+'の溶液':'無色の溶液')+'</div>';
+    return '<div class="cm-vessel" aria-hidden="true">'
+      +'<div class="cm-zone cm-zone-sol cm-liquid" style="background:'+solHex+'">'
+      +'<span class="cm-zone-label">溶液</span>'+(fx?fxBubbles(false):'')+'</div>'
+      +'<div class="cm-zone cm-zone-ppt cm-zone-empty"></div></div>'
+      +'<div class="cm-tube-sol">'+esc(solCols.length?solCols.join('・')+'の溶液':'無色の溶液')+'</div>';
   }
   var inEther=tube.phase==='ether';
-  return slots+'<div class="cm-layer'+(inEther?' has':'')+'">エーテル層'+(inEther?' ●':'')+'</div>'
-       +'<div class="cm-layer water'+(!inEther?' has':'')+'">水層'+(!inEther?' ●':'')+'</div>';
+  return '<div class="cm-vessel" aria-hidden="true">'
+    +'<div class="cm-zone cm-zone-ether cm-layer'+(inEther?' has':' cm-zone-empty')+'">'
+    +(inEther?'<span class="cm-zone-label">エーテル層 ●</span>':'')+'</div>'
+    +'<div class="cm-zone cm-zone-water cm-layer water'+(!inEther?' has':' cm-zone-empty')+'">'
+    +(!inEther?'<span class="cm-zone-label">水層 ●</span>':'')+'</div></div>';
+}
+/* 同じ操作・同じ元の試験管から分かれて出たペアをセットで表示する。
+   pairId がない旧状態でも、連続する2本の由来（→の前）が同じならセットとみなす。 */
+function tubePairKey(tube){
+  if(tube.pairId) return tube.pairId;
+  var o=tube.origin||'';
+  var idx=o.indexOf('→');
+  return idx>0?o.slice(0,idx):null;
+}
+function tubesHtml(){
+  var out='',i=0;
+  while(i<G.tubes.length){
+    var a=G.tubes[i],b=G.tubes[i+1];
+    var key=tubePairKey(a);
+    if(b&&key&&key===tubePairKey(b)){
+      var from=a.pairFrom||'';
+      var opLabel=a.pairOp||'';
+      var setLabel=(from?'試験管'+from+'から分離':'分離')+(opLabel?'「'+opLabel+'」':'')+'・セット（'+a.label+'・'+b.label+'）';
+      out+='<div class="cm-tube-set" role="group" aria-label="'+esc(setLabel)+'">'
+        +'<span class="cm-tube-set-label">'+esc(setLabel)+'</span>'
+        +'<div class="cm-tube-set-row">'+tubeHtml(a,i)+tubeHtml(b,i+1)+'</div></div>';
+      i+=2;
+    }else{
+      out+=tubeHtml(a,i);
+      i+=1;
+    }
+  }
+  return out;
 }
 function tubeHtml(tube,i){
   var fxCls='';
@@ -14668,7 +14773,7 @@ function tubeHtml(tube,i){
     if(G.fx.newLabels.indexOf(tube.label)>=0) fxCls=' cm-fx-new';
     else if(G.fx.targetLabel===tube.label) fxCls=' cm-fx-target';
   }
-  return '<div class="cm-tube'+(G.sel===i?' sel':'')+fxCls+'">'
+  return '<div class="cm-tube'+(i===0?' cm-tube-first':'')+(tubePairKey(tube)?'':' cm-tube-solo')+(G.sel===i?' sel':'')+fxCls+'">'
     +'<button type="button" class="cm-tube-main" data-tube="'+i+'" aria-pressed="'+(G.sel===i)+'" aria-label="試験管'+tube.label+'（'+esc(tube.kind)+'）を選択">'
     +'<span class="cm-tube-label">試験管 '+tube.label+'</span><span class="cm-frac-kind">'+esc(tube.kind)+'</span>'
     +tubeVisual(tube)
@@ -14858,6 +14963,129 @@ function syncAnswersFromMemo(){
   if(changed) G.gradeWarned=false;
   return changed;
 }
+
+/* ---------- 採点後の解説 ----------
+   答えを表示した後、候補となったイオン／化合物を押すと、その判別方法を
+   操作と結果の一覧で表示する。他の候補との違いも各行に付ける。 */
+function explainResultText(id,op,isSep){
+  if(G.mode==='ion'){
+    if(op==='hotwater'){
+      return id==='Pb'
+        ? 'PbCl2・PbI2の沈殿は熱水に溶けます'
+        : '熱水に溶ける沈殿は原則ありません';
+    }
+    return cellResult({slot:-1,id:id,compound:''},op,false,{phase:'sol'}).text;
+  }
+  if(isSep) return cellResult({slot:-1,id:id,compound:''},op,true,{phase:'ether'}).text;
+  return orgTestResult(byId(id),op).text;
+}
+function explainName(id){
+  var x=byId(id);
+  return G.mode==='org2' ? x.name+'（'+x.formula+'）' : x.name;
+}
+function explainShortName(id){
+  var x=byId(id);
+  return G.mode==='org2' ? x.formula : candParts(x).main;
+}
+function explainRows(id){
+  var ops=[];
+  if(G.mode==='ion'){
+    ops.push({op:'__sol',label:'最初の溶液の色',isSep:false,
+      text:byId(id).sol[1]+'の溶液',
+      others:G.pool.filter(function(o){return o!==id;}).map(function(o){
+        return {id:o,text:byId(o).sol[1]+'の溶液'};})});
+    ION_OPS.forEach(function(o){ ops.push({op:o[0],label:o[1],isSep:false}); });
+  }else{
+    var clsName={acid:'カルボン酸',phenol:'フェノール類',amine:'アミン',neutral:'中性'}[byId(id).cls]||byId(id).cls;
+    ops.push({op:'__cls',label:'分類・分子式',isSep:false,
+      text:clsName+'／'+byId(id).formula,
+      others:G.pool.filter(function(o){return o!==id;}).map(function(o){
+        var c={acid:'カルボン酸',phenol:'フェノール類',amine:'アミン',neutral:'中性'}[byId(o).cls]||byId(o).cls;
+        return {id:o,text:c+'／'+byId(o).formula};})});
+    ORG_SEP_OPS.forEach(function(o){ ops.push({op:o[0],label:o[1],isSep:true}); });
+    ORG_TEST_OPS.forEach(function(o){ ops.push({op:o[0],label:o[1],isSep:false}); });
+  }
+  var order=HINT_ORDER[G.mode==='ion'?'ion':'org'];
+  var rows=ops.map(function(o){
+    var text=o.text||explainResultText(id,o.op,o.isSep);
+    var others=o.others||G.pool.filter(function(x){return x!==id;}).map(function(x){
+      return {id:x,text:explainResultText(x,o.op,o.isSep)};});
+    var same=others.filter(function(x){return x.text===text;});
+    var diffGroups=[];
+    others.forEach(function(x){
+      if(x.text===text) return;
+      var g=diffGroups.filter(function(y){return y.text===x.text;})[0];
+      if(!g){ g={text:x.text,ids:[]}; diffGroups.push(g); }
+      g.ids.push(x.id);
+    });
+    var pri=order.indexOf(o.op); if(pri<0)pri=-1;
+    var score=(others.length-same.length)*10
+      +(same.length===0&&others.length?25:0)
+      +(text!=='変化なし'&&text.indexOf('変化なし（')!==0?8:0)
+      -pri;
+    return {op:o.op,label:o.label,text:text,same:same,diffGroups:diffGroups,
+      diffCount:others.length-same.length,otherCount:others.length,score:score};
+  });
+  rows.sort(function(a,b){ return b.score-a.score; });
+  return rows;
+}
+function explainCompareText(row){
+  if(!row.otherCount) return '他の候補はありません。';
+  if(row.diffCount===0) return '他の候補もすべて同じ結果です。この操作では判別できません。';
+  var parts=[];
+  if(row.same.length)
+    parts.push('同じ結果：'+row.same.map(function(x){return explainShortName(x.id);}).join('・'));
+  else
+    parts.push('この候補だけの結果です');
+  var shown=row.diffGroups.slice(0,2).map(function(g){
+    var names=g.ids.slice(0,3).map(explainShortName).join('・');
+    if(g.ids.length>3) names+='など'+g.ids.length+'種';
+    return names+'は「'+g.text+'」';
+  });
+  var rest=row.diffGroups.slice(2).reduce(function(n,g){return n+g.ids.length;},0);
+  if(rest) shown.push('ほか'+rest+'種も違う結果');
+  parts.push('他の候補：'+shown.join('／'));
+  return parts.join('。')+'。';
+}
+function explainHtml(){
+  if(!G.graded||!G.showAnswer) return '';
+  var sel=(G.explainId&&G.pool.indexOf(G.explainId)>=0)?G.explainId:G.contents[0];
+  var x=byId(sel);
+  var cands=G.pool.map(function(id){
+    var slot=G.contents.indexOf(id);
+    return '<button type="button" class="cm-explain-cand'+(id===sel?' sel':'')+'" data-explain="'+id+'"'
+      +' aria-pressed="'+(id===sel)+'">'+esc(explainShortName(id))
+      +(slot>=0?'<span class="cm-explain-slot">正解 '+slotLabel(slot)+'</span>':'')
+      +'</button>';
+  }).join('');
+  var sub='';
+  if(G.mode==='ion') sub='溶液は'+x.sol[1]+'です。操作は判別に効く順に表示しています。';
+  else sub=(x.note?x.note+'。':'')+'操作は判別に効く順に表示しています。';
+  var rows=explainRows(sel).map(function(row){
+    var effective=row.otherCount&&row.diffCount>=Math.ceil(row.otherCount/2);
+    return '<li class="cm-explain-row"><div class="cm-explain-op">'+esc(row.label)
+      +(effective?'<span class="cm-explain-effective">判別に効く</span>':'')+'</div>'
+      +'<div class="cm-explain-result">'+esc(explainShortName(sel))+'：'+esc(row.text)+'</div>'
+      +'<div class="cm-explain-compare">'+esc(explainCompareText(row))+'</div></li>';
+  }).join('');
+  return '<section class="cm-explain" id="cmExplain" aria-label="解説">'
+    +'<h4>解説：候補の判別方法</h4>'
+    +'<p class="cm-note">候補を押してください。その候補を判別する操作と結果、他の候補との違いを一覧で表示します。</p>'
+    +'<button type="button" class="cm-small cm-explain-new" data-explain-new="1">新しい問題</button>'
+    +'<div class="cm-explain-cands">'+cands+'</div>'
+    +'<div class="cm-explain-detail" id="cmExplainDetail">'
+    +'<div class="cm-explain-name">'+esc(explainName(sel))+'の判別方法</div>'
+    +'<p class="cm-explain-sub">'+esc(sub)+'</p>'
+    +'<ul class="cm-explain-list">'+rows+'</ul></div></section>';
+}
+function openExplain(id){
+  if(!G||!G.graded||!G.showAnswer) return;
+  G.explainId=id;
+  renderGame();
+  var dr=$('cmDrawer'); if(dr)dr.classList.add('open');
+  var detail=$('cmExplainDetail');
+  if(detail&&detail.scrollIntoView)detail.scrollIntoView({block:'start'});
+}
 function renderGame(){
   var prevTubesEl=document.querySelector('.cm-tubes');
   var prevTubeScroll=prevTubesEl?prevTubesEl.scrollLeft:null;
@@ -14893,7 +15121,7 @@ function renderGame(){
    +'<p class="cm-aliquot"><b>注意：</b>操作は少量を取り出して行います。元の試験管は変わりません。分離すると試験管が増えます。</p>'
    +'<section class="cm-sec cm-jump-sec" id="cmSecTubes"><h3 class="cm-sec-title"><span class="cm-step">試験管</span>選択して操作'
    +(G.tubes.length>3?'<span class="cm-tubes-hint">横スクロール →</span>':'')+'</h3>'
-   +'<div class="cm-tubes" id="cmTubes" aria-label="試験管一覧（横スクロール）">'+G.tubes.map(tubeHtml).join('')+'</div>'+hintHtml()+'</section>';
+   +'<div class="cm-tubes'+(G.tubes.some(function(t){return tubePairKey(t);})?' has-set':'')+'" id="cmTubes" aria-label="試験管一覧（横スクロール）">'+tubesHtml()+'</div>'+hintHtml()+'</section>';
   h+='<section class="cm-sec cm-jump-sec" id="cmSecOps"><h3 class="cm-sec-title"><span class="cm-step">操作</span>'
     +'試験管'+tube.label+'（'+esc(tube.kind)+'）</h3>'
     +'<div class="cm-seg" role="group" aria-label="操作の種類">'
@@ -14953,7 +15181,7 @@ function renderGame(){
         +(filled&&!G.graded?'<span class="cm-ans-done">✓ 入力済み</span>':'')
         +' <select data-ans="'+idx+'"'+(filled?' class="cm-ans-filled"':'')+(G.graded?' disabled':'')+'>'+opts+'</select>'+mark+'</label>';
     }).join('')
-    +(G.graded&&G.showAnswer?'<p class="cm-note">正解：'+esc(G.contents.map(function(id,i){return slotLabel(i)+'＝'+byId(id).name;}).join('、'))+'</p>':'')
+    +(G.graded&&G.showAnswer?'<p class="cm-note">正解：'+esc(G.contents.map(function(id,i){return slotLabel(i)+'＝'+byId(id).name;}).join('、'))+'</p>'+explainHtml():'')
     +'<div id="cmGradeMsg"></div>'
     +'<button type="button" class="start-btn cm-grade-btn" id="cmGrade"'+(G.graded?' disabled':'')+'>採点する</button>'
     +(G.graded&&!G.showAnswer?'<div class="cm-actions"><button type="button" class="cm-small" id="cmShowAns">答えを見る</button><button type="button" class="cm-small" id="cmRetry">答えを見ずに直す</button></div>':'')
@@ -14986,16 +15214,23 @@ function renderGame(){
     /* 選択が変わったときだけ選択中を見える位置へ。メモ等の再描画では横スクロール位置を保つ */
     if(focusIdx<0&&G._renderedSel!==G.sel) focusIdx=G.sel;
     G._renderedSel=G.sel;
-    var focusEl=tubesEl.children[focusIdx];
+    var focusEl=tubesEl.querySelectorAll('.cm-tube')[focusIdx];
     if(focusEl){
-      if(focusEl.offsetLeft<tubesEl.scrollLeft+3)
-        tubesEl.scrollLeft=Math.max(0,focusEl.offsetLeft-3);
-      else if(focusEl.offsetLeft+focusEl.offsetWidth>tubesEl.scrollLeft+tubesEl.clientWidth-3)
-        tubesEl.scrollLeft=focusEl.offsetLeft+focusEl.offsetWidth-tubesEl.clientWidth+3;
+      var wr=tubesEl.getBoundingClientRect(),fr=focusEl.getBoundingClientRect();
+      var focusLeft=fr.left-wr.left+tubesEl.scrollLeft;
+      if(focusLeft<tubesEl.scrollLeft+3)
+        tubesEl.scrollLeft=Math.max(0,focusLeft-3);
+      else if(focusLeft+fr.width>tubesEl.scrollLeft+tubesEl.clientWidth-3)
+        tubesEl.scrollLeft=focusLeft+fr.width-tubesEl.clientWidth+3;
     }
   }
   if(typeof requestAnimationFrame==='function')requestAnimationFrame(cmJumpSpy);
-  $('cmBody').querySelectorAll('[data-memo]').forEach(function(b){b.addEventListener('click',function(){cycleMemo(b.getAttribute('data-memo'));});});
+  $('cmBody').querySelectorAll('[data-memo]').forEach(function(b){b.addEventListener('click',function(){
+    var id=b.getAttribute('data-memo');
+    if(G.graded&&G.showAnswer){ openExplain(id); return; }
+    cycleMemo(id);
+  });});
+  $('cmBody').querySelectorAll('[data-explain]').forEach(function(b){b.addEventListener('click',function(){openExplain(b.getAttribute('data-explain'));});});
   $('cmBody').querySelectorAll('[data-tube]').forEach(function(b){b.addEventListener('click',function(){G.sel=parseInt(b.getAttribute('data-tube'),10);G.hintLevel=0;G.fx=null;cmVibrate(10);renderGame();});});
   $('cmBody').querySelectorAll('[data-optab]').forEach(function(b){b.addEventListener('click',function(){G.opTab=b.getAttribute('data-optab');renderGame();});});
   $('cmBody').querySelectorAll('.cm-op').forEach(function(b){b.addEventListener('click',function(){doOp(b.getAttribute('data-op'),b.getAttribute('data-label'),b.getAttribute('data-sep')==='1');});});
@@ -15017,9 +15252,10 @@ function renderGame(){
   var dc=$('cmDrawerClose'); if(dc)dc.addEventListener('click',function(){$('cmDrawer').classList.remove('open');});
   $('cmBody').querySelectorAll('[data-ans]').forEach(function(sel){sel.addEventListener('change',function(){G.answers[sel.getAttribute('data-ans')]=sel.value;G.gradeWarned=false;var open=$('cmDrawer').classList.contains('open');renderGame();if(open)$('cmDrawer').classList.add('open');});});
   $('cmGrade').addEventListener('click',grade);
-  var sa=$('cmShowAns'); if(sa)sa.addEventListener('click',function(){G.showAnswer=true;renderGame();$('cmDrawer').classList.add('open');});
+  var sa=$('cmShowAns'); if(sa)sa.addEventListener('click',function(){G.showAnswer=true;if(!G.explainId)G.explainId=G.contents[0];renderGame();$('cmDrawer').classList.add('open');});
   var rt=$('cmRetry'); if(rt)rt.addEventListener('click',function(){G.graded=false;G.gradeWarned=false;renderGame();$('cmDrawer').classList.add('open');});
   $('cmNew').addEventListener('click',renderSetup);
+  $('cmBody').querySelectorAll('[data-explain-new]').forEach(function(b){b.addEventListener('click',renderSetup);});
   if(G.fx){
     var seq=G.fx.seq;
     var wrap=$('cmTableWrap');
@@ -15059,7 +15295,7 @@ function grade(){
     try{ if(typeof Act!=='undefined'&&Act.post)Act.post('chemmix',G.contents.length,correct,'中身当てゲーム'); }catch(e){}
   }
 }
-window.__chemmix={IONS:IONS,ORG1:ORG1,ORG2:ORG2,ionResult:ionResult,orgTestResult:orgTestResult,open:openGame,signature:signature,validateSetup:validateSetup,applyPreset:applyPreset,hintChoice:hintChoice,hintText:hintText,cycleMemo:cycleMemo,syncAnswersFromMemo:syncAnswersFromMemo,roman:roman,slotLabel:slotLabel,doOp:doOp,startGame:startGame,setup:function(){return setup;},state:function(){return G;}};
+window.__chemmix={IONS:IONS,ORG1:ORG1,ORG2:ORG2,ionResult:ionResult,orgTestResult:orgTestResult,open:openGame,signature:signature,validateSetup:validateSetup,applyPreset:applyPreset,hintChoice:hintChoice,hintText:hintText,explainRows:explainRows,explainHtml:explainHtml,openExplain:openExplain,cycleMemo:cycleMemo,syncAnswersFromMemo:syncAnswersFromMemo,roman:roman,slotLabel:slotLabel,doOp:doOp,startGame:startGame,setup:function(){return setup;},state:function(){return G;}};
 var btnI=$('chemMixIonBtn'); if(btnI)btnI.addEventListener('click',function(){openGame('ion');});
 var btnO=$('chemMixOrgBtn'); if(btnO)btnO.addEventListener('click',function(){openGame('org');});
 var close=$('cmClose'); if(close)close.addEventListener('click',function(){G=null;showScreen('settings');});
